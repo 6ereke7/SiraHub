@@ -7,7 +7,5 @@
     </head>
     <body>
         <h1>Hello World!</h1>
-        <p>Served by JSP at: <%= new java.util.Date() %></p>
-        <p><a href="hello">Go to Servlet example</a></p>
     </body>
 </html>
