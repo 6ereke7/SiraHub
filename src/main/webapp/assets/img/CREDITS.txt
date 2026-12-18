@@ -1,0 +1,5 @@
+Photos of Addis Ababa, from Wikimedia Commons. Both were cropped, resized and converted to WebP. The dusk photo was also brightened.
+The edited copies are shared under the same licence, CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+addis-dusk.webp   "AddisView" by DaneyWiki         https://commons.wikimedia.org/wiki/File:AddisView.jpg
+addis-night.webp  "Addis in night" by Abshewaga    https://commons.wikimedia.org/wiki/File:Addis_in_night.jpg

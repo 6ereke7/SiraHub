@@ -1,35 +1,40 @@
-<%-- One vacancy card. Expects the variable "job". --%>
+<%-- One vacancy on the job board. Expects the variable "job". --%>
 <li class="job-card">
-    <span class="job-card__logo" aria-hidden="true"><c:out value="${job.companyInitial}"/></span>
-    <div class="job-card__body">
-        <p class="job-card__company"><c:out value="${job.companyName}"/></p>
+    <span class="job-card__initial" aria-hidden="true"><c:out value="${job.companyInitial}"/></span>
+    <div class="job-card__title">
         <h3><c:out value="${job.title}"/></h3>
-        <ul class="job-card__facts">
-            <c:if test="${not empty job.location}">
-                <li><svg class="icon" aria-hidden="true"><use href="${icons}#pin"/></svg><c:out value="${job.location}"/></li>
-            </c:if>
-            <li><svg class="icon" aria-hidden="true"><use href="${icons}#briefcase"/></svg><c:out value="${job.employmentType}"/></li>
-            <c:if test="${not empty job.salaryText}">
-                <li><svg class="icon" aria-hidden="true"><use href="${icons}#money"/></svg><c:out value="${job.salaryText}"/></li>
-            </c:if>
-            <li><svg class="icon" aria-hidden="true"><use href="${icons}#calendar"/></svg>Apply by <c:out value="${job.deadlineText}"/></li>
-        </ul>
+        <p><c:out value="${job.companyName}"/></p>
     </div>
+    <ul class="job-card__facts">
+        <c:if test="${not empty job.location}">
+            <li><svg class="icon" aria-hidden="true"><use href="${icons}#pin"/></svg><c:out value="${job.location}"/></li>
+        </c:if>
+        <li><svg class="icon" aria-hidden="true"><use href="${icons}#briefcase"/></svg><c:out value="${job.employmentType}"/></li>
+        <c:if test="${not empty job.salaryText}">
+            <li><svg class="icon" aria-hidden="true"><use href="${icons}#money"/></svg><c:out value="${job.salaryText}"/></li>
+        </c:if>
+        <li><svg class="icon" aria-hidden="true"><use href="${icons}#calendar"/></svg>Apply by <c:out value="${job.deadlineText}"/></li>
+    </ul>
     <details class="job-card__details">
-        <summary class="btn btn--green">View Details<span class="visually-hidden">: <c:out value="${job.title}"/></span></summary>
+        <summary><span>View details</span><span class="visually-hidden">: <c:out value="${job.title}"/></span></summary>
         <div class="job-card__text">
-            <c:if test="${not empty job.categoryName}"><p><strong>Category:</strong> <c:out value="${job.categoryName}"/></p></c:if>
-            <h4>Description</h4>
-            <p class="pre-line"><c:out value="${job.description}"/></p>
+            <div>
+                <h4>Description</h4>
+                <p class="pre-line"><c:out value="${job.description}"/></p>
+            </div>
             <c:if test="${not empty job.responsibilities}">
-                <h4>Responsibilities</h4>
-                <p class="pre-line"><c:out value="${job.responsibilities}"/></p>
+                <div>
+                    <h4>Responsibilities</h4>
+                    <p class="pre-line"><c:out value="${job.responsibilities}"/></p>
+                </div>
             </c:if>
             <c:if test="${not empty job.requirements}">
-                <h4>Requirements</h4>
-                <p class="pre-line"><c:out value="${job.requirements}"/></p>
+                <div>
+                    <h4>Requirements</h4>
+                    <p class="pre-line"><c:out value="${job.requirements}"/></p>
+                </div>
             </c:if>
-            <p class="job-card__note">Online applications are coming soon. <a href="${ctx}/register">Create your account</a> to be ready.</p>
+            <p class="job-card__note"><c:if test="${not empty job.categoryName}">Listed under <c:out value="${job.categoryName}"/>. </c:if>Online applications are coming soon. <a href="${ctx}/register">Create your account</a> to be ready.</p>
         </div>
     </details>
 </li>

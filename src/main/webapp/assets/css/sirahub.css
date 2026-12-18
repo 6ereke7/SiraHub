@@ -1,29 +1,45 @@
 /*
- * SiraHub base stylesheet: colors, shared header and footer, forms, buttons.
- * Palette: navy blue, lime green and cream.
+ * SiraHub base stylesheet: fonts, colors, shared header and footer, forms, buttons.
+ * Palette: petrol green, marigold and white.
  */
 
+@font-face {
+    font-family: "Familjen Grotesk";
+    src: url("../fonts/familjen-grotesk-latin.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Hanken Grotesk";
+    src: url("../fonts/hanken-grotesk-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 :root {
-    --color-navy: #071d3a;
-    --color-lime: #a4dc3c;
-    --color-lime-dark: #8fc72a;
-    --color-primary: #3a7219;
-    --color-primary-dark: #2b5712;
-    --color-bg: #fdf9f1;
+    --color-ink: #0b2b2c;
+    --color-petrol: #0c3f40;
+    --color-petrol-deep: #072728;
+    --color-marigold: #ffbe2e;
+    --color-marigold-light: #ffd272;
+    --color-mist: #edf3f1;
+    --color-primary: #0c3f40;
+    --color-primary-dark: #125b5b;
+    --color-bg: #ffffff;
     --color-surface: #ffffff;
-    --color-text: #1f2933;
-    --color-muted: #52606d;
-    --color-border: #cbd2d9;
+    --color-text: #0b2b2c;
+    --color-muted: #48615f;
+    --color-border: #c6d3d0;
     --color-error: #b42318;
     --color-error-bg: #fef3f2;
     --color-success: #027a48;
     --color-success-bg: #ecfdf3;
-    --radius: 8px;
-    --shadow: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
-    /* System fonts first; the Ethiopic fonts display Amharic text (NFR-28). */
-    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-            "Noto Sans Ethiopic", "Ebrima", "Nyala", sans-serif;
-    --font-heading: Georgia, "Noto Serif", "Noto Serif Ethiopic", "Nyala", serif;
+    --color-focus: #0f7a7a;
+    --radius: 6px;
+    /* The Ethiopic fonts display Amharic text (NFR-28). */
+    --font: "Hanken Grotesk", "Segoe UI", "Noto Sans Ethiopic", "Ebrima", "Nyala", system-ui, sans-serif;
+    --font-heading: "Familjen Grotesk", "Segoe UI", "Noto Sans Ethiopic", "Ebrima", "Nyala", system-ui, sans-serif;
 }
 
 *,
@@ -38,14 +54,15 @@ body {
     display: flex;
     flex-direction: column;
     font-family: var(--font);
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: 1.0625rem;
+    line-height: 1.55;
     color: var(--color-text);
     background: var(--color-bg);
 }
 
 a {
     color: var(--color-primary);
+    text-underline-offset: 0.2em;
 }
 
 a:hover {
@@ -53,65 +70,63 @@ a:hover {
 }
 
 :focus-visible {
-    outline: 3px solid var(--color-primary);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
 }
 
 .container {
     width: 100%;
-    max-width: 1440px;
+    max-width: 1360px;
     margin: 0 auto;
-    padding: 0 clamp(1rem, 4vw, 4rem);
+    padding: 0 clamp(1.125rem, 4vw, 3.5rem);
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
     font-family: var(--font-heading);
+    font-weight: 700;
 }
 
 /* Header and footer */
 
 .site-header {
-    color: #ffffff;
-    background: var(--color-navy);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #ffffff;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .site-header__inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 2rem;
-    min-height: 64px;
-}
-
-.site-header :focus-visible,
-.site-footer :focus-visible {
-    outline-color: var(--color-lime);
+    gap: 0 2.5rem;
+    min-height: 72px;
 }
 
 .brand {
     display: inline-flex;
     align-items: center;
     gap: 0.625rem;
-    font-size: 1.875rem;
+    font-family: var(--font-heading);
+    font-size: 1.625rem;
     font-weight: 700;
-    line-height: 1.2;
-    color: #ffffff;
+    letter-spacing: -0.02em;
+    color: inherit;
     text-decoration: none;
 }
 
 .brand:hover {
-    color: #ffffff;
+    color: inherit;
 }
 
-.brand__icon {
-    width: 2.75rem;
+.brand__mark {
+    flex: none;
+    width: 2.5rem;
     height: 2.5rem;
-}
-
-.brand__accent {
-    color: var(--color-lime);
 }
 
 .site-nav {
@@ -125,49 +140,51 @@ h3 {
 .site-nav ul {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.site-nav .site-nav__pages {
-    margin: 0 auto;
-}
-
 .site-nav__pages a,
 .nav-soon {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    position: relative;
+    display: block;
+    padding: 0.625rem 0.875rem;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--color-ink);
     text-decoration: none;
     white-space: nowrap;
-    border-radius: 8px;
 }
 
-.site-nav__pages a:hover {
-    color: var(--color-lime);
+/* A marigold line marks the current page and follows the pointer. */
+.site-nav__pages a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0.875rem 0.25rem;
+    height: 3px;
+    background: var(--color-marigold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease-out;
 }
 
-.site-nav__pages a.is-active {
-    color: var(--color-navy);
-    background: var(--color-lime);
+.site-nav__pages a:hover::after,
+.site-nav__pages a[aria-current]::after {
+    transform: scaleX(1);
 }
 
 .nav-soon {
-    color: #c5d0de;
+    color: var(--color-muted);
 }
 
 .nav-toggle {
     margin-left: auto;
-    padding: 0.5rem;
-    color: #ffffff;
+    padding: 0.625rem;
+    color: var(--color-ink);
     background: none;
-    border: 1px solid #55677f;
-    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
     cursor: pointer;
 }
 
@@ -177,23 +194,22 @@ h3 {
     height: 1.5rem;
 }
 
-@media (min-width: 1061px) {
+@media (min-width: 961px) {
     .nav-toggle {
         display: none;
     }
 }
 
-@media (max-width: 1060px) {
+@media (max-width: 960px) {
     .site-header__inner {
-        padding-top: 0.625rem;
-        padding-bottom: 0.625rem;
+        min-height: 64px;
     }
 
     .site-nav {
         flex: 1 0 100%;
         flex-direction: column;
         align-items: stretch;
-        padding: 0.75rem 0 0.375rem;
+        padding: 0.25rem 0 1.25rem;
     }
 
     .site-nav.is-collapsible:not(.is-open) {
@@ -203,38 +219,74 @@ h3 {
     .site-nav ul {
         flex-direction: column;
         align-items: stretch;
+        gap: 0;
     }
 
-    .site-nav .site-nav__pages {
-        margin: 0;
+    .site-nav__pages a,
+    .nav-soon {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--color-border);
     }
+
+    .site-nav__pages a::after {
+        inset: auto auto -1px 0;
+        width: 3rem;
+    }
+
+    .nav-soon {
+        margin-bottom: 1rem;
+    }
+
+    .site-nav .btn {
+        width: 100%;
+    }
+}
+
+/* Woven diamond border, after Ethiopian tibeb textiles */
+.tibeb {
+    height: 1.5rem;
+    background: var(--color-marigold);
+    -webkit-mask: url("../img/tibeb.svg") 50% 0 / 1.5rem 1.5rem repeat-x;
+    mask: url("../img/tibeb.svg") 50% 0 / 1.5rem 1.5rem repeat-x;
 }
 
 .site-main {
     flex: 1;
-    padding: 2.5rem 1rem;
+    padding: 3.5rem 1rem;
+    background: var(--color-mist);
 }
 
 .site-footer {
-    color: #ffffff;
-    background: var(--color-navy);
+    padding-top: 1rem;
+    color: #d5e3e0;
+    background: var(--color-petrol-deep);
+}
+
+.site-footer :focus-visible {
+    outline-color: var(--color-marigold);
 }
 
 .site-footer__columns {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem 2rem;
-    padding-top: 1.5rem;
-    padding-bottom: 1.5rem;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2.5rem 2rem;
+    padding-top: 3.5rem;
+    padding-bottom: 3rem;
+}
+
+.site-footer .brand {
+    font-size: 2rem;
+    color: #ffffff;
 }
 
 .site-footer h2 {
-    margin: 0 0 0.375rem;
-    font-size: 1rem;
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+    color: #ffffff;
 }
 
 .site-footer p {
-    margin: 0.25rem 0 0;
+    margin: 0.75rem 0 0;
 }
 
 .site-footer ul {
@@ -243,45 +295,42 @@ h3 {
     list-style: none;
 }
 
-.site-footer li,
-.site-footer li a {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-}
-
 .site-footer li {
-    padding: 0.1875rem 0;
-    font-size: 0.9375rem;
+    padding: 0.25rem 0;
 }
 
-.site-footer li a {
-    color: #ffffff;
-    text-decoration: none;
+.site-footer a:not(.brand) {
+    color: inherit;
+    text-decoration-color: #5f8583;
 }
 
-.site-footer li a:hover {
-    color: var(--color-lime);
-    text-decoration: underline;
+.site-footer a:not(.brand):hover {
+    color: var(--color-marigold);
 }
 
 .site-footer__bottom {
-    padding: 0.75rem 0;
-    font-size: 0.875rem;
-    border-top: 2px solid var(--color-lime);
-}
-
-.site-footer__bottom .container {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.25rem 2rem;
+    padding-bottom: 1.5rem;
+    font-size: 0.9375rem;
 }
 
-.site-footer__motto {
-    font-family: var(--font-heading);
-    font-style: italic;
-    color: var(--color-lime);
+@media (max-width: 720px) {
+    .site-footer__columns {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .site-footer__about {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 380px) {
+    .site-footer__columns {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Icons and helpers */
@@ -307,8 +356,8 @@ h3 {
     top: -4rem;
     z-index: 10;
     padding: 0.5rem 1rem;
-    color: var(--color-navy);
-    background: var(--color-lime);
+    color: var(--color-ink);
+    background: var(--color-marigold);
 }
 
 .skip-link:focus {
@@ -318,12 +367,17 @@ h3 {
 /* Label for features that are not built yet */
 
 .soon {
-    padding: 0.0625rem 0.4375rem;
-    font-size: 0.75rem;
+    display: inline-block;
+    padding: 0 0.5rem;
+    font-family: var(--font);
+    font-size: 0.8125rem;
     font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0;
     white-space: nowrap;
+    vertical-align: middle;
     border: 1px solid currentColor;
-    border-radius: 99px;
+    border-radius: 3px;
 }
 
 /* Login and registration card */
@@ -335,13 +389,14 @@ h3 {
     padding: 2rem;
     background: var(--color-surface);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    border: 1px solid var(--color-border);
 }
 
 .auth-card h1 {
     margin: 0 0 0.5rem;
-    font-size: 1.5rem;
-    line-height: 1.3;
+    font-size: 1.875rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
 }
 
 .auth-card__intro {
@@ -373,8 +428,8 @@ h3 {
     font: inherit;
     color: var(--color-text);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
+    border: 1px solid #7f9996;
+    border-radius: var(--radius);
 }
 
 .form__field input:focus {
@@ -409,15 +464,21 @@ h3 {
 /* Buttons */
 
 .btn {
-    display: inline-block;
-    padding: 0.7rem 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.375rem;
     font: inherit;
-    font-weight: 600;
+    font-weight: 700;
+    line-height: 1.3;
     text-align: center;
     text-decoration: none;
-    border: 1px solid transparent;
-    border-radius: 6px;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
     cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .btn--primary {
@@ -430,53 +491,28 @@ h3 {
     background: var(--color-primary-dark);
 }
 
-.btn--lime,
-.btn--green,
-.btn--navy {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1.125rem;
-    border-radius: 8px;
+.btn--accent {
+    color: var(--color-ink);
+    background: var(--color-marigold);
 }
 
-.btn--lime {
-    color: var(--color-navy);
-    background: var(--color-lime);
+.btn--accent:hover {
+    color: var(--color-ink);
+    background: var(--color-marigold-light);
 }
 
-a.btn--lime:hover,
-button.btn--lime:hover {
-    color: var(--color-navy);
-    background: var(--color-lime-dark);
-}
-
-.btn--green {
+.btn--ghost {
     color: #ffffff;
-    background: var(--color-primary);
+    background: rgba(7, 39, 40, 0.75);
+    border-color: #ffffff;
 }
 
-.btn--green:hover {
-    background: var(--color-primary-dark);
-}
-
-.btn--navy {
-    color: #ffffff;
-    background: var(--color-navy);
-}
-
-a.btn--navy:hover {
-    color: #ffffff;
-    background: #123563;
-}
-
-.btn--soon {
-    cursor: default;
+.btn--ghost:hover {
+    color: var(--color-ink);
+    background: #ffffff;
 }
 
 .btn--block {
-    display: block;
     width: 100%;
 }
 
@@ -513,6 +549,16 @@ a.btn--navy:hover {
     }
 
     .auth-card h1 {
-        font-size: 1.3rem;
+        font-size: 1.625rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
 }

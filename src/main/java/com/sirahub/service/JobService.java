@@ -26,6 +26,13 @@ public class JobService {
         }
     }
 
+    /** Returns how many vacancies are open right now. */
+    public int countOpen() throws SQLException {
+        try (Connection con = DBConnection.getConnection()) {
+            return jobDAO.countOpen(con, null, null, null);
+        }
+    }
+
     /**
      * Searches open vacancies. A page number outside the results is moved to
      * the nearest existing page.

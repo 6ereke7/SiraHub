@@ -49,6 +49,7 @@ public class HomeServlet extends HttpServlet {
             List<JobCategory> categories = jobService.findCategories();
             request.setAttribute("categories", categories);
             request.setAttribute("selectedCategory", findCategory(categories, categoryId));
+            request.setAttribute("openJobs", jobService.countOpen());
             if (searching) {
                 request.setAttribute("results",
                         jobService.search(keyword, location, categoryId, page == null ? 1 : page));
