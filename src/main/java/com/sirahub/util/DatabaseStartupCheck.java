@@ -1,10 +1,15 @@
 package com.sirahub.util;
 
+import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Enumeration;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -25,5 +30,22 @@ public class DatabaseStartupCheck implements ServletContextListener {
                     + " that db.url, db.user and db.password match your MySQL server;"
                     + " and that the WAR was rebuilt after changing db.properties.", e);
         }
+    }
+
+    @Override
+    public void contextDestroyed(ServletContextEvent event) {
+        ClassLoader webappClassLoader = getClass().getClassLoader();
+        Enumeration<Driver> drivers = DriverManager.getDrivers();
+        while (drivers.hasMoreElements()) {
+            Driver driver = drivers.nextElement();
+            if (driver.getClass().getClassLoader() == webappClassLoader) {
+                try {
+                    DriverManager.deregisterDriver(driver);
+                } catch (SQLException e) {
+                    LOG.log(Level.WARNING, "Could not deregister JDBC driver.", e);
+                }
+            }
+        }
+        AbandonedConnectionCleanupThread.checkedShutdown();
     }
 }
