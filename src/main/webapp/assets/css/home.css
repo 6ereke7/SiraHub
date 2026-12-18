@@ -157,6 +157,7 @@ html {
     border-radius: 14px;
 }
 
+.about-text,
 .results-summary {
     margin: 0 0 0.75rem;
     overflow-wrap: anywhere;

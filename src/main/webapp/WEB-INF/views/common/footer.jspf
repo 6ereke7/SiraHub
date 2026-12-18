@@ -28,7 +28,7 @@
         <div>
             <h2>Follow Us</h2>
             <ul>
-                <li><a href="https://github.com/6ereke7/SiraHub" rel="noopener"><svg class="icon" aria-hidden="true"><use href="${icons}#code"/></svg>GitHub</a></li>
+                <li><a href="https://github.com/6ereke7/SiraHub" rel="noopener"><svg class="icon" aria-hidden="true"><use href="${icons}#code"/></svg>SiraHub on GitHub</a></li>
             </ul>
         </div>
     </div>

@@ -113,6 +113,7 @@
 
     <section id="about" aria-labelledby="how-heading">
         <div class="section-head"><h2 id="how-heading">How It Works</h2></div>
+        <p class="about-text">SiraHub is a job recruitment platform for job seekers looking for work, employers posting vacancies, HR managers reviewing applications and administrators running the platform.</p>
         <%-- The drawings here and in the hero are placeholders until original photos are approved. --%>
         <div class="how-grid">
             <article class="how-card">
