@@ -28,7 +28,45 @@ CREATE USER 'sirahub_app'@'localhost' IDENTIFIED BY 'choose-a-password';
 GRANT SELECT, INSERT, UPDATE, DELETE ON sirahub_db.* TO 'sirahub_app'@'localhost';
 ```
 
-## 3. Copy the MySQL driver into Tomcat
+## 3. Set your private admin password
+
+The admin account (`admin@example.com`) is created **without a usable
+password**. Nobody can log in to it until you set one for your installation.
+
+1. Build the project once, from the project folder: `mvn clean package`
+2. Run the password program in a normal terminal window (JDK 21).
+
+   Windows Command Prompt:
+
+   ```bat
+   java -cp "target\classes;%USERPROFILE%\.m2\repository\org\mindrot\jbcrypt\0.4\jbcrypt-0.4.jar" com.sirahub.util.PasswordUtil
+   ```
+
+   Windows PowerShell (the VS Code terminal):
+
+   ```powershell
+   java -cp "target\classes;$env:USERPROFILE\.m2\repository\org\mindrot\jbcrypt\0.4\jbcrypt-0.4.jar" com.sirahub.util.PasswordUtil
+   ```
+
+   Linux:
+
+   ```sh
+   java -cp "target/classes:$HOME/.m2/repository/org/mindrot/jbcrypt/0.4/jbcrypt-0.4.jar" com.sirahub.util.PasswordUtil
+   ```
+
+3. Type a new password twice. It is not shown on the screen. Choose a long one
+   that you use nowhere else.
+4. The program prints an `UPDATE` command that contains only the BCrypt hash.
+   Open MySQL with `mysql -u root -p`, paste the command and press Enter. MySQL
+   must answer `Rows matched: 1`.
+
+Never commit the password or its hash, and do not share them.
+
+**Databases created before this change:** older versions of `schema.sql`
+contained a default admin password that is public in the Git history. Do this
+step on every such database to replace it.
+
+## 4. Copy the MySQL driver into Tomcat
 
 Copy `mysql-connector-j-9.7.0.jar` into Tomcat's `lib` folder (`<Tomcat>\lib`).
 
@@ -41,7 +79,7 @@ computer in:
 
 The driver is not packed into the WAR, because Tomcat's connection pool loads it.
 
-## 4. Create Tomcat's `setenv` file
+## 5. Create Tomcat's `setenv` file
 
 Create `<Tomcat>\bin\setenv.bat` with the content below, using your own password.
 Tomcat runs this file automatically when it starts, also when it is started
@@ -72,7 +110,7 @@ export SIRAHUB_DB_PASSWORD='your-password'
 | `SIRAHUB_DB_USER` | MySQL user from step 2 |
 | `SIRAHUB_DB_PASSWORD` | Password of that user |
 
-## 5. Start Tomcat and check the log
+## 6. Start Tomcat and check the log
 
 Build and deploy SiraHub, then start Tomcat. When the connection works, the log
 shows:
