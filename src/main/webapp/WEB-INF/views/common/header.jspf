@@ -10,7 +10,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="icons" value="${ctx}/assets/img/icons.svg"/>
 <%-- Change this whenever a CSS or JavaScript file changes, so browsers do not keep using the old one. --%>
-<c:set var="assetVersion" value="20261218-4"/>
+<c:set var="assetVersion" value="20261218-5"/>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -18,7 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#ffffff">
     <title><c:out value="${pageTitle}"/> | SiraHub</title>
-    <link rel="preload" href="${ctx}/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="${ctx}/assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="${ctx}/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <c:if test="${lang eq 'am'}"><link rel="preload" href="${ctx}/assets/fonts/noto-sans-ethiopic.woff2" as="font" type="font/woff2" crossorigin></c:if>
     <link rel="stylesheet" href="${ctx}/assets/css/sirahub.css?v=${assetVersion}">

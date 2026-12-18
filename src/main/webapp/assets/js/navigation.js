@@ -1,3 +1,29 @@
+/* Closes the language list after a click elsewhere, when the focus leaves it,
+   or with Escape. The browser opens it, so it also works without JavaScript. */
+(function () {
+    "use strict";
+
+    function openList() {
+        return document.querySelector(".language[open]");
+    }
+
+    ["click", "focusin"].forEach(function (type) {
+        document.addEventListener(type, function (event) {
+            var list = openList();
+            if (list && !list.contains(event.target)) {
+                list.open = false;
+            }
+        });
+    });
+    document.addEventListener("keydown", function (event) {
+        var list = openList();
+        if (event.key === "Escape" && list) {
+            list.open = false;
+            list.querySelector("summary").focus();
+        }
+    });
+}());
+
 /* Opens and closes the main menu on small screens. Without JavaScript the
    button stays hidden and the menu is always visible. */
 (function () {

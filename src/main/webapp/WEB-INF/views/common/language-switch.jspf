@@ -1,6 +1,13 @@
 <%-- English / Amharic. Keeps the current search. Optional: languagePath, the page to show again. --%>
 <fmt:message key="language.label" var="languageLabel"/>
-<div class="language" role="group" aria-label="${languageLabel}">
+<details class="language">
+    <summary>
+        <svg class="icon" aria-hidden="true"><use href="${icons}#globe"/></svg>
+        <span class="visually-hidden"><c:out value="${languageLabel}"/>:</span>
+        <span>${lang eq 'en' ? 'English' : 'አማርኛ'}</span>
+        <svg class="icon language__arrow" aria-hidden="true"><use href="${icons}#chevron"/></svg>
+    </summary>
+    <ul class="language__menu">
     <c:forEach var="code" items="en,am">
         <c:url var="languageUrl" value="${empty languagePath ? '/' : languagePath}">
             <c:param name="lang" value="${code}"/>
@@ -12,6 +19,7 @@
                 <c:if test="${results.page gt 1}"><c:param name="page" value="${results.page}"/></c:if>
             </c:if>
         </c:url>
-        <a href="<c:out value='${languageUrl}'/>" lang="${code}" hreflang="${code}" <c:if test="${code eq lang}">aria-current="true"</c:if>>${code eq 'en' ? 'English' : 'አማርኛ'}</a>
+        <li><a href="<c:out value='${languageUrl}'/>" lang="${code}" hreflang="${code}" <c:if test="${code eq lang}">aria-current="true"</c:if>>${code eq 'en' ? 'English' : 'አማርኛ'}</a></li>
     </c:forEach>
-</div>
+    </ul>
+</details>

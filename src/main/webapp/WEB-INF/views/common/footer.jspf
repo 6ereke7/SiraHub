@@ -8,38 +8,41 @@
             </a>
             <p><fmt:message key="footer.tagline"/></p>
         </div>
+        <nav aria-labelledby="footer-explore">
+            <h2 id="footer-explore"><fmt:message key="footer.explore"/></h2>
+            <ul>
+                <li><a href="${ctx}/?q="><fmt:message key="footer.jobs"/></a></li>
+                <li><a href="${ctx}/#fields"><fmt:message key="footer.categories"/></a></li>
+                <li><a href="${ctx}/#seekers"><fmt:message key="footer.seekers"/></a></li>
+                <li><a href="${ctx}/#employers"><fmt:message key="footer.employers"/></a></li>
+                <li><a href="${ctx}/#hr"><fmt:message key="footer.hr"/></a></li>
+            </ul>
+        </nav>
         <nav aria-labelledby="footer-platform">
             <h2 id="footer-platform"><fmt:message key="footer.platform"/></h2>
             <ul>
                 <li><a href="${ctx}/"><fmt:message key="nav.home"/></a></li>
-                <li><a href="${ctx}/?q="><fmt:message key="nav.jobs"/></a></li>
-                <li><a href="${ctx}/#process"><fmt:message key="nav.process"/></a></li>
                 <c:if test="${empty currentUser}">
                     <li><a href="${ctx}/login"><fmt:message key="nav.login"/></a></li>
                     <li><a href="${ctx}/register"><fmt:message key="nav.register"/></a></li>
                 </c:if>
             </ul>
         </nav>
-        <nav aria-labelledby="footer-people">
-            <h2 id="footer-people"><fmt:message key="footer.people"/></h2>
+        <%-- Add an email address, phone number and place once the team confirms them. --%>
+        <nav aria-labelledby="footer-project">
+            <h2 id="footer-project"><fmt:message key="footer.project"/></h2>
             <ul>
-                <li><a href="${ctx}/#seekers"><fmt:message key="footer.seekers"/></a></li>
-                <li><a href="${ctx}/#employers"><fmt:message key="footer.employers"/></a></li>
-                <li><a href="${ctx}/#hr"><fmt:message key="footer.hr"/></a></li>
-            </ul>
-        </nav>
-        <div>
-            <h2><fmt:message key="footer.contact"/></h2>
-            <ul>
-                <%-- Add the email address and phone number once the team confirms them. --%>
-                <li><fmt:message key="footer.contact.soon"/></li>
-                <li><fmt:message key="footer.place"/></li>
+                <li><a href="${ctx}/#statement-heading"><fmt:message key="footer.about"/></a></li>
+                <li><a href="${ctx}/#process"><fmt:message key="footer.process"/></a></li>
                 <li><a href="https://github.com/6ereke7/SiraHub" rel="noopener"><fmt:message key="footer.github"/></a></li>
             </ul>
-        </div>
+        </nav>
     </div>
+    <jsp:useBean id="today" class="java.util.Date"/>
+    <fmt:formatDate value="${today}" pattern="yyyy" var="year"/>
     <div class="container site-footer__bottom">
-        <p>&copy; 2026 SiraHub. <fmt:message key="footer.rights"/></p>
+        <p><fmt:message key="footer.academic"/> &middot; ${year}</p>
+        <p>&copy; ${year} SiraHub. <fmt:message key="footer.rights"/></p>
         <%-- The photo licences require this credit on the page that shows the photos. --%>
         <c:if test="${pageCss eq 'home.css' and not searching}">
             <p><fmt:message key="footer.photos"/>

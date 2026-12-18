@@ -1,5 +1,5 @@
 <c:if test="${not empty categories}">
-    <section class="band" aria-labelledby="fields-heading">
+    <section class="band" id="fields" aria-labelledby="fields-heading">
         <div class="container fields">
             <div class="fields__head">
                 <h2 id="fields-heading"><fmt:message key="fields.title"/></h2>
