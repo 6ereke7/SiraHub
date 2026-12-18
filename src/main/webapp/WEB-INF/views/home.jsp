@@ -13,19 +13,21 @@
 
 <c:choose>
     <c:when test="${searching}">
-        <section class="stage finder">
-            <h1><fmt:message key="title.jobs"/></h1>
-            <%@ include file="/WEB-INF/views/home/search-form.jspf" %>
+        <section class="finder">
+            <div class="container">
+                <h1><fmt:message key="title.jobs"/></h1>
+                <%@ include file="/WEB-INF/views/home/search-form.jspf" %>
+            </div>
         </section>
         <%@ include file="/WEB-INF/views/home/jobs.jspf" %>
         <%@ include file="/WEB-INF/views/home/fields.jspf" %>
     </c:when>
     <c:otherwise>
-        <%@ include file="/WEB-INF/views/home/hero.jspf" %>
+        <%@ include file="/WEB-INF/views/home/opening.jspf" %>
         <%@ include file="/WEB-INF/views/home/jobs.jspf" %>
         <%@ include file="/WEB-INF/views/home/fields.jspf" %>
-        <%@ include file="/WEB-INF/views/home/students.jspf" %>
-        <%@ include file="/WEB-INF/views/home/story.jspf" %>
+        <%@ include file="/WEB-INF/views/home/seekers.jspf" %>
+        <%@ include file="/WEB-INF/views/home/process.jspf" %>
         <%@ include file="/WEB-INF/views/home/employers.jspf" %>
         <%@ include file="/WEB-INF/views/home/closing.jspf" %>
     </c:otherwise>

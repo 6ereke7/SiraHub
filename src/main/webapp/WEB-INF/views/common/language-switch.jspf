@@ -1,8 +1,8 @@
-<%-- English / Amharic. Keeps the current search. Expects "lang" and the search attributes. --%>
+<%-- English / Amharic. Keeps the current search. Optional: languagePath, the page to show again. --%>
 <fmt:message key="language.label" var="languageLabel"/>
 <div class="language" role="group" aria-label="${languageLabel}">
     <c:forEach var="code" items="en,am">
-        <c:url var="languageUrl" value="/">
+        <c:url var="languageUrl" value="${empty languagePath ? '/' : languagePath}">
             <c:param name="lang" value="${code}"/>
             <c:if test="${searching}">
                 <c:param name="q" value="${q}"/>

@@ -4,6 +4,7 @@ import com.sirahub.model.User;
 import com.sirahub.service.AuthService;
 import com.sirahub.service.ValidationException;
 import com.sirahub.util.CsrfUtil;
+import com.sirahub.util.LanguageUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -62,8 +63,7 @@ public class AuthServlet extends HttpServlet {
         if (!CsrfUtil.isValid(request)) {
             // setStatus, not sendError, so the form is shown instead of an error page.
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            request.setAttribute("formError",
-                    "Your session has expired or the form was not valid. Please try again.");
+            request.setAttribute("formError", "error.form.expired");
             keepInput(request, fullName, email);
             showForm(request, response);
             return;
@@ -97,6 +97,7 @@ public class AuthServlet extends HttpServlet {
     private void showForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         CsrfUtil.prepareToken(request);
+        LanguageUtil.choose(request, response);
         noStore(response);
         request.getRequestDispatcher(REGISTER_VIEW).forward(request, response);
     }
@@ -112,6 +113,7 @@ public class AuthServlet extends HttpServlet {
         }
         session.removeAttribute(FLASH_REGISTERED_NAME);
         request.setAttribute("registeredName", name);
+        LanguageUtil.choose(request, response);
         noStore(response);
         request.getRequestDispatcher(SUCCESS_VIEW).forward(request, response);
     }

@@ -2,25 +2,25 @@
 <fmt:formatNumber value="${job.salaryMin}" pattern="#,##0.##" var="salaryMin"/>
 <fmt:formatNumber value="${job.salaryMax}" pattern="#,##0.##" var="salaryMax"/>
 <li class="job-card" data-type="${job.employmentType}">
-    <div class="job-card__top">
-        <span class="job-card__initial" aria-hidden="true"><c:out value="${job.companyInitial}"/></span>
-        <span class="job-card__type"><fmt:message key="type.${job.employmentType}"/></span>
+    <span class="job-card__initial" aria-hidden="true"><c:out value="${job.companyInitial}"/></span>
+    <div class="job-card__name">
+        <h3><c:out value="${job.title}"/></h3>
+        <p class="job-card__company"><c:out value="${job.companyName}"/></p>
     </div>
-    <h3><c:out value="${job.title}"/></h3>
-    <p class="job-card__company"><c:out value="${job.companyName}"/></p>
     <ul class="job-card__facts">
+        <li class="job-card__type"><fmt:message key="type.${job.employmentType}"/></li>
         <c:if test="${not empty job.location}">
-            <li><svg class="icon" aria-hidden="true"><use href="${icons}#pin"/></svg><c:out value="${job.location}"/></li>
+            <li><svg class="icon" aria-hidden="true"><use href="${icons}#pin"/></svg><span class="visually-hidden"><fmt:message key="job.location"/>: </span><c:out value="${job.location}"/></li>
         </c:if>
         <c:if test="${not empty job.salaryMin or not empty job.salaryMax}">
-            <li><svg class="icon" aria-hidden="true"><use href="${icons}#money"/></svg><span><c:choose>
+            <li><svg class="icon" aria-hidden="true"><use href="${icons}#money"/></svg><span><span class="visually-hidden"><fmt:message key="job.salary"/>: </span><c:choose>
                 <c:when test="${empty job.salaryMax}"><fmt:message key="job.salary.from"><fmt:param value="${salaryMin}"/></fmt:message></c:when>
                 <c:when test="${empty job.salaryMin}"><fmt:message key="job.salary.upTo"><fmt:param value="${salaryMax}"/></fmt:message></c:when>
                 <c:when test="${salaryMin eq salaryMax}"><fmt:message key="job.salary.exact"><fmt:param value="${salaryMin}"/></fmt:message></c:when>
                 <c:otherwise><fmt:message key="job.salary.range"><fmt:param value="${salaryMin}"/><fmt:param value="${salaryMax}"/></fmt:message></c:otherwise>
             </c:choose></span></li>
         </c:if>
-        <li><svg class="icon" aria-hidden="true"><use href="${icons}#calendar"/></svg><span><fmt:message key="job.applyBy"/> ${job.deadline.dayOfMonth} <fmt:message key="month.${job.deadline.monthValue}"/> ${job.deadline.year}</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="${icons}#calendar"/></svg><span><fmt:message key="job.deadline"/> ${job.deadline.dayOfMonth} <fmt:message key="month.${job.deadline.monthValue}"/> ${job.deadline.year}</span></li>
     </ul>
     <details class="job-card__details">
         <summary><fmt:message key="job.details"/><span class="visually-hidden">: <c:out value="${job.title}"/></span><svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></summary>

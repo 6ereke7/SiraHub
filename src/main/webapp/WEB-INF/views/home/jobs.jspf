@@ -1,15 +1,26 @@
 <%-- Job list: the newest jobs, or the search results. "keep" holds the current search, without the part a link changes. --%>
-<section class="band band--jobs" id="jobs" aria-labelledby="jobs-heading">
+<section class="board" id="jobs" aria-labelledby="jobs-heading">
     <div class="container">
-        <div class="section-head">
+        <div class="board__head">
             <div>
-                <h2 id="jobs-heading"><fmt:message key="${searching ? 'jobs.open' : 'jobs.featured'}"/></h2>
-                <c:if test="${not searching and not empty featuredJobs}"><p><fmt:message key="jobs.featured.intro"/></p></c:if>
+                <c:choose>
+                    <c:when test="${searching}"><h2 id="jobs-heading" class="visually-hidden"><fmt:message key="jobs.title"/></h2></c:when>
+                    <c:otherwise>
+                        <h2 id="jobs-heading"><fmt:message key="jobs.title"/></h2>
+                        <p class="lead"><fmt:message key="jobs.intro"/></p>
+                    </c:otherwise>
+                </c:choose>
             </div>
-            <c:choose>
-                <c:when test="${searching}"><a class="more" href="${ctx}/#jobs"><fmt:message key="jobs.clear"/></a></c:when>
-                <c:when test="${not empty featuredJobs}"><a class="more" href="${ctx}/?q=#jobs"><fmt:message key="jobs.all"/> <svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></a></c:when>
-            </c:choose>
+            <c:if test="${not empty featuredJobs}">
+                <%-- Counted from the database on every visit. Not shown while there are no open vacancies. --%>
+                <c:set var="hiringFields" value="0"/>
+                <c:forEach var="category" items="${categories}"><c:if test="${category.openJobs gt 0}"><c:set var="hiringFields" value="${hiringFields + 1}"/></c:if></c:forEach>
+                <ul class="stats">
+                    <li><strong data-count>${openJobs}</strong> <fmt:message key="${openJobs eq 1 ? 'stats.jobs.one' : 'stats.jobs.many'}"/></li>
+                    <li><strong data-count>${hiringCompanies}</strong> <fmt:message key="${hiringCompanies eq 1 ? 'stats.companies.one' : 'stats.companies.many'}"/></li>
+                    <c:if test="${hiringFields gt 0}"><li><strong data-count>${hiringFields}</strong> <fmt:message key="${hiringFields eq 1 ? 'stats.fields.one' : 'stats.fields.many'}"/></li></c:if>
+                </ul>
+            </c:if>
         </div>
 
         <c:if test="${not jobsUnavailable and (searching or not empty featuredJobs)}">
@@ -17,16 +28,16 @@
             <fmt:message key="jobs.type.label" var="typeLabel"/>
             <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if></c:url>
             <nav class="types" aria-label="${typeLabel}">
-                <a href="<c:out value='${keep}'/>#jobs" <c:if test="${searching and empty type}">aria-current="true"</c:if>><fmt:message key="jobs.type.all"/></a>
+                <a href="<c:out value='${keep}'/>" <c:if test="${searching and empty type}">aria-current="true"</c:if>><fmt:message key="jobs.type.all"/></a>
                 <c:forEach var="option" items="${employmentTypes}">
-                    <a href="<c:out value='${keep}'/>&amp;type=${option}#jobs" <c:if test="${option eq type}">aria-current="true"</c:if>><fmt:message key="type.${option}"/></a>
+                    <a href="<c:out value='${keep}'/>&amp;type=${option}" <c:if test="${option eq type}">aria-current="true"</c:if>><fmt:message key="type.${option}"/></a>
                 </c:forEach>
             </nav>
         </c:if>
 
         <c:choose>
             <c:when test="${jobsUnavailable}">
-                <p class="notice" role="status"><fmt:message key="jobs.unavailable"/></p>
+                <div class="empty" role="status"><h3><fmt:message key="jobs.unavailable.title"/></h3><p><fmt:message key="jobs.unavailable"/></p></div>
             </c:when>
             <c:when test="${searching}">
                 <div class="results-summary">
@@ -34,24 +45,33 @@
                     <fmt:message key="jobs.filter.remove" var="removeLabel"/>
                     <c:if test="${not empty q}">
                         <c:url var="keep" value="/"><c:param name="q" value=""/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
-                        <a class="filter" href="<c:out value='${keep}'/>#jobs"><span class="visually-hidden">${removeLabel}</span> <c:out value="${q}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
+                        <a class="filter" href="<c:out value='${keep}'/>"><span class="visually-hidden">${removeLabel}</span> <c:out value="${q}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
                     </c:if>
                     <c:if test="${not empty location}">
                         <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
-                        <a class="filter" href="<c:out value='${keep}'/>#jobs"><span class="visually-hidden">${removeLabel}</span> <c:out value="${location}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
+                        <a class="filter" href="<c:out value='${keep}'/>"><span class="visually-hidden">${removeLabel}</span> <c:out value="${location}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
                     </c:if>
                     <c:if test="${not empty selectedCategory}">
                         <fmt:message key="category.${selectedCategory.name}" var="categoryLabel"/>
                         <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
-                        <a class="filter" href="<c:out value='${keep}'/>#jobs"><span class="visually-hidden">${removeLabel}</span> <c:out value="${fn:startsWith(categoryLabel, '???') ? selectedCategory.name : categoryLabel}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
+                        <a class="filter" href="<c:out value='${keep}'/>"><span class="visually-hidden">${removeLabel}</span> <c:out value="${fn:startsWith(categoryLabel, '???') ? selectedCategory.name : categoryLabel}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
                     </c:if>
                 </div>
                 <c:choose>
                     <c:when test="${empty results.jobs}">
-                        <p class="notice"><fmt:message key="jobs.none"/></p>
+                        <c:choose>
+                            <c:when test="${openJobs eq 0}"><%@ include file="/WEB-INF/views/home/no-jobs.jspf" %></c:when>
+                            <c:otherwise>
+                                <div class="empty">
+                                    <h3><fmt:message key="jobs.none.title"/></h3>
+                                    <p><fmt:message key="jobs.none"/></p>
+                                    <p class="actions"><a class="btn btn--line" href="${ctx}/?q="><fmt:message key="jobs.clear"/></a></p>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
                     </c:when>
                     <c:otherwise>
-                        <ul class="job-grid">
+                        <ul class="job-list">
                             <c:forEach var="job" items="${results.jobs}"><%@ include file="/WEB-INF/views/common/job-card.jspf" %></c:forEach>
                         </ul>
                     </c:otherwise>
@@ -60,19 +80,20 @@
                     <fmt:message key="jobs.pages" var="pagesLabel"/>
                     <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
                     <nav class="pager" aria-label="${pagesLabel}">
-                        <c:if test="${results.page gt 1}"><a class="btn btn--line" href="<c:out value='${keep}'/>&amp;page=${results.page - 1}#jobs" rel="prev"><fmt:message key="jobs.previous"/></a></c:if>
+                        <c:if test="${results.page gt 1}"><a class="btn btn--line" href="<c:out value='${keep}'/>&amp;page=${results.page - 1}" rel="prev"><fmt:message key="jobs.previous"/></a></c:if>
                         <span><fmt:message key="jobs.page"><fmt:param value="${results.page}"/><fmt:param value="${results.pageCount}"/></fmt:message></span>
-                        <c:if test="${results.page lt results.pageCount}"><a class="btn btn--line" href="<c:out value='${keep}'/>&amp;page=${results.page + 1}#jobs" rel="next"><fmt:message key="jobs.next"/></a></c:if>
+                        <c:if test="${results.page lt results.pageCount}"><a class="btn btn--line" href="<c:out value='${keep}'/>&amp;page=${results.page + 1}" rel="next"><fmt:message key="jobs.next"/></a></c:if>
                     </nav>
                 </c:if>
             </c:when>
             <c:when test="${empty featuredJobs}">
-                <p class="notice"><fmt:message key="jobs.empty"/></p>
+                <%@ include file="/WEB-INF/views/home/no-jobs.jspf" %>
             </c:when>
             <c:otherwise>
-                <ul class="job-grid">
+                <ul class="job-list">
                     <c:forEach var="job" items="${featuredJobs}"><%@ include file="/WEB-INF/views/common/job-card.jspf" %></c:forEach>
                 </ul>
+                <p class="actions"><a class="btn btn--line" href="${ctx}/?q="><fmt:message key="jobs.all"/> <svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></a></p>
             </c:otherwise>
         </c:choose>
     </div>

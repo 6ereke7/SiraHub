@@ -6,7 +6,8 @@ import java.util.Map;
 
 /**
  * Thrown when submitted data is invalid. Holds one message per form field,
- * so the page can show each message next to its field.
+ * so the page can show each message next to its field. A message is a key of
+ * the files in src/main/resources/i18n, so it can be shown in both languages.
  */
 public class ValidationException extends Exception {
 
@@ -19,7 +20,7 @@ public class ValidationException extends Exception {
         this.fieldErrors = Collections.unmodifiableMap(new LinkedHashMap<>(fieldErrors));
     }
 
-    /** Field name to message, for example "email" to "Enter a valid email address." */
+    /** Field name to message, for example "email" to "error.email.invalid". */
     public Map<String, String> getFieldErrors() {
         return fieldErrors;
     }

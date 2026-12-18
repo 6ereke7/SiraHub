@@ -1,0 +1,42 @@
+<%-- The recruitment process of DOC/requirements.md, section 2. home.js moves the record
+     to the step that is being read. Without JavaScript the record shows the last step. --%>
+<section class="band process" id="process" aria-labelledby="process-heading">
+    <div class="container">
+        <div class="process__head">
+            <h2 id="process-heading"><fmt:message key="process.title"/></h2>
+            <p class="lead"><fmt:message key="process.intro"/></p>
+        </div>
+        <div class="process__body">
+            <ol class="process__steps">
+                <c:forEach var="n" begin="1" end="5">
+                    <li>
+                        <p class="process__who"><fmt:message key="process.${n}.who"/></p>
+                        <h3><fmt:message key="process.${n}.title"/></h3>
+                        <p><fmt:message key="process.${n}.text"/></p>
+                    </li>
+                </c:forEach>
+            </ol>
+            <div class="process__side">
+                <div class="record" data-step="5" aria-hidden="true">
+                    <div class="record__head">
+                        <span><fmt:message key="record.title"/></span>
+                        <span class="record__status">
+                            <c:forEach var="status" items="open,submitted,shortlisted,interview,selected"><b><fmt:message key="status.${status}"/></b></c:forEach>
+                        </span>
+                    </div>
+                    <div class="record__progress"><i></i></div>
+                    <dl>
+                        <div data-from="1"><dt><fmt:message key="record.vacancy"/></dt><dd><fmt:message key="record.approved"/></dd></div>
+                        <div data-from="2"><dt><fmt:message key="record.documents"/></dt><dd><fmt:message key="record.received"/></dd></div>
+                        <div data-from="3"><dt><fmt:message key="record.review"/></dt><dd><fmt:message key="status.shortlisted"/></dd></div>
+                        <div data-from="4"><dt><fmt:message key="record.interview"/></dt><dd><fmt:message key="record.interview.modes"/></dd></div>
+                        <div data-from="5"><dt><fmt:message key="record.score"/></dt><dd class="record__score"><c:forEach begin="1" end="10"><i></i></c:forEach></dd></div>
+                        <div data-from="5"><dt><fmt:message key="record.decision"/></dt><dd><fmt:message key="status.selected"/></dd></div>
+                    </dl>
+                </div>
+                <p class="process__caption"><fmt:message key="record.caption"/></p>
+            </div>
+        </div>
+        <p class="process__note"><fmt:message key="process.note"/></p>
+    </div>
+</section>

@@ -21,6 +21,8 @@ import java.util.regex.Pattern;
  */
 public class AuthService {
 
+    // The limits below are also written in the messages in src/main/resources/i18n.
+
     /** Column sizes from db/schema.sql. */
     static final int MAX_NAME_LENGTH = 100;
     static final int MAX_EMAIL_LENGTH = 100;
@@ -38,8 +40,7 @@ public class AuthService {
     /** Control characters, which have no place in a name. */
     private static final Pattern CONTROL_CHARS = Pattern.compile("\\p{Cntrl}");
 
-    static final String DUPLICATE_EMAIL_MESSAGE =
-            "An account with this email address already exists.";
+    static final String DUPLICATE_EMAIL_MESSAGE = "error.email.duplicate";
 
     private final UserDAO userDAO;
     private final SeekerProfileDAO seekerProfileDAO;
@@ -113,34 +114,33 @@ public class AuthService {
         Map<String, String> errors = new LinkedHashMap<>();
 
         if (fullName.isEmpty()) {
-            errors.put("fullName", "Enter your full name.");
+            errors.put("fullName", "error.fullName.required");
         } else if (fullName.codePointCount(0, fullName.length()) > MAX_NAME_LENGTH) {
-            errors.put("fullName", "Full name must be at most " + MAX_NAME_LENGTH + " characters.");
+            errors.put("fullName", "error.fullName.tooLong");
         } else if (CONTROL_CHARS.matcher(fullName).find()) {
-            errors.put("fullName", "Full name contains characters that are not allowed.");
+            errors.put("fullName", "error.fullName.characters");
         }
 
         if (email.isEmpty()) {
-            errors.put("email", "Enter your email address.");
+            errors.put("email", "error.email.required");
         } else if (email.length() > MAX_EMAIL_LENGTH) {
-            errors.put("email", "Email address must be at most " + MAX_EMAIL_LENGTH + " characters.");
+            errors.put("email", "error.email.tooLong");
         } else if (!EMAIL_PATTERN.matcher(email).matches()) {
-            errors.put("email", "Enter a valid email address, for example name@example.com.");
+            errors.put("email", "error.email.invalid");
         }
 
         if (password == null || password.isEmpty()) {
-            errors.put("password", "Enter a password.");
+            errors.put("password", "error.password.required");
         } else if (password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH) {
-            errors.put("password", "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
+            errors.put("password", "error.password.tooShort");
         } else if (PasswordUtil.utf8Length(password) > PasswordUtil.MAX_BYTES) {
-            errors.put("password", "Password is too long. Use at most " + PasswordUtil.MAX_BYTES
-                    + " characters (fewer if it contains non-Latin letters).");
+            errors.put("password", "error.password.tooLong");
         }
 
         if (confirmPassword == null || confirmPassword.isEmpty()) {
-            errors.put("confirmPassword", "Confirm your password.");
+            errors.put("confirmPassword", "error.confirmPassword.required");
         } else if (password != null && !password.equals(confirmPassword)) {
-            errors.put("confirmPassword", "Passwords do not match.");
+            errors.put("confirmPassword", "error.confirmPassword.different");
         }
 
         if (!errors.isEmpty()) {

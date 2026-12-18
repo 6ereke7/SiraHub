@@ -1,13 +1,17 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:set var="pageTitle" value="Registration complete"/>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<fmt:setLocale value="${lang}"/>
+<fmt:setBundle basename="i18n.messages"/>
+<fmt:message key="register.done.title" var="pageTitle"/>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
 <section class="auth-card" aria-labelledby="success-heading">
-    <div class="alert alert--success" role="status">Your account has been created.</div>
-    <h1 id="success-heading">Welcome to SiraHub, <c:out value="${registeredName}"/>!</h1>
-    <p class="auth-card__intro">Your Job Seeker account is ready. Log in to complete your profile and start applying for jobs.</p>
-    <a class="btn btn--primary btn--block" href="${pageContext.request.contextPath}/login">Log in</a>
+    <div class="alert alert--success" role="status"><fmt:message key="register.done"/></div>
+    <h1 id="success-heading"><fmt:message key="register.welcome"><fmt:param value="${fn:escapeXml(registeredName)}"/></fmt:message></h1>
+    <p class="auth-card__intro"><fmt:message key="register.done.text"/></p>
+    <a class="btn btn--primary btn--block" href="${pageContext.request.contextPath}/?q="><fmt:message key="register.done.action"/></a>
 </section>
 
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

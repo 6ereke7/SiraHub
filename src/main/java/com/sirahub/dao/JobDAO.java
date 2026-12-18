@@ -73,6 +73,16 @@ public class JobDAO {
         }
     }
 
+    /** Counts the companies that have at least one open vacancy. */
+    public int countHiringCompanies(Connection con) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(
+                "SELECT COUNT(DISTINCT j.company_id)" + FROM_OPEN_JOBS);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
     /** Builds the extra conditions. Only placeholders go into the SQL, never user text. */
     private static String filters(String keyword, String location, Integer categoryId,
             String employmentType, List<Object> values) {

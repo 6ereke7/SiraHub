@@ -1,0 +1,12 @@
+<%-- Shown while no vacancy is open. --%>
+<div class="empty empty--board">
+    <div>
+        <h3><fmt:message key="jobs.empty.title"/></h3>
+        <p><fmt:message key="jobs.empty"/></p>
+        <p class="actions">
+            <a class="btn btn--primary" href="${ctx}/register"><fmt:message key="jobs.empty.action"/></a>
+            <a class="more" href="${ctx}/#process"><fmt:message key="jobs.empty.more"/> <svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></a>
+        </p>
+    </div>
+    <div class="empty__slots" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>

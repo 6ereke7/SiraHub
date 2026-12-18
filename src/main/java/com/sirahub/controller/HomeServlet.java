@@ -2,9 +2,9 @@ package com.sirahub.controller;
 
 import com.sirahub.model.JobCategory;
 import com.sirahub.service.JobService;
+import com.sirahub.util.LanguageUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,8 +20,7 @@ import java.util.logging.Logger;
  * Without parameters it shows the newest open vacancies. With "q", "location",
  * "category", "type" or "page" it shows search results in the same section.
  *
- * The page is in English unless the visitor picks Amharic. The choice is sent as
- * "lang" and remembered in a cookie.
+ * The page is in English or Amharic, see LanguageUtil.
  */
 @WebServlet(name = "HomeServlet", urlPatterns = "")
 public class HomeServlet extends HttpServlet {
@@ -30,16 +29,12 @@ public class HomeServlet extends HttpServlet {
     private static final Logger LOG = Logger.getLogger(HomeServlet.class.getName());
 
     private static final String HOME_VIEW = "/WEB-INF/views/home.jsp";
-    private static final int FEATURED_JOBS = 4;
+    private static final int FEATURED_JOBS = 6;
     private static final int MAX_SEARCH_LENGTH = 100;
 
     /** The same values as jobs.employment_type in the database. */
     private static final List<String> EMPLOYMENT_TYPES =
             List.of("Full-time", "Part-time", "Contract", "Internship");
-
-    private static final List<String> LANGUAGES = List.of("en", "am");
-    private static final String LANGUAGE_COOKIE = "sirahub.lang";
-    private static final int ONE_YEAR_IN_SECONDS = 365 * 24 * 60 * 60;
 
     private final transient JobService jobService = new JobService();
 
@@ -58,7 +53,7 @@ public class HomeServlet extends HttpServlet {
         boolean searching = request.getParameter("q") != null || request.getParameter("location") != null
                 || categoryId != null || page != null || !type.isEmpty();
 
-        request.setAttribute("lang", chooseLanguage(request, response));
+        LanguageUtil.choose(request, response);
         request.setAttribute("q", keyword);
         request.setAttribute("location", location);
         request.setAttribute("type", type);
@@ -74,6 +69,7 @@ public class HomeServlet extends HttpServlet {
                         jobService.search(keyword, location, categoryId, type, page == null ? 1 : page));
             } else {
                 request.setAttribute("featuredJobs", jobService.findNewest(FEATURED_JOBS));
+                request.setAttribute("hiringCompanies", jobService.countHiringCompanies());
             }
         } catch (SQLException | IllegalStateException e) {
             // The rest of the page still works, so show it with a short notice.
@@ -81,31 +77,6 @@ public class HomeServlet extends HttpServlet {
             request.setAttribute("jobsUnavailable", true);
         }
         request.getRequestDispatcher(HOME_VIEW).forward(request, response);
-    }
-
-    /** Returns "en" or "am": the language just picked, the remembered one, or English. */
-    private static String chooseLanguage(HttpServletRequest request, HttpServletResponse response) {
-        // The same address can be in either language, so shared caches must keep both.
-        response.setHeader("Vary", "Cookie");
-
-        String picked = request.getParameter("lang");
-        if (picked != null && LANGUAGES.contains(picked)) {
-            Cookie cookie = new Cookie(LANGUAGE_COOKIE, picked);
-            cookie.setPath(request.getContextPath() + "/");
-            cookie.setMaxAge(ONE_YEAR_IN_SECONDS);
-            cookie.setHttpOnly(true);
-            cookie.setSecure(request.isSecure());
-            response.addCookie(cookie);
-            return picked;
-        }
-        if (request.getCookies() != null) {
-            for (Cookie cookie : request.getCookies()) {
-                if (LANGUAGE_COOKIE.equals(cookie.getName()) && LANGUAGES.contains(cookie.getValue())) {
-                    return cookie.getValue();
-                }
-            }
-        }
-        return LANGUAGES.get(0);
     }
 
     private static JobCategory findCategory(List<JobCategory> categories, Integer id) {

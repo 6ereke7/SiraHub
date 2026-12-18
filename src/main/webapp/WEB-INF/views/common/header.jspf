@@ -2,7 +2,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%-- Set before including: pageTitle. Optional: pageCss, pageJs, mainClass, activeNav.
-     A servlet that supports Amharic sets the request attribute "lang"; other pages stay in English. --%>
+     LanguageUtil sets the request attribute "lang"; pages without it are in English. --%>
 <c:set var="bilingual" value="${not empty lang}"/>
 <c:set var="lang" value="${empty lang ? 'en' : lang}"/>
 <fmt:setLocale value="${lang}"/>
@@ -41,11 +41,10 @@
         <fmt:message key="nav.main" var="navLabel"/>
         <nav class="site-nav" id="site-nav" aria-label="${navLabel}">
             <ul class="site-nav__pages">
-                <li><a href="${ctx}/" <c:if test="${activeNav eq 'home'}">aria-current="page"</c:if>><fmt:message key="nav.home"/></a></li>
-                <li><a href="${ctx}/?q=#jobs" <c:if test="${activeNav eq 'jobs'}">aria-current="page"</c:if>><fmt:message key="nav.jobs"/></a></li>
-                <li><a href="${ctx}/#students"><fmt:message key="nav.students"/></a></li>
+                <li><a href="${ctx}/?q=" <c:if test="${activeNav eq 'jobs'}">aria-current="page"</c:if>><fmt:message key="nav.jobs"/></a></li>
+                <li><a href="${ctx}/#seekers"><fmt:message key="nav.seekers"/></a></li>
                 <li><a href="${ctx}/#employers"><fmt:message key="nav.employers"/></a></li>
-                <li><a href="${ctx}/#about"><fmt:message key="nav.about"/></a></li>
+                <li><a href="${ctx}/#process"><fmt:message key="nav.process"/></a></li>
                 <li><a href="#contact"><fmt:message key="nav.contact"/></a></li>
             </ul>
             <ul class="site-nav__account">

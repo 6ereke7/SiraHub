@@ -8,20 +8,20 @@
             </a>
             <p><fmt:message key="footer.tagline"/></p>
         </div>
-        <nav aria-labelledby="footer-explore">
-            <h2 id="footer-explore"><fmt:message key="footer.explore"/></h2>
+        <nav aria-labelledby="footer-platform">
+            <h2 id="footer-platform"><fmt:message key="footer.platform"/></h2>
             <ul>
                 <li><a href="${ctx}/"><fmt:message key="nav.home"/></a></li>
-                <li><a href="${ctx}/?q=#jobs"><fmt:message key="nav.jobs"/></a></li>
-                <li><a href="${ctx}/#about"><fmt:message key="nav.about"/></a></li>
+                <li><a href="${ctx}/?q="><fmt:message key="nav.jobs"/></a></li>
+                <li><a href="${ctx}/#process"><fmt:message key="nav.process"/></a></li>
                 <li><a href="${ctx}/register"><fmt:message key="nav.register"/></a></li>
             </ul>
         </nav>
         <nav aria-labelledby="footer-people">
             <h2 id="footer-people"><fmt:message key="footer.people"/></h2>
             <ul>
-                <li><a href="${ctx}/#students"><fmt:message key="nav.students"/></a></li>
-                <li><a href="${ctx}/#employers"><fmt:message key="nav.employers"/></a></li>
+                <li><a href="${ctx}/#seekers"><fmt:message key="footer.seekers"/></a></li>
+                <li><a href="${ctx}/#employers"><fmt:message key="footer.employers"/></a></li>
                 <li><a href="${ctx}/#hr"><fmt:message key="footer.hr"/></a></li>
             </ul>
         </nav>
@@ -41,7 +41,6 @@
         <c:if test="${pageCss eq 'home.css' and not searching}">
             <p><fmt:message key="footer.photos"/>
                 <a href="https://commons.wikimedia.org/wiki/File:AddisView.jpg" rel="noopener">DaneyWiki</a>,
-                <a href="https://commons.wikimedia.org/wiki/File:Addis_in_night.jpg" rel="noopener">Abshewaga</a>,
                 <a href="https://commons.wikimedia.org/wiki/File:Mechanic_at_metal_workshop.jpg" rel="noopener">Natnael Tadele</a>
                 (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC&nbsp;BY&#8209;SA&nbsp;4.0</a>),
                 <a href="https://commons.wikimedia.org/wiki/File:University_Campus_in_Addis_Ababa.jpg" rel="noopener">Ninaras</a>

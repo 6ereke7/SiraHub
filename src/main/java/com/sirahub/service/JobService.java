@@ -33,6 +33,13 @@ public class JobService {
         }
     }
 
+    /** Returns how many companies have at least one open vacancy. */
+    public int countHiringCompanies() throws SQLException {
+        try (Connection con = DBConnection.getConnection()) {
+            return jobDAO.countHiringCompanies(con);
+        }
+    }
+
     /**
      * Searches open vacancies. A page number outside the results is moved to
      * the nearest existing page.
