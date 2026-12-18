@@ -1,2 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Context path=""/>
+<!--
+  SiraHub database connection pool (Tomcat 10.1 JNDI DataSource, DBCP 2).
+
+  No password is stored in this file. Tomcat fills in the values below from
+  these environment variables:
+    SIRAHUB_DB_URL       for example jdbc:mysql://localhost:3306/sirahub_db?characterEncoding=UTF-8
+    SIRAHUB_DB_USER
+    SIRAHUB_DB_PASSWORD
+  This only works when Tomcat is started with
+    org.apache.tomcat.util.digester.PROPERTY_SOURCE=org.apache.tomcat.util.digester.EnvironmentPropertySource
+  and when the MySQL driver jar is in Tomcat's lib folder.
+  See DOC/setup-database.md.
+-->
+<Context path="">
+    <Resource name="jdbc/SiraHubDB"
+              auth="Container"
+              type="javax.sql.DataSource"
+              driverClassName="com.mysql.cj.jdbc.Driver"
+              url="${SIRAHUB_DB_URL}"
+              username="${SIRAHUB_DB_USER}"
+              password="${SIRAHUB_DB_PASSWORD}"
+              maxTotal="20"
+              maxIdle="10"
+              minIdle="2"
+              maxWaitMillis="5000"
+              testOnBorrow="true"
+              testWhileIdle="true"
+              validationQueryTimeout="5"
+              timeBetweenEvictionRunsMillis="30000"
+              removeAbandonedOnBorrow="true"
+              removeAbandonedOnMaintenance="true"
+              removeAbandonedTimeout="60"
+              logAbandoned="true"/>
+</Context>
