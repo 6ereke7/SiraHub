@@ -1,5 +1,4 @@
-<%-- The hero and the statement on the photo. On wide screens home.js pins both, and scrolling
-     moves the visitor through the letters of "sira" into the photo. Otherwise they are two sections. --%>
+<%-- On wide screens home.js starts with the giant word and scrolling shrinks it into the hero. --%>
 <div class="opening">
     <div class="opening__pin">
         <section class="hero">
@@ -25,12 +24,13 @@
                 </div>
             </div>
         </section>
-        <section class="statement" aria-labelledby="statement-heading">
-            <img src="${ctx}/assets/img/addis-dusk.webp" alt="" width="2000" height="1125">
-            <div class="statement__text">
-                <h2 id="statement-heading"><fmt:message key="statement.title"/></h2>
-                <p><fmt:message key="statement.text"/></p>
-            </div>
-        </section>
+        <div class="opening__word" aria-hidden="true"><img src="${ctx}/assets/img/addis-dusk.webp" alt=""></div>
     </div>
 </div>
+<section class="statement" aria-labelledby="statement-heading">
+    <img src="${ctx}/assets/img/addis-dusk.webp" alt="" width="2000" height="1125">
+    <div class="statement__text">
+        <h2 id="statement-heading"><fmt:message key="statement.title"/></h2>
+        <p><fmt:message key="statement.text"/></p>
+    </div>
+</section>

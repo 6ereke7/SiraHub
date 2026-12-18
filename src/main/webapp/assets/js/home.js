@@ -262,10 +262,10 @@
         });
     }
 
-    /* Opening: through the letters into the city --------------------------- */
+    /* Opening: the giant word shrinks into the hero ------------------------ */
 
     var opening = document.querySelector(".opening");
-    var pin, statement, photo, letters, shape, zoom;
+    var pin, word, photo, letters, shape, zoom;
 
     /** Reads the letter outline as [command, x, y, x, y...]. H and V become L. */
     function readPath(text) {
@@ -290,69 +290,67 @@
 
     /** Turns the zoom on where the whole hero fits on the screen. */
     function prepareZoom() {
-        opening.classList.remove("opening--zoom", "is-zooming", "is-inside");
-        statement.style.clipPath = photo.style.transform = "";
+        opening.classList.remove("opening--zoom", "opening--compact", "is-settled");
+        word.style.clipPath = photo.style.transform = "";
         zoom = null;
-        if (innerWidth < 1000 || calm.matches) {
+        if (innerWidth < 700 || calm.matches) {
             return;
         }
         opening.style.setProperty("--p", 0);
         opening.classList.add("opening--zoom");
         var width = pin.clientWidth, height = pin.clientHeight;
-        if (opening.querySelector(".hero__inner").offsetHeight > height) {
-            opening.classList.remove("opening--zoom");
+        var inner = opening.querySelector(".hero__inner");
+        opening.style.setProperty("--u", height / 100 + "px");
+        if (inner.offsetHeight > height) {
+            opening.classList.add("opening--compact");
+        }
+        if (inner.offsetHeight > height + 1) {
+            opening.classList.remove("opening--zoom", "opening--compact");
             return;
         }
         var area = pin.getBoundingClientRect();
         var box = letters.getBoundingClientRect();
+        var big = Math.min(width * 0.96 / 1619, height * 0.94 / 714);
         zoom = {
-            width: width, height: height,
-            left: box.left - area.left, top: box.top - area.top,
-            scale: box.width / 1619,
-            // The middle of the first stem. The letter is solid for 85 units to the sides, 115 up and down.
-            x: 224, y: 208,
-            last: Math.max(width / 170, height / 230) * 1.02
+            width: width, height: height, big: big,
+            small: box.width / 1619,
+            // The middle of the word in its place in the hero
+            x: box.left - area.left + box.width / 2,
+            y: box.top - area.top + box.height / 2
         };
+        photo.style.width = 1619 * big + "px";
+        photo.style.height = 714 * big + "px";
         drawZoom();
     }
 
+    /** Draws the word for the current scroll position: giant at the top, in its place at the end. */
     function drawZoom() {
         if (!zoom) {
             return;
         }
         var start = opening.getBoundingClientRect().top - header.offsetHeight;
         var p = clamp(-start / (opening.offsetHeight - zoom.height));
-        opening.style.setProperty("--p", p.toFixed(4));
-        opening.classList.toggle("is-zooming", p > 0);
-        opening.classList.toggle("is-inside", p > 0.6);
-        if (p === 0) {
-            statement.style.clipPath = "inset(50%)";
-            return;
-        }
-        var t = clamp(p / 0.66);
+        var t = clamp(p / 0.8);
         var ease = t * t * (3 - 2 * t);
-        var scale = zoom.scale * Math.pow(zoom.last / zoom.scale, ease);
-        var fromX = zoom.left + zoom.x * zoom.scale;
-        var fromY = zoom.top + (zoom.y - 86) * zoom.scale;
-        var x = fromX + (zoom.width / 2 - fromX) * ease;
-        var y = fromY + (zoom.height / 2 - fromY) * ease;
-        // The photo always covers the part of the letters that is on the screen.
-        var left = Math.max(0, x - zoom.x * scale), right = Math.min(zoom.width, x + (1619 - zoom.x) * scale);
-        var top = Math.max(0, y + (86 - zoom.y) * scale), bottom = Math.min(zoom.height, y + (800 - zoom.y) * scale);
-        photo.style.transform = "translate("
-            + (left + right - zoom.width) / 2 + "px," + (top + bottom - zoom.height) / 2 + "px) scale("
-            + Math.max((right - left) / zoom.width, (bottom - top) / zoom.height) * 1.03 + ")";
-        statement.style.clipPath = t === 1 ? "none" : "path('" + shape.map(function (part) {
+        opening.style.setProperty("--p", p.toFixed(4));
+        opening.classList.toggle("is-settled", t === 1);
+        var scale = zoom.big * Math.pow(zoom.small / zoom.big, ease);
+        var left = zoom.width / 2 + (zoom.x - zoom.width / 2) * ease - 1619 * scale / 2;
+        var top = zoom.height / 2 + (zoom.y - zoom.height / 2) * ease - 714 * scale / 2;
+        // 3% larger than the letters, exactly like the photo in the hero
+        photo.style.transform = "translate(" + (left - 1619 * scale * 0.015) + "px," + (top - 714 * scale * 0.015)
+            + "px) scale(" + scale / zoom.big * 1.03 + ")";
+        word.style.clipPath = "path('" + shape.map(function (part) {
             return part[0] + part.slice(1).map(function (n, index) {
-                return (index % 2 ? y + (n - zoom.y) * scale : x + (n - zoom.x) * scale).toFixed(1);
+                return (index % 2 ? top + (n - 86) * scale : left + n * scale).toFixed(1);
             }).join(" ");
         }).join("") + "')";
     }
 
     if (opening && window.CSS && CSS.supports("clip-path", "path('M0 0')")) {
         pin = opening.querySelector(".opening__pin");
-        statement = opening.querySelector(".statement");
-        photo = statement.querySelector("img");
+        word = opening.querySelector(".opening__word");
+        photo = word.querySelector("img");
         letters = opening.querySelector(".hero__sira svg");
         shape = readPath(document.getElementById("sira-letters").getAttribute("d"));
         prepareZoom();
@@ -361,17 +359,22 @@
         calm.addEventListener("change", prepareZoom);
         // Someone who tabs back to the search must see it.
         opening.querySelector(".hero").addEventListener("focusin", function () {
-            if (zoom && opening.classList.contains("is-zooming")) {
-                scrollTo({ top: 0 });
+            if (zoom && !opening.classList.contains("is-settled")) {
+                scrollTo({ top: opening.offsetHeight - zoom.height });
             }
         });
         // The city moves a little with the pointer.
         opening.addEventListener("pointermove", function (event) {
-            if (zoom && event.pointerType === "mouse") {
+            if (zoom && event.pointerType === "mouse" && opening.classList.contains("is-settled")) {
                 letters.style.setProperty("--x", ((0.5 - event.clientX / innerWidth) * 36).toFixed(1) + "px");
                 letters.style.setProperty("--y", ((0.5 - event.clientY / innerHeight) * 18).toFixed(1) + "px");
             }
         });
+    }
+
+    // home.css hides the hero until here, so it does not flash before the giant word.
+    if (opening) {
+        opening.classList.add("is-ready");
     }
 
     /* Parts that appear while scrolling ------------------------------------ */

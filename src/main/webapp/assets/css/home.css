@@ -328,7 +328,7 @@ html {
 
 /* home.js adds this class on wide screens. */
 .opening--zoom {
-    height: 240vh;
+    height: 220vh;
 }
 
 .opening--zoom .opening__pin {
@@ -354,39 +354,103 @@ html {
 .opening--zoom .hero__text,
 .opening--zoom .hero__search,
 .opening--zoom .hero__sira figcaption {
-    opacity: calc(1 - var(--p) * 4);
-    transform: translateY(calc(var(--p) * -9rem));
+    opacity: calc((var(--p) - 0.42) * 2.8);
+    transform: translateY(calc(max(0, 0.8 - var(--p)) * 9rem));
+    animation: none;
 }
 
-.opening--zoom .statement {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    min-height: 0;
+.opening--zoom .hero__line span,
+.opening--zoom .hero__outline,
+.opening--zoom .hero__photo {
+    animation: none;
+}
+
+.opening--zoom:not(.is-settled) .hero__inner {
     pointer-events: none;
 }
 
-.opening--zoom .statement::after {
-    opacity: calc((var(--p) - 0.35) * 4);
+/* The giant word. home.js cuts the letters out of the photo. */
+.opening__word {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    pointer-events: none;
 }
 
-.opening--zoom .statement__text > * {
-    opacity: 0;
-    transform: translateY(3rem);
-    transition: opacity 0.5s, transform 0.8s var(--ease);
+.opening--zoom .opening__word {
+    display: block;
 }
 
-.opening--zoom .statement__text > p {
-    transition-delay: 0.12s;
+.opening__word img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    object-fit: cover;
+    transform-origin: 0 0;
 }
 
-.opening--zoom.is-inside .statement__text > * {
-    opacity: 1;
-    transform: none;
-}
-
-.opening--zoom.is-zooming .hero__sira svg {
+.opening--zoom:not(.is-settled) .hero__sira svg,
+.opening--zoom.is-settled .opening__word {
     visibility: hidden;
+}
+
+/* Before home.js has placed the word, do not show the finished hero for a moment. */
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .opening:not(.is-ready) .hero__inner {
+        visibility: hidden;
+        animation: show-hero 0s 2.5s forwards;
+    }
+}
+
+@keyframes show-hero {
+    to { visibility: visible; }
+}
+
+/* Short or narrow windows: the same opening in a smaller size, so the scroll effect still runs.
+   --u is 1% of the height (home.js). */
+.opening--compact .hero__inner {
+    gap: calc(var(--u) * 2) clamp(1.5rem, 3vw, 3rem);
+    padding-top: calc(var(--u) * 2);
+    padding-bottom: calc(var(--u) * 3);
+}
+
+.opening--compact .hero h1 {
+    font-size: min(7.4vw, calc(var(--u) * 14));
+}
+
+:lang(am) .opening--compact .hero h1 {
+    font-size: min(4.9vw, calc(var(--u) * 10.5));
+    line-height: 1.25;
+}
+
+.opening--compact .hero__intro {
+    margin-top: calc(var(--u) * 2);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+}
+
+.opening--compact .hero__sira figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+}
+
+.opening--compact .search__field {
+    padding: 0.375rem 1rem;
+}
+
+.opening--compact .search .btn {
+    min-height: 3rem;
+}
+
+.opening--compact .quick {
+    margin-top: 0.5rem;
+}
+
+/* The opening ends at the edge of the window, so matches open upwards. */
+.opening--zoom .matches {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
 }
 
 /* Search */
