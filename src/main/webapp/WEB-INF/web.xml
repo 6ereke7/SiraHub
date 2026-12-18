@@ -43,6 +43,10 @@
         <exception-type>java.lang.Throwable</exception-type>
         <location>/WEB-INF/views/error/500.jsp</location>
     </error-page>
+    <!-- Every other error code raised inside SiraHub, instead of Tomcat's own page -->
+    <error-page>
+        <location>/WEB-INF/views/error/error.jsp</location>
+    </error-page>
 
     <resource-ref>
         <description>SiraHub MySQL connection pool, defined in META-INF/context.xml</description>

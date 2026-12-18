@@ -296,14 +296,14 @@ CREATE TABLE notifications (
 -- =============================================================================
 
 -- Default Admin account (Admins cannot self-register).
---   Email    : admin@example.com
---   Password : Admin@12345
--- CHANGE THIS PASSWORD after the first login. The value below is a BCrypt hash
--- (cost 10, "$2a$" prefix, compatible with jBCrypt), never the plain password.
+--   Email : admin@example.com
+-- The account has NO usable password. '!' is not a BCrypt hash, so no password
+-- matches it. Each installation sets its own private admin password: see
+-- DOC/setup-database.md, step 3. Never write that password in this file.
 INSERT INTO users (full_name, email, password_hash, role)
 VALUES ('System Administrator',
         'admin@example.com',
-        '$2a$10$3z7VsqAxG4XXZdrV4Mr6xOwHiBboGARr1qpTRDNwX6Xlq6FXd4lvW',
+        '!',
         'Admin');
 
 -- Job categories, so that vacancies can be posted right away.
