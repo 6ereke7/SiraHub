@@ -43,6 +43,7 @@
         <%-- The photo licences require this credit on the page that shows the photos. --%>
         <c:if test="${pageCss eq 'home.css' and not searching}">
             <p><fmt:message key="footer.photos"/>
+                <a href="https://commons.wikimedia.org/wiki/File:Abenezer_shewag_addis_001.jpg" rel="noopener">Abshewaga</a>,
                 <a href="https://commons.wikimedia.org/wiki/File:AddisView.jpg" rel="noopener">DaneyWiki</a>,
                 <a href="https://commons.wikimedia.org/wiki/File:Mechanic_at_metal_workshop.jpg" rel="noopener">Natnael Tadele</a>
                 (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC&nbsp;BY&#8209;SA&nbsp;4.0</a>),

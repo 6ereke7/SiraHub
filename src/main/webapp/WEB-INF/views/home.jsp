@@ -6,6 +6,8 @@
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="${searching ? 'title.jobs' : 'title.home'}" var="pageTitle"/>
 <c:set var="pageCss" value="home.css"/>
+<%-- GSAP is only needed for the opening, which the results page does not have. --%>
+<c:if test="${not searching}"><c:set var="pageLibs" value="gsap.min.js,ScrollTrigger.min.js"/></c:if>
 <c:set var="pageJs" value="home.js"/>
 <c:set var="mainClass" value="home"/>
 <c:set var="activeNav" value="${searching ? 'jobs' : 'home'}"/>

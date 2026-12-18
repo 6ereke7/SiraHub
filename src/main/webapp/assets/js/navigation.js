@@ -10,6 +10,7 @@
 
     function setOpen(open) {
         nav.classList.toggle("is-open", open);
+        nav.classList.add("was-opened");
         button.setAttribute("aria-expanded", String(open));
     }
 

@@ -1,7 +1,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
-<%-- Set before including: pageTitle. Optional: pageCss, pageJs, mainClass, activeNav.
+<%-- Set before including: pageTitle. Optional: pageCss, pageLibs, pageJs, mainClass, activeNav.
      LanguageUtil sets the request attribute "lang"; pages without it are in English. --%>
 <c:set var="bilingual" value="${not empty lang}"/>
 <c:set var="lang" value="${empty lang ? 'en' : lang}"/>
@@ -10,7 +10,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="icons" value="${ctx}/assets/img/icons.svg"/>
 <%-- Change this whenever a CSS or JavaScript file changes, so browsers do not keep using the old one. --%>
-<c:set var="assetVersion" value="20261218-2"/>
+<c:set var="assetVersion" value="20261218-3"/>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -25,6 +25,7 @@
     <c:if test="${not empty pageCss}"><link rel="stylesheet" href="${ctx}/assets/css/${pageCss}?v=${assetVersion}"></c:if>
     <link rel="icon" href="${ctx}/assets/img/favicon.svg" type="image/svg+xml">
     <script src="${ctx}/assets/js/navigation.js?v=${assetVersion}" defer></script>
+    <c:forTokens items="${pageLibs}" delims="," var="lib"><script src="${ctx}/assets/js/${lib}?v=${assetVersion}" defer></script></c:forTokens>
     <c:if test="${not empty pageJs}"><script src="${ctx}/assets/js/${pageJs}?v=${assetVersion}" defer></script></c:if>
 </head>
 <body>

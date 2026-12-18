@@ -259,13 +259,6 @@ html {
     animation: photo 1.1s ease-out 1s backwards;
 }
 
-.hero__photo image {
-    transform: translate(var(--x, 0), var(--y, 0)) scale(1.03);
-    transform-origin: 50% 50%;
-    transform-box: fill-box;
-    transition: transform 0.6s ease-out;
-}
-
 @keyframes photo {
     from { opacity: 0; }
 }
@@ -326,77 +319,112 @@ html {
     font-size: clamp(1.125rem, 1.5vw, 1.375rem);
 }
 
-/* home.js adds this class on wide screens. */
-.opening--zoom {
-    height: 220vh;
+/* The opening while home.js runs it with GSAP ScrollTrigger: the pin stays on the screen for the
+   extra scroll distance below it, and the scroll position alone sets every frame. */
+.opening__stage,
+.opening__prompt {
+    display: none;
 }
 
-.opening--zoom .opening__pin {
+.opening--live::after {
+    content: "";
+    display: block;
+    height: 190vh;
+}
+
+.opening--live .opening__pin {
     position: sticky;
     top: var(--header);
-    height: calc(100vh - var(--header));
+    display: grid;
+    min-height: calc(100vh - var(--header));
+    min-height: calc(100svh - var(--header));
     overflow: hidden;
 }
 
-.opening--zoom .hero {
-    display: grid;
-    align-items: center;
+.opening--live .opening__stage {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+}
+
+.opening__field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
 }
 
-.opening--zoom .hero__inner {
+/* In its own size; home.js scales it. */
+.opening__city {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2560px;
+    max-width: none;
+    height: 1251px;
+    transform-origin: 0 0;
+    will-change: transform;
+}
+
+.opening--live .opening__prompt {
+    position: absolute;
+    top: calc(var(--u) * 100 - 4rem);
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.5rem 1.125rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-green-dark);
+    background: #ffffff;
+    border-radius: 99px;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.opening__prompt .icon {
+    transform: rotate(90deg);
+}
+
+.opening--live .hero {
+    display: grid;
+    align-items: center;
+    background: none;
+}
+
+.opening--live .hero__inner {
     align-content: space-evenly;
     min-height: 100%;
     padding-top: 1rem;
     padding-bottom: 1.25rem;
 }
 
-.opening--zoom .hero__text,
-.opening--zoom .hero__search,
-.opening--zoom .hero__sira figcaption {
-    opacity: calc((var(--p) - 0.42) * 2.8);
-    transform: translateY(calc(max(0, 0.8 - var(--p)) * 9rem));
+/* ScrollTrigger moves these; the timed entrance is only for the opening without it. */
+.opening--live .hero__text *,
+.opening--live .hero__search,
+.opening--live .hero__sira * {
     animation: none;
 }
 
-.opening--zoom .hero__line span,
-.opening--zoom .hero__outline,
-.opening--zoom .hero__photo {
-    animation: none;
+.opening--live h1 {
+    transform-origin: 0 100%;
 }
 
-.opening--zoom:not(.is-settled) .hero__inner {
+/* The figure keeps its place and its description; the letters in the mask land on it. */
+.opening--live .hero__sira svg {
+    opacity: 0;
+}
+
+.opening--live:not(.is-settled) .hero__inner {
     pointer-events: none;
 }
 
-/* The giant word. home.js cuts the letters out of the photo. */
-.opening__word {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    display: none;
-    pointer-events: none;
-}
-
-.opening--zoom .opening__word {
-    display: block;
-}
-
-.opening__word img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    object-fit: cover;
-    transform-origin: 0 0;
-}
-
-.opening--zoom:not(.is-settled) .hero__sira svg,
-.opening--zoom.is-settled .opening__word {
-    visibility: hidden;
-}
-
-/* Before home.js has placed the word, do not show the finished hero for a moment. */
-@media (min-width: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+/* Before home.js is ready, do not show the finished hero for a moment. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .opening:not(.is-ready) .hero__inner {
         visibility: hidden;
         animation: show-hero 0s 2.5s forwards;
@@ -448,7 +476,7 @@ html {
 }
 
 /* The opening ends at the edge of the window, so matches open upwards. */
-.opening--zoom .matches {
+.opening--live .matches {
     top: auto;
     bottom: calc(100% + 0.5rem);
 }
@@ -1682,6 +1710,14 @@ html:has(.panel[open]) {
 
     .hero__sira {
         order: 2;
+    }
+
+    .opening--live .hero__sira {
+        order: -1;
+    }
+
+    .opening--live::after {
+        height: 150vh;
     }
 
     .search {

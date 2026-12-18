@@ -1,5 +1,6 @@
 Photos from Wikimedia Commons, all the photographers' own work. Every photo was cropped, resized and converted to WebP.
 
+addis-night.webp    "Abenezer shewag addis 001" by Abshewaga, also more contrast    CC BY-SA 4.0   https://commons.wikimedia.org/wiki/File:Abenezer_shewag_addis_001.jpg
 addis-dusk.webp     "AddisView" by DaneyWiki, also brightened       CC BY-SA 4.0   https://commons.wikimedia.org/wiki/File:AddisView.jpg
 campus.webp         "University Campus in Addis Ababa" by Ninaras   CC BY 4.0      https://commons.wikimedia.org/wiki/File:University_Campus_in_Addis_Ababa.jpg
 hands-at-work.webp  "Mechanic at metal workshop" by Natnael Tadele  CC BY-SA 4.0   https://commons.wikimedia.org/wiki/File:Mechanic_at_metal_workshop.jpg

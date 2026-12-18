@@ -348,9 +348,22 @@ h4 {
         overflow-y: auto;
     }
 
+    /* Opens over the page, so the page does not move and links to a section stop at the right place. */
     .site-nav.is-collapsible {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
         display: none;
+        padding-right: clamp(1.125rem, 4vw, 3.5rem);
+        padding-left: clamp(1.125rem, 4vw, 3.5rem);
+        background: var(--color-white);
+        border-bottom: 1px solid var(--color-line);
         opacity: 0;
+    }
+
+    /* Only after the first use, so the menu does not fade out while a page loads. */
+    .site-nav.was-opened {
         transition: opacity 0.25s, display 0.25s allow-discrete;
     }
 

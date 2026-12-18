@@ -1,6 +1,25 @@
-<%-- On wide screens home.js starts with the giant word and scrolling shrinks it into the hero. --%>
+<%-- Scrolling shrinks the giant word into its place in the hero (home.js with GSAP ScrollTrigger).
+     Without JavaScript or with reduced motion, only the finished hero with its figure is shown. --%>
 <div class="opening">
     <div class="opening__pin">
+        <%-- The city fills the screen behind a white field. The mask cuts the letters out of the field;
+             the field itself never moves, only the letters inside the mask do. --%>
+        <div class="opening__stage" aria-hidden="true">
+            <img class="opening__city" src="${ctx}/assets/img/addis-night.webp" alt="">
+            <svg class="opening__field">
+                <defs>
+                    <path id="sira-letters" pathLength="1" transform="translate(0 -86)" d="M0 800 205 368 357 442 195 800ZM350 569Q271 569 224 539Q176 509 155 456Q134 404 134 339V86H314V331Q314 366 328 389Q342 412 373 412Q394 412 408 402Q421 391 428 372Q435 354 435 330V86H615V242Q615 281 628 306Q640 331 678 331Q701 331 714 319Q726 307 731 286Q736 266 736 243V86H916V250Q916 298 904 340Q891 383 866 415Q840 447 800 465Q759 483 702 483Q653 483 613 466Q573 449 555 425Q543 462 517 495Q491 528 450 548Q409 569 350 569Z M1216 800V680H1223Q1227 622 1248 580Q1270 537 1305 510Q1340 482 1386 468Q1432 455 1485 455H1570L1619 651H1587Q1553 651 1524 635Q1495 619 1478 575Q1435 582 1411 610Q1387 638 1378 686Q1369 733 1369 800ZM1216 800Q1086 800 1021 747Q956 694 956 592Q956 550 967 516Q978 483 998 456Q1017 429 1042 406Q1067 383 1095 361Q1134 331 1158 304Q1183 276 1196 246Q1208 215 1213 176Q1218 138 1218 86H1402Q1402 163 1388 226Q1375 290 1342 343Q1308 396 1247 443Q1205 475 1180 498Q1155 522 1144 545Q1133 568 1133 601Q1133 627 1143 645Q1153 663 1172 672Q1191 680 1216 680Z"/>
+                    <radialGradient id="field-color" cx="0.82" cy="0.22" r="0.7">
+                        <stop offset="0" stop-color="#e6f2ea"/><stop offset="1" stop-color="#ffffff"/>
+                    </radialGradient>
+                    <mask id="sira-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+                        <rect width="100%" height="100%" fill="#fff"/>
+                        <g class="opening__letters"><use href="#sira-letters"/></g>
+                    </mask>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#field-color)" mask="url(#sira-mask)"/>
+            </svg>
+        </div>
         <section class="hero">
             <div class="container hero__inner">
                 <div class="hero__text">
@@ -12,8 +31,8 @@
                 <figure class="hero__sira">
                     <svg viewBox="0 0 1619 714" role="img" aria-label="${heroImage}">
                         <clipPath id="sira-clip"><use href="#sira-letters"/></clipPath>
-                        <g class="hero__photo" clip-path="url(#sira-clip)"><image href="${ctx}/assets/img/addis-dusk.webp" width="1619" height="714" preserveAspectRatio="xMidYMid slice"/></g>
-                        <path id="sira-letters" class="hero__outline" pathLength="1" transform="translate(0 -86)" d="M0 800 205 368 357 442 195 800ZM350 569Q271 569 224 539Q176 509 155 456Q134 404 134 339V86H314V331Q314 366 328 389Q342 412 373 412Q394 412 408 402Q421 391 428 372Q435 354 435 330V86H615V242Q615 281 628 306Q640 331 678 331Q701 331 714 319Q726 307 731 286Q736 266 736 243V86H916V250Q916 298 904 340Q891 383 866 415Q840 447 800 465Q759 483 702 483Q653 483 613 466Q573 449 555 425Q543 462 517 495Q491 528 450 548Q409 569 350 569Z M1216 800V680H1223Q1227 622 1248 580Q1270 537 1305 510Q1340 482 1386 468Q1432 455 1485 455H1570L1619 651H1587Q1553 651 1524 635Q1495 619 1478 575Q1435 582 1411 610Q1387 638 1378 686Q1369 733 1369 800ZM1216 800Q1086 800 1021 747Q956 694 956 592Q956 550 967 516Q978 483 998 456Q1017 429 1042 406Q1067 383 1095 361Q1134 331 1158 304Q1183 276 1196 246Q1208 215 1213 176Q1218 138 1218 86H1402Q1402 163 1388 226Q1375 290 1342 343Q1308 396 1247 443Q1205 475 1180 498Q1155 522 1144 545Q1133 568 1133 601Q1133 627 1143 645Q1153 663 1172 672Q1191 680 1216 680Z"/>
+                        <g class="hero__photo" clip-path="url(#sira-clip)"><image href="${ctx}/assets/img/addis-night.webp" width="1619" height="714" preserveAspectRatio="xMidYMid slice"/></g>
+                        <use class="hero__outline" href="#sira-letters"/>
                     </svg>
                     <figcaption><span lang="am">ሥራ</span> · <fmt:message key="hero.sira"/></figcaption>
                 </figure>
@@ -24,7 +43,8 @@
                 </div>
             </div>
         </section>
-        <div class="opening__word" aria-hidden="true"><img src="${ctx}/assets/img/addis-dusk.webp" alt=""></div>
+        <p class="opening__prompt" aria-hidden="true"><fmt:message key="hero.scroll"/>
+            <svg class="icon"><use href="${icons}#arrow"/></svg></p>
     </div>
 </div>
 <section class="statement" aria-labelledby="statement-heading">
