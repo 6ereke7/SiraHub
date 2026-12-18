@@ -13,6 +13,7 @@
   See DOC/setup-database.md.
 -->
 <Context path="">
+    <CookieProcessor sameSiteCookies="lax"/>
     <Resource name="jdbc/SiraHubDB"
               auth="Container"
               type="javax.sql.DataSource"
