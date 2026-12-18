@@ -1,0 +1,15 @@
+<fmt:message key="search.what.hint" var="whatHint"/>
+<fmt:message key="search.where.hint" var="whereHint"/>
+<form class="search" action="${ctx}/#jobs" method="get" role="search">
+    <label class="search__field">
+        <span><fmt:message key="search.what"/></span>
+        <input type="search" name="q" maxlength="100" placeholder="${whatHint}" value="<c:out value='${q}'/>">
+    </label>
+    <label class="search__field">
+        <span><fmt:message key="search.where"/></span>
+        <input type="search" name="location" maxlength="100" placeholder="${whereHint}" value="<c:out value='${location}'/>">
+    </label>
+    <c:if test="${not empty selectedCategory}"><input type="hidden" name="category" value="${selectedCategory.categoryId}"></c:if>
+    <c:if test="${not empty type}"><input type="hidden" name="type" value="${type}"></c:if>
+    <button class="btn btn--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="${icons}#search"/></svg><fmt:message key="search.submit"/></button>
+</form>

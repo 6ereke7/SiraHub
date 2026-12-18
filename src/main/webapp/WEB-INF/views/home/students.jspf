@@ -1,0 +1,20 @@
+<section class="stage students" id="students" aria-labelledby="students-heading">
+    <div class="students__text">
+        <h2 id="students-heading"><fmt:message key="students.title"/></h2>
+        <p><fmt:message key="students.intro"/></p>
+        <p class="actions">
+            <a class="btn btn--dark" href="${ctx}/?type=Internship#jobs"><fmt:message key="students.internships"/></a>
+            <a class="btn btn--line" href="${ctx}/register"><fmt:message key="students.register"/></a>
+        </p>
+    </div>
+    <img src="${ctx}/assets/img/campus.webp" alt="" width="1080" height="785" loading="lazy">
+    <ol class="students__steps">
+        <c:forEach var="n" begin="1" end="4">
+            <li class="${n le 2 ? 'is-live' : ''}">
+                <span class="tag"><fmt:message key="${n le 2 ? 'worksToday' : 'soon'}"/></span>
+                <h3><fmt:message key="students.${n}.title"/></h3>
+                <p><fmt:message key="students.${n}.text"/></p>
+            </li>
+        </c:forEach>
+    </ol>
+</section>

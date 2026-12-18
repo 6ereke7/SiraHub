@@ -1,41 +1,51 @@
 </main>
 <footer class="site-footer" id="contact">
-    <div class="tibeb" aria-hidden="true"></div>
     <div class="container site-footer__columns">
         <div class="site-footer__about">
             <a class="brand" href="${ctx}/">
                 <svg class="brand__mark" aria-hidden="true"><use href="${icons}#logo"/></svg>
                 <span>SiraHub</span>
             </a>
-            <p>Connecting talent with opportunity.</p>
+            <p><fmt:message key="footer.tagline"/></p>
         </div>
-        <nav aria-labelledby="footer-links">
-            <h2 id="footer-links">Explore</h2>
+        <nav aria-labelledby="footer-explore">
+            <h2 id="footer-explore"><fmt:message key="footer.explore"/></h2>
             <ul>
-                <li><a href="${ctx}/">Home</a></li>
-                <li><a href="${ctx}/?q=#jobs">Find jobs</a></li>
-                <li><a href="${ctx}/#about">How it works</a></li>
-                <li><a href="${ctx}/#employers">For employers</a></li>
-                <li><a href="${ctx}/register">Register</a></li>
+                <li><a href="${ctx}/"><fmt:message key="nav.home"/></a></li>
+                <li><a href="${ctx}/?q=#jobs"><fmt:message key="nav.jobs"/></a></li>
+                <li><a href="${ctx}/#about"><fmt:message key="nav.about"/></a></li>
+                <li><a href="${ctx}/register"><fmt:message key="nav.register"/></a></li>
+            </ul>
+        </nav>
+        <nav aria-labelledby="footer-people">
+            <h2 id="footer-people"><fmt:message key="footer.people"/></h2>
+            <ul>
+                <li><a href="${ctx}/#students"><fmt:message key="nav.students"/></a></li>
+                <li><a href="${ctx}/#employers"><fmt:message key="nav.employers"/></a></li>
+                <li><a href="${ctx}/#hr"><fmt:message key="footer.hr"/></a></li>
             </ul>
         </nav>
         <div>
-            <h2>Contact</h2>
+            <h2><fmt:message key="footer.contact"/></h2>
             <ul>
                 <%-- Add the email address and phone number once the team confirms them. --%>
-                <li>Email and phone coming soon</li>
-                <li>Addis Ababa, Ethiopia</li>
-                <li><a href="https://github.com/6ereke7/SiraHub" rel="noopener">SiraHub on GitHub</a></li>
+                <li><fmt:message key="footer.contact.soon"/></li>
+                <li><fmt:message key="footer.place"/></li>
+                <li><a href="https://github.com/6ereke7/SiraHub" rel="noopener"><fmt:message key="footer.github"/></a></li>
             </ul>
         </div>
     </div>
     <div class="container site-footer__bottom">
-        <p>&copy; 2026 SiraHub. All rights reserved.</p>
-        <%-- The photo licence requires this credit on pages that show the photos. --%>
+        <p>&copy; 2026 SiraHub. <fmt:message key="footer.rights"/></p>
+        <%-- The photo licences require this credit on the page that shows the photos. --%>
         <c:if test="${pageCss eq 'home.css' and not searching}">
-            <p>Photos, edited: <a href="https://commons.wikimedia.org/wiki/File:AddisView.jpg" rel="noopener">DaneyWiki</a> and
+            <p><fmt:message key="footer.photos"/>
+                <a href="https://commons.wikimedia.org/wiki/File:AddisView.jpg" rel="noopener">DaneyWiki</a>,
                 <a href="https://commons.wikimedia.org/wiki/File:Addis_in_night.jpg" rel="noopener">Abshewaga</a>,
-                <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC&nbsp;BY&#8209;SA&nbsp;4.0</a></p>
+                <a href="https://commons.wikimedia.org/wiki/File:Mechanic_at_metal_workshop.jpg" rel="noopener">Natnael Tadele</a>
+                (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC&nbsp;BY&#8209;SA&nbsp;4.0</a>),
+                <a href="https://commons.wikimedia.org/wiki/File:University_Campus_in_Addis_Ababa.jpg" rel="noopener">Ninaras</a>
+                (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC&nbsp;BY&nbsp;4.0</a>)</p>
         </c:if>
     </div>
 </footer>

@@ -22,14 +22,14 @@ public class JobService {
     /** Returns the newest open vacancies. */
     public List<Job> findNewest(int limit) throws SQLException {
         try (Connection con = DBConnection.getConnection()) {
-            return jobDAO.findOpen(con, null, null, null, limit, 0);
+            return jobDAO.findOpen(con, null, null, null, null, limit, 0);
         }
     }
 
     /** Returns how many vacancies are open right now. */
     public int countOpen() throws SQLException {
         try (Connection con = DBConnection.getConnection()) {
-            return jobDAO.countOpen(con, null, null, null);
+            return jobDAO.countOpen(con, null, null, null, null);
         }
     }
 
@@ -37,12 +37,13 @@ public class JobService {
      * Searches open vacancies. A page number outside the results is moved to
      * the nearest existing page.
      */
-    public JobPage search(String keyword, String location, Integer categoryId, int page) throws SQLException {
+    public JobPage search(String keyword, String location, Integer categoryId, String employmentType, int page)
+            throws SQLException {
         try (Connection con = DBConnection.getConnection()) {
-            int total = jobDAO.countOpen(con, keyword, location, categoryId);
+            int total = jobDAO.countOpen(con, keyword, location, categoryId, employmentType);
             int pageCount = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
             int current = Math.min(Math.max(page, 1), pageCount);
-            List<Job> jobs = jobDAO.findOpen(con, keyword, location, categoryId,
+            List<Job> jobs = jobDAO.findOpen(con, keyword, location, categoryId, employmentType,
                     PAGE_SIZE, (current - 1) * PAGE_SIZE);
             return new JobPage(jobs, total, current, pageCount);
         }

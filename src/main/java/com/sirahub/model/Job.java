@@ -1,10 +1,7 @@
 package com.sirahub.model;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
@@ -12,8 +9,6 @@ import java.util.Locale;
  * its company and category.
  */
 public class Job {
-
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
     private int jobId;
     private String title;
@@ -122,29 +117,6 @@ public class Job {
 
     public void setResponsibilities(String responsibilities) {
         this.responsibilities = responsibilities;
-    }
-
-    /** The deadline as text, for example "5 Jan 2027". JSTL cannot format a LocalDate. */
-    public String getDeadlineText() {
-        return deadline == null ? "" : DATE.format(deadline);
-    }
-
-    /** The salary range as text, or null when the employer gave no salary. */
-    public String getSalaryText() {
-        if (salaryMin == null && salaryMax == null) {
-            return null;
-        }
-        DecimalFormat number = new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
-        if (salaryMax == null) {
-            return "From ETB " + number.format(salaryMin);
-        }
-        if (salaryMin == null) {
-            return "Up to ETB " + number.format(salaryMax);
-        }
-        if (salaryMin.compareTo(salaryMax) == 0) {
-            return "ETB " + number.format(salaryMin);
-        }
-        return "ETB " + number.format(salaryMin) + " \u2013 " + number.format(salaryMax);
     }
 
     /** First letter of the company name, shown in place of a logo. */

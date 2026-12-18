@@ -1,40 +1,45 @@
-<%-- One vacancy on the job board. Expects the variable "job". --%>
-<li class="job-card">
-    <span class="job-card__initial" aria-hidden="true"><c:out value="${job.companyInitial}"/></span>
-    <div class="job-card__title">
-        <h3><c:out value="${job.title}"/></h3>
-        <p><c:out value="${job.companyName}"/></p>
+<%-- One vacancy. Expects the variable "job". With JavaScript the details open in the side panel (home.js). --%>
+<fmt:formatNumber value="${job.salaryMin}" pattern="#,##0.##" var="salaryMin"/>
+<fmt:formatNumber value="${job.salaryMax}" pattern="#,##0.##" var="salaryMax"/>
+<li class="job-card" data-type="${job.employmentType}">
+    <div class="job-card__top">
+        <span class="job-card__initial" aria-hidden="true"><c:out value="${job.companyInitial}"/></span>
+        <span class="job-card__type"><fmt:message key="type.${job.employmentType}"/></span>
     </div>
+    <h3><c:out value="${job.title}"/></h3>
+    <p class="job-card__company"><c:out value="${job.companyName}"/></p>
     <ul class="job-card__facts">
         <c:if test="${not empty job.location}">
             <li><svg class="icon" aria-hidden="true"><use href="${icons}#pin"/></svg><c:out value="${job.location}"/></li>
         </c:if>
-        <li><svg class="icon" aria-hidden="true"><use href="${icons}#briefcase"/></svg><c:out value="${job.employmentType}"/></li>
-        <c:if test="${not empty job.salaryText}">
-            <li><svg class="icon" aria-hidden="true"><use href="${icons}#money"/></svg><c:out value="${job.salaryText}"/></li>
+        <c:if test="${not empty job.salaryMin or not empty job.salaryMax}">
+            <li><svg class="icon" aria-hidden="true"><use href="${icons}#money"/></svg><span><c:choose>
+                <c:when test="${empty job.salaryMax}"><fmt:message key="job.salary.from"><fmt:param value="${salaryMin}"/></fmt:message></c:when>
+                <c:when test="${empty job.salaryMin}"><fmt:message key="job.salary.upTo"><fmt:param value="${salaryMax}"/></fmt:message></c:when>
+                <c:when test="${salaryMin eq salaryMax}"><fmt:message key="job.salary.exact"><fmt:param value="${salaryMin}"/></fmt:message></c:when>
+                <c:otherwise><fmt:message key="job.salary.range"><fmt:param value="${salaryMin}"/><fmt:param value="${salaryMax}"/></fmt:message></c:otherwise>
+            </c:choose></span></li>
         </c:if>
-        <li><svg class="icon" aria-hidden="true"><use href="${icons}#calendar"/></svg>Apply by <c:out value="${job.deadlineText}"/></li>
+        <li><svg class="icon" aria-hidden="true"><use href="${icons}#calendar"/></svg><span><fmt:message key="job.applyBy"/> ${job.deadline.dayOfMonth} <fmt:message key="month.${job.deadline.monthValue}"/> ${job.deadline.year}</span></li>
     </ul>
     <details class="job-card__details">
-        <summary><span>View details</span><span class="visually-hidden">: <c:out value="${job.title}"/></span></summary>
+        <summary><fmt:message key="job.details"/><span class="visually-hidden">: <c:out value="${job.title}"/></span><svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></summary>
         <div class="job-card__text">
-            <div>
-                <h4>Description</h4>
-                <p class="pre-line"><c:out value="${job.description}"/></p>
-            </div>
+            <h4><fmt:message key="job.description"/></h4>
+            <p class="pre-line"><c:out value="${job.description}"/></p>
             <c:if test="${not empty job.responsibilities}">
-                <div>
-                    <h4>Responsibilities</h4>
-                    <p class="pre-line"><c:out value="${job.responsibilities}"/></p>
-                </div>
+                <h4><fmt:message key="job.responsibilities"/></h4>
+                <p class="pre-line"><c:out value="${job.responsibilities}"/></p>
             </c:if>
             <c:if test="${not empty job.requirements}">
-                <div>
-                    <h4>Requirements</h4>
-                    <p class="pre-line"><c:out value="${job.requirements}"/></p>
-                </div>
+                <h4><fmt:message key="job.requirements"/></h4>
+                <p class="pre-line"><c:out value="${job.requirements}"/></p>
             </c:if>
-            <p class="job-card__note"><c:if test="${not empty job.categoryName}">Listed under <c:out value="${job.categoryName}"/>. </c:if>Online applications are coming soon. <a href="${ctx}/register">Create your account</a> to be ready.</p>
+            <c:if test="${not empty job.categoryName}">
+                <fmt:message key="category.${job.categoryName}" var="categoryLabel"/>
+                <p><strong><fmt:message key="job.category"/></strong> <c:out value="${fn:startsWith(categoryLabel, '???') ? job.categoryName : categoryLabel}"/></p>
+            </c:if>
+            <p class="job-card__note"><fmt:message key="job.note"/> <a href="${ctx}/register"><fmt:message key="job.note.link"/></a> <fmt:message key="job.note.after"/></p>
         </div>
     </details>
 </li>

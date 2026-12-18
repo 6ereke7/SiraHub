@@ -35,11 +35,13 @@ public class JobDAO {
      * @param keyword part of the job title or company name (FR-10)
      * @param location part of the location (FR-11)
      * @param categoryId category to show (FR-11)
+     * @param employmentType for example "Internship" (FR-11)
      */
     public List<Job> findOpen(Connection con, String keyword, String location, Integer categoryId,
-            int limit, int offset) throws SQLException {
+            String employmentType, int limit, int offset) throws SQLException {
         List<Object> values = new ArrayList<>();
-        String sql = SELECT_COLUMNS + FROM_OPEN_JOBS + filters(keyword, location, categoryId, values)
+        String sql = SELECT_COLUMNS + FROM_OPEN_JOBS
+                + filters(keyword, location, categoryId, employmentType, values)
                 + " ORDER BY j.created_at DESC, j.job_id DESC LIMIT ? OFFSET ?";
         values.add(limit);
         values.add(offset);
@@ -57,10 +59,11 @@ public class JobDAO {
     }
 
     /** Counts the open vacancies that match the same filters. */
-    public int countOpen(Connection con, String keyword, String location, Integer categoryId)
-            throws SQLException {
+    public int countOpen(Connection con, String keyword, String location, Integer categoryId,
+            String employmentType) throws SQLException {
         List<Object> values = new ArrayList<>();
-        String sql = "SELECT COUNT(*)" + FROM_OPEN_JOBS + filters(keyword, location, categoryId, values);
+        String sql = "SELECT COUNT(*)" + FROM_OPEN_JOBS
+                + filters(keyword, location, categoryId, employmentType, values);
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             bind(ps, values);
             try (ResultSet rs = ps.executeQuery()) {
@@ -71,7 +74,8 @@ public class JobDAO {
     }
 
     /** Builds the extra conditions. Only placeholders go into the SQL, never user text. */
-    private static String filters(String keyword, String location, Integer categoryId, List<Object> values) {
+    private static String filters(String keyword, String location, Integer categoryId,
+            String employmentType, List<Object> values) {
         StringBuilder sql = new StringBuilder();
         if (keyword != null && !keyword.isEmpty()) {
             sql.append(" AND (j.job_title LIKE ? ESCAPE '!' OR co.company_name LIKE ? ESCAPE '!')");
@@ -85,6 +89,10 @@ public class JobDAO {
         if (categoryId != null) {
             sql.append(" AND j.category_id = ?");
             values.add(categoryId);
+        }
+        if (employmentType != null && !employmentType.isEmpty()) {
+            sql.append(" AND j.employment_type = ?");
+            values.add(employmentType);
         }
         return sql.toString();
     }

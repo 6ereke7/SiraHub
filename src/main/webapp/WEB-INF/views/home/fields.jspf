@@ -1,0 +1,20 @@
+<c:if test="${not empty categories}">
+    <section class="band" aria-labelledby="fields-heading">
+        <div class="container">
+            <div class="section-head"><div>
+                <h2 id="fields-heading"><fmt:message key="fields.title"/></h2>
+                <p><fmt:message key="fields.intro"/></p>
+            </div></div>
+            <ul class="fields">
+                <c:forEach var="category" items="${categories}">
+                    <%-- Categories the Admin adds later (FR-43) have no translation, so their own name is shown. --%>
+                    <fmt:message key="category.${category.name}" var="categoryLabel"/>
+                    <li><a class="${category.openJobs gt 0 ? 'has-jobs' : ''}" href="${ctx}/?category=${category.categoryId}#jobs" <c:if test="${category.categoryId eq selectedCategory.categoryId}">aria-current="true"</c:if>>
+                        <span><c:out value="${fn:startsWith(categoryLabel, '???') ? category.name : categoryLabel}"/></span>
+                        <small><fmt:message key="fields.open"><fmt:param value="${category.openJobs}"/></fmt:message></small>
+                    </a></li>
+                </c:forEach>
+            </ul>
+        </div>
+    </section>
+</c:if>

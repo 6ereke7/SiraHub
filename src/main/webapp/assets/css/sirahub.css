@@ -1,12 +1,13 @@
 /*
  * SiraHub base stylesheet: fonts, colors, shared header and footer, forms, buttons.
- * Palette: petrol green, marigold and white.
+ * Palette: cobalt, deep ink and soft peach, taken from the evening sky over Addis Ababa.
  */
 
 @font-face {
-    font-family: "Familjen Grotesk";
-    src: url("../fonts/familjen-grotesk-latin.woff2") format("woff2");
-    font-weight: 400 700;
+    font-family: "Archivo";
+    src: url("../fonts/archivo-latin.woff2") format("woff2");
+    font-weight: 500 800;
+    font-stretch: 100% 125%;
     font-display: swap;
 }
 
@@ -17,29 +18,37 @@
     font-display: swap;
 }
 
+/* Amharic (NFR-28). Downloaded only when a page contains Ethiopic letters. */
+@font-face {
+    font-family: "Noto Sans Ethiopic SiraHub";
+    src: url("../fonts/noto-sans-ethiopic.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+    unicode-range: U+1200-137F;
+}
+
 :root {
-    --color-ink: #0b2b2c;
-    --color-petrol: #0c3f40;
-    --color-petrol-deep: #072728;
-    --color-marigold: #ffbe2e;
-    --color-marigold-light: #ffd272;
-    --color-mist: #edf3f1;
-    --color-primary: #0c3f40;
-    --color-primary-dark: #125b5b;
+    --color-ink: #11153a;
+    --color-cobalt: #2742dc;
+    --color-cobalt-dark: #1a2fae;
+    --color-sky: #dfe7ff;
+    --color-peach: #ffcdb8;
+    --color-mist: #f3f5fc;
+    --color-primary: #2742dc;
+    --color-primary-dark: #1a2fae;
     --color-bg: #ffffff;
     --color-surface: #ffffff;
-    --color-text: #0b2b2c;
-    --color-muted: #48615f;
-    --color-border: #c6d3d0;
+    --color-text: #11153a;
+    --color-muted: #525877;
+    --color-border: #d3d8ea;
     --color-error: #b42318;
     --color-error-bg: #fef3f2;
     --color-success: #027a48;
     --color-success-bg: #ecfdf3;
-    --color-focus: #0f7a7a;
-    --radius: 6px;
-    /* The Ethiopic fonts display Amharic text (NFR-28). */
-    --font: "Hanken Grotesk", "Segoe UI", "Noto Sans Ethiopic", "Ebrima", "Nyala", system-ui, sans-serif;
-    --font-heading: "Familjen Grotesk", "Segoe UI", "Noto Sans Ethiopic", "Ebrima", "Nyala", system-ui, sans-serif;
+    --radius: 12px;
+    --radius-large: clamp(20px, 2.4vw, 36px);
+    --font: "Hanken Grotesk", "Noto Sans Ethiopic SiraHub", "Segoe UI", "Ebrima", "Nyala", system-ui, sans-serif;
+    --font-heading: "Archivo", "Noto Sans Ethiopic SiraHub", "Segoe UI", "Ebrima", "Nyala", system-ui, sans-serif;
 }
 
 *,
@@ -70,15 +79,15 @@ a:hover {
 }
 
 :focus-visible {
-    outline: 3px solid var(--color-focus);
+    outline: 3px solid var(--color-cobalt);
     outline-offset: 3px;
 }
 
 .container {
     width: 100%;
-    max-width: 1360px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 0 clamp(1.125rem, 4vw, 3.5rem);
+    padding: 0 clamp(1.125rem, 3.4vw, 3rem);
 }
 
 h1,
@@ -89,6 +98,15 @@ h4 {
     font-weight: 700;
 }
 
+/* Amharic letters are taller and are not set tight like Latin ones. */
+:lang(am) {
+    letter-spacing: 0 !important;
+}
+
+:lang(am) body {
+    line-height: 1.7;
+}
+
 /* Header and footer */
 
 .site-header {
@@ -96,25 +114,24 @@ h4 {
     top: 0;
     z-index: 5;
     background: #ffffff;
-    border-bottom: 1px solid var(--color-border);
 }
 
 .site-header__inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 2.5rem;
-    min-height: 72px;
+    gap: 0 1.5rem;
+    min-height: 84px;
 }
 
 .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.75rem;
     font-family: var(--font-heading);
-    font-size: 1.625rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     color: inherit;
     text-decoration: none;
 }
@@ -125,13 +142,14 @@ h4 {
 
 .brand__mark {
     flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 3rem;
+    height: 3rem;
 }
 
 .site-nav {
     display: flex;
     flex: 1;
+    order: 1;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -140,51 +158,79 @@ h4 {
 .site-nav ul {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.125rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+.site-nav .site-nav__account {
+    gap: 0.75rem;
+}
+
 .site-nav__pages a,
 .nav-soon {
-    position: relative;
     display: block;
-    padding: 0.625rem 0.875rem;
+    padding: 0.5rem 0.875rem;
     font-weight: 600;
     color: var(--color-ink);
     text-decoration: none;
     white-space: nowrap;
+    border-radius: 99px;
+    transition: background-color 0.15s;
 }
 
-/* A marigold line marks the current page and follows the pointer. */
-.site-nav__pages a::after {
-    content: "";
-    position: absolute;
-    inset: auto 0.875rem 0.25rem;
-    height: 3px;
-    background: var(--color-marigold);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.25s ease-out;
+.site-nav__pages a:hover {
+    background: var(--color-mist);
 }
 
-.site-nav__pages a:hover::after,
-.site-nav__pages a[aria-current]::after {
-    transform: scaleX(1);
+.site-nav__pages a[aria-current] {
+    color: var(--color-cobalt-dark);
+    background: var(--color-sky);
 }
 
 .nav-soon {
+    padding: 0.5rem 0;
     color: var(--color-muted);
 }
 
-.nav-toggle {
+.language {
+    display: inline-flex;
     margin-left: auto;
+    padding: 3px;
+    background: var(--color-mist);
+    border-radius: 99px;
+}
+
+.language a {
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 99px;
+}
+
+.language a:hover {
+    color: var(--color-ink);
+}
+
+.language a[aria-current] {
+    color: #ffffff;
+    background: var(--color-ink);
+}
+
+.nav-toggle {
     padding: 0.625rem;
     color: var(--color-ink);
-    background: none;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+    background: var(--color-mist);
+    border: 0;
+    border-radius: 99px;
     cursor: pointer;
 }
 
@@ -194,60 +240,56 @@ h4 {
     height: 1.5rem;
 }
 
-@media (min-width: 961px) {
+@media (min-width: 1221px) {
     .nav-toggle {
         display: none;
     }
+
+    .language {
+        order: 2;
+    }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1220px) {
     .site-header__inner {
-        min-height: 64px;
+        gap: 0 0.75rem;
+        min-height: 72px;
+    }
+
+    .brand + .nav-toggle {
+        margin-left: auto;
     }
 
     .site-nav {
         flex: 1 0 100%;
         flex-direction: column;
         align-items: stretch;
+        max-height: calc(100vh - 72px);
         padding: 0.25rem 0 1.25rem;
+        overflow-y: auto;
     }
 
     .site-nav.is-collapsible:not(.is-open) {
         display: none;
     }
 
-    .site-nav ul {
+    .site-nav .site-nav__pages {
         flex-direction: column;
         align-items: stretch;
-        gap: 0;
     }
 
-    .site-nav__pages a,
-    .nav-soon {
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--color-border);
+    .site-nav__pages a {
+        padding: 0.625rem 1rem;
+        font-family: var(--font-heading);
+        font-size: 1.375rem;
+        border-radius: var(--radius);
     }
 
-    .site-nav__pages a::after {
-        inset: auto auto -1px 0;
-        width: 3rem;
+    .site-nav .site-nav__account {
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        padding: 0 1rem;
     }
-
-    .nav-soon {
-        margin-bottom: 1rem;
-    }
-
-    .site-nav .btn {
-        width: 100%;
-    }
-}
-
-/* Woven diamond border, after Ethiopian tibeb textiles */
-.tibeb {
-    height: 1.5rem;
-    background: var(--color-marigold);
-    -webkit-mask: url("../img/tibeb.svg") 50% 0 / 1.5rem 1.5rem repeat-x;
-    mask: url("../img/tibeb.svg") 50% 0 / 1.5rem 1.5rem repeat-x;
 }
 
 .site-main {
@@ -256,37 +298,54 @@ h4 {
     background: var(--color-mist);
 }
 
+/* Phones have room for one language link: the one to change to. */
+@media (max-width: 480px) {
+    .language a[aria-current] {
+        display: none;
+    }
+
+    .language a {
+        color: var(--color-ink);
+    }
+}
+
 .site-footer {
-    padding-top: 1rem;
-    color: #d5e3e0;
-    background: var(--color-petrol-deep);
+    color: #c9cfe9;
+    background: var(--color-ink);
+    border-radius: var(--radius-large) var(--radius-large) 0 0;
 }
 
 .site-footer :focus-visible {
-    outline-color: var(--color-marigold);
+    outline-color: var(--color-peach);
 }
 
 .site-footer__columns {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr 1.2fr;
     gap: 2.5rem 2rem;
-    padding-top: 3.5rem;
-    padding-bottom: 3rem;
+    padding-top: clamp(3rem, 6vw, 5rem);
+    padding-bottom: 3.5rem;
 }
 
 .site-footer .brand {
-    font-size: 2rem;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    line-height: 1.1;
     color: #ffffff;
+}
+
+.site-footer .brand__mark {
+    width: 4.5rem;
+    height: 4.5rem;
 }
 
 .site-footer h2 {
     margin: 0 0 0.75rem;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     color: #ffffff;
 }
 
 .site-footer p {
-    margin: 0.75rem 0 0;
+    margin: 1rem 0 0;
 }
 
 .site-footer ul {
@@ -299,13 +358,17 @@ h4 {
     padding: 0.25rem 0;
 }
 
+.site-footer li a {
+    text-decoration: none;
+}
+
 .site-footer a:not(.brand) {
     color: inherit;
-    text-decoration-color: #5f8583;
 }
 
 .site-footer a:not(.brand):hover {
-    color: var(--color-marigold);
+    color: #ffffff;
+    text-decoration: underline;
 }
 
 .site-footer__bottom {
@@ -313,11 +376,11 @@ h4 {
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.25rem 2rem;
-    padding-bottom: 1.5rem;
+    padding-bottom: 1.75rem;
     font-size: 0.9375rem;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
     .site-footer__columns {
         grid-template-columns: 1fr 1fr;
     }
@@ -331,6 +394,31 @@ h4 {
     .site-footer__columns {
         grid-template-columns: 1fr;
     }
+}
+
+@media (max-width: 380px) {
+    .site-header__inner {
+        gap: 0 0.5rem;
+    }
+
+    .site-header .brand {
+        gap: 0.5rem;
+        font-size: 1.5rem;
+    }
+
+    .site-header .brand__mark {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .language a {
+        padding: 0 0.625rem;
+    }
+}
+
+/* Continues the page color behind the rounded corners of the footer. */
+body:has(.site-main) {
+    background: var(--color-mist);
 }
 
 /* Icons and helpers */
@@ -356,8 +444,8 @@ h4 {
     top: -4rem;
     z-index: 10;
     padding: 0.5rem 1rem;
-    color: var(--color-ink);
-    background: var(--color-marigold);
+    color: #ffffff;
+    background: var(--color-cobalt);
 }
 
 .skip-link:focus {
@@ -377,7 +465,7 @@ h4 {
     white-space: nowrap;
     vertical-align: middle;
     border: 1px solid currentColor;
-    border-radius: 3px;
+    border-radius: 99px;
 }
 
 /* Login and registration card */
@@ -388,8 +476,7 @@ h4 {
     margin: 0 auto;
     padding: 2rem;
     background: var(--color-surface);
-    border-radius: var(--radius);
-    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
 }
 
 .auth-card h1 {
@@ -428,7 +515,7 @@ h4 {
     font: inherit;
     color: var(--color-text);
     background: var(--color-surface);
-    border: 1px solid #7f9996;
+    border: 1px solid #858cab;
     border-radius: var(--radius);
 }
 
@@ -468,42 +555,62 @@ h4 {
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    min-height: 2.75rem;
-    padding: 0.625rem 1.375rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.5rem;
     font: inherit;
     font-weight: 700;
     line-height: 1.3;
     text-align: center;
     text-decoration: none;
     border: 2px solid transparent;
-    border-radius: var(--radius);
+    border-radius: 99px;
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.btn--primary {
+.btn--primary,
+.btn--primary:hover {
     color: #ffffff;
     background: var(--color-primary);
 }
 
 .btn--primary:hover {
-    color: #ffffff;
     background: var(--color-primary-dark);
 }
 
-.btn--accent {
-    color: var(--color-ink);
-    background: var(--color-marigold);
+.btn--dark,
+.btn--dark:hover {
+    color: #ffffff;
+    background: var(--color-ink);
 }
 
-.btn--accent:hover {
+.btn--dark:hover {
+    background: var(--color-cobalt-dark);
+}
+
+.btn--line {
     color: var(--color-ink);
-    background: var(--color-marigold-light);
+    border-color: var(--color-ink);
+}
+
+.btn--line:hover {
+    color: #ffffff;
+    background: var(--color-ink);
+}
+
+.btn--light,
+.btn--light:hover {
+    color: var(--color-ink);
+    background: #ffffff;
+}
+
+.btn--light:hover {
+    background: var(--color-peach);
 }
 
 .btn--ghost {
     color: #ffffff;
-    background: rgba(7, 39, 40, 0.75);
+    background: rgba(17, 21, 58, 0.75);
     border-color: #ffffff;
 }
 

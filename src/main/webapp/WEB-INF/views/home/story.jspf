@@ -1,0 +1,36 @@
+<%-- How one vacancy moves through SiraHub. The status names are the ones in DOC/requirements.md, section 2. --%>
+<section class="band" id="about" aria-labelledby="story-heading">
+    <div class="container story">
+        <div class="story__head">
+            <h2 id="story-heading"><fmt:message key="story.title"/></h2>
+            <p><fmt:message key="story.intro"/></p>
+        </div>
+        <fmt:message key="status.label" var="statusLabel"/>
+        <ol class="story__cards">
+            <c:forEach var="n" begin="1" end="5">
+                <c:set var="statuses" value="${n eq 1 ? 'pending' : n eq 2 ? 'pending,open' : n eq 3 ? 'submitted' : n eq 4 ? 'submitted,shortlisted,interview' : 'selected,onHold,rejected'}"/>
+                <li class="story__card story__card--${n}">
+                    <div>
+                        <p class="story__who"><fmt:message key="story.${n}.who"/> <c:if test="${n ne 3}"><span class="soon"><fmt:message key="soon"/></span></c:if></p>
+                        <h3><fmt:message key="story.${n}.title"/></h3>
+                        <p><fmt:message key="story.${n}.text"/></p>
+                    </div>
+                    <ul class="statuses" aria-label="${statusLabel}">
+                        <c:forEach var="status" items="${statuses}"><li><fmt:message key="status.${status}"/></li></c:forEach>
+                    </ul>
+                </li>
+            </c:forEach>
+        </ol>
+    </div>
+</section>
+
+<section class="band band--trust" aria-labelledby="trust-heading">
+    <div class="container trust">
+        <h2 id="trust-heading"><fmt:message key="trust.title"/></h2>
+        <dl>
+            <c:forEach var="n" begin="1" end="3">
+                <div><dt><fmt:message key="trust.${n}.title"/></dt><dd><fmt:message key="trust.${n}.text"/></dd></div>
+            </c:forEach>
+        </dl>
+    </div>
+</section>

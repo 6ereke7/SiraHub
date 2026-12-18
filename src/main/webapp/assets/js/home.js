@@ -1,60 +1,39 @@
-/* Turns the three "How it works" lists into tabs. Without JavaScript they
-   stay visible one after another. */
+/* Opens a job's details in the side panel. Without JavaScript, or in a browser
+   without <dialog>, the details open inside the card. */
 (function () {
     "use strict";
-    var box = document.querySelector(".roles");
-    if (!box) {
+    var panel = document.querySelector(".panel");
+    if (!panel || !panel.showModal) {
         return;
     }
-    var panels = Array.prototype.slice.call(box.querySelectorAll(".role"));
-    var list = document.createElement("div");
-    list.className = "role-tabs";
-    list.setAttribute("role", "tablist");
-    list.setAttribute("aria-labelledby", "how-heading");
+    var body = panel.querySelector(".panel__body");
 
-    var tabs = panels.map(function (panel) {
-        var heading = panel.querySelector("h3");
-        var tab = document.createElement("button");
-        tab.type = "button";
-        tab.id = panel.id + "-tab";
-        tab.textContent = heading.textContent.replace(/^For (.)/, function (match, first) {
-            return first.toUpperCase();
-        });
-        tab.setAttribute("role", "tab");
-        tab.setAttribute("aria-controls", panel.id);
-        heading.classList.add("visually-hidden");
-        panel.setAttribute("role", "tabpanel");
-        panel.setAttribute("aria-labelledby", tab.id);
-        list.appendChild(tab);
-        return tab;
-    });
-
-    function select(index) {
-        tabs.forEach(function (tab, i) {
-            tab.setAttribute("aria-selected", String(i === index));
-            tab.tabIndex = i === index ? 0 : -1;
-            panels[i].hidden = i !== index;
-        });
+    function open(card) {
+        var title = document.createElement("h3");
+        title.id = "panel-title";
+        title.textContent = card.querySelector("h3").textContent;
+        body.replaceChildren(
+            card.querySelector(".job-card__top").cloneNode(true),
+            title,
+            card.querySelector(".job-card__company").cloneNode(true),
+            card.querySelector(".job-card__facts").cloneNode(true),
+            card.querySelector(".job-card__text").cloneNode(true)
+        );
+        panel.showModal();
+        panel.scrollTop = 0;
     }
 
-    tabs.forEach(function (tab, i) {
-        tab.addEventListener("click", function () {
-            select(i);
-        });
-    });
-    list.addEventListener("keydown", function (event) {
-        var current = tabs.indexOf(document.activeElement);
-        var next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 }[event.key];
-        if (next === undefined) {
-            return;
+    document.addEventListener("click", function (event) {
+        var summary = event.target.closest(".job-card summary");
+        if (summary) {
+            event.preventDefault();
+            open(summary.closest(".job-card"));
         }
-        event.preventDefault();
-        next = (next + tabs.length) % tabs.length;
-        select(next);
-        tabs[next].focus();
     });
-
-    box.classList.add("has-tabs");
-    box.insertBefore(list, box.firstChild);
-    select(0);
+    // A click on the panel itself, not on something inside it, is a click on the backdrop.
+    panel.addEventListener("click", function (event) {
+        if (event.target === panel || event.target.closest(".panel__close")) {
+            panel.close();
+        }
+    });
 }());

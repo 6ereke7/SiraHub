@@ -1,0 +1,17 @@
+<%-- English / Amharic. Keeps the current search. Expects "lang" and the search attributes. --%>
+<fmt:message key="language.label" var="languageLabel"/>
+<div class="language" role="group" aria-label="${languageLabel}">
+    <c:forEach var="code" items="en,am">
+        <c:url var="languageUrl" value="/">
+            <c:param name="lang" value="${code}"/>
+            <c:if test="${searching}">
+                <c:param name="q" value="${q}"/>
+                <c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if>
+                <c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if>
+                <c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if>
+                <c:if test="${results.page gt 1}"><c:param name="page" value="${results.page}"/></c:if>
+            </c:if>
+        </c:url>
+        <a href="<c:out value='${languageUrl}'/>" lang="${code}" hreflang="${code}" <c:if test="${code eq lang}">aria-current="true"</c:if>>${code eq 'en' ? 'English' : 'አማርኛ'}</a>
+    </c:forEach>
+</div>

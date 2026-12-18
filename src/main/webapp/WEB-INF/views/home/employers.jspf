@@ -1,0 +1,19 @@
+<section class="stage employers" id="employers" aria-labelledby="employers-heading">
+    <img src="${ctx}/assets/img/hands-at-work.webp" alt="" width="1382" height="1156" loading="lazy">
+    <div class="employers__text">
+        <h2 id="employers-heading"><fmt:message key="employers.title"/></h2>
+        <p><fmt:message key="employers.intro"/></p>
+        <div class="employers__lists">
+            <div>
+                <h3><fmt:message key="employers.company"/></h3>
+                <ul><c:forEach var="n" begin="1" end="3"><li><fmt:message key="employers.company.${n}"/></li></c:forEach></ul>
+            </div>
+            <div id="hr">
+                <h3><fmt:message key="employers.hr"/></h3>
+                <ul><c:forEach var="n" begin="1" end="3"><li><fmt:message key="employers.hr.${n}"/></li></c:forEach></ul>
+            </div>
+        </div>
+        <%-- Becomes a link when employer registration and posting (FR-20, FR-23) are built. --%>
+        <p class="employers__action"><fmt:message key="employers.action"/> <span class="soon"><fmt:message key="comingSoon"/></span></p>
+    </div>
+</section>
