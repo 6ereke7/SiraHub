@@ -228,12 +228,15 @@
     var steps = all(".process__steps li");
     var record = document.querySelector(".record");
     var sections = all(".site-nav__pages a[href*='#']").map(function (link) {
-        return { link: link, target: document.getElementById(link.hash.slice(1)) };
+        var target = document.getElementById(link.hash.slice(1));
+        return { link: link, target: target && (target.closest("section") || target) };
     }).filter(function (item) { return item.target; });
     var currentStep;
 
     function followReader() {
-        var middle = innerHeight * 0.45;
+        // At the end of the page the footer is being read, also when it is too short to reach the middle.
+        var atEnd = scrollY + innerHeight > document.documentElement.scrollHeight - 2;
+        var middle = innerHeight * (atEnd ? 0.95 : 0.45);
         header.classList.toggle("is-scrolled", scrollY > 8);
         sections.forEach(function (item) {
             var box = item.target.getBoundingClientRect();

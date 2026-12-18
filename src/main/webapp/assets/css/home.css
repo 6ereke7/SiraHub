@@ -10,6 +10,75 @@ html {
     flex: 1;
 }
 
+/* The soft light behind the home page: cream, pale mint and a warm glow. The header shows the upper
+   half of the same three lights as the hero below it, so there is no edge between them. */
+.is-home {
+    --glow-base: #fcfdfa;
+    --glow-warm: #fde6c6, rgba(253, 230, 198, 0);
+    --glow-mint: #cfe9dc, rgba(207, 233, 220, 0);
+    --glow-cream: #fdeedb, rgba(253, 238, 219, 0);
+    --warm-width: 38%;
+    --mint-width: 45%;
+}
+
+/* Wider on phones, where they would look like stripes */
+@media (max-width: 760px) {
+    .is-home {
+        --warm-width: 75%;
+        --mint-width: 70%;
+    }
+}
+
+.opening__warm {
+    rx: var(--warm-width);
+}
+
+.opening__mint {
+    rx: var(--mint-width);
+}
+
+.is-home .site-header {
+    background:
+        radial-gradient(var(--warm-width) 380px at 50% 100%, var(--glow-warm)),
+        radial-gradient(var(--mint-width) 520px at 92% 100%, var(--glow-mint)),
+        radial-gradient(var(--mint-width) 440px at 4% 100%, var(--glow-mint)),
+        var(--glow-base);
+}
+
+.is-home .hero {
+    background:
+        radial-gradient(40% 300px at 46% 92%, var(--glow-cream)),
+        radial-gradient(var(--warm-width) 380px at 50% 0, var(--glow-warm)),
+        radial-gradient(var(--mint-width) 520px at 92% 0, var(--glow-mint)),
+        radial-gradient(var(--mint-width) 440px at 4% 0, var(--glow-mint)),
+        var(--glow-base);
+}
+
+.is-home .opening--live .hero {
+    background: none;
+}
+
+/* Every light ends inside its tile, so the repeated tiles join without an edge. */
+.is-home .home {
+    background:
+        radial-gradient(55% 620px at 88% 640px, var(--glow-cream)),
+        radial-gradient(60% 700px at 6% 720px, #e0f1e8, rgba(224, 241, 232, 0)),
+        radial-gradient(50% 560px at 24% 1780px, var(--glow-cream)),
+        radial-gradient(60% 700px at 94% 1760px, #e0f1e8, rgba(224, 241, 232, 0)),
+        var(--glow-base);
+    background-size: 100% 2500px;
+}
+
+.is-home .board,
+.is-home .seekers,
+.is-home .closing {
+    background: none;
+}
+
+.is-home .process__who::before {
+    box-shadow: 0 0 0 5px var(--glow-base);
+}
+
 .band {
     padding: clamp(4.5rem, 9vw, 9rem) 0;
 }

@@ -10,7 +10,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="icons" value="${ctx}/assets/img/icons.svg"/>
 <%-- Change this whenever a CSS or JavaScript file changes, so browsers do not keep using the old one. --%>
-<c:set var="assetVersion" value="20261218-5"/>
+<c:set var="assetVersion" value="20261218-6"/>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -28,14 +28,11 @@
     <c:forTokens items="${pageLibs}" delims="," var="lib"><script src="${ctx}/assets/js/${lib}?v=${assetVersion}" defer></script></c:forTokens>
     <c:if test="${not empty pageJs}"><script src="${ctx}/assets/js/${pageJs}?v=${assetVersion}" defer></script></c:if>
 </head>
-<body>
+<body<c:if test="${activeNav eq 'home'}"> class="is-home"</c:if>>
 <a class="skip-link" href="#main"><fmt:message key="nav.skip"/></a>
 <header class="site-header">
     <div class="container site-header__inner">
-        <a class="brand" href="${ctx}/">
-            <svg class="brand__mark" aria-hidden="true"><use href="${icons}#logo"/></svg>
-            <span>SiraHub</span>
-        </a>
+        <a class="brand" href="${ctx}/">SiraHUB</a>
         <c:if test="${bilingual}"><%@ include file="/WEB-INF/views/common/language-switch.jspf" %></c:if>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
             <svg class="icon" aria-hidden="true"><use href="${icons}#menu"/></svg>
@@ -44,10 +41,12 @@
         <fmt:message key="nav.main" var="navLabel"/>
         <nav class="site-nav" id="site-nav" aria-label="${navLabel}">
             <ul class="site-nav__pages">
+                <li><a href="${ctx}/" <c:if test="${activeNav eq 'home'}">aria-current="page"</c:if>><fmt:message key="nav.home"/></a></li>
                 <li><a href="${ctx}/?q=" <c:if test="${activeNav eq 'jobs'}">aria-current="page"</c:if>><fmt:message key="nav.jobs"/></a></li>
                 <li><a href="${ctx}/#seekers"><fmt:message key="nav.seekers"/></a></li>
                 <li><a href="${ctx}/#employers"><fmt:message key="nav.employers"/></a></li>
                 <li><a href="${ctx}/#process"><fmt:message key="nav.process"/></a></li>
+                <li><a href="${ctx}/#statement-heading"><fmt:message key="nav.about"/></a></li>
                 <li><a href="#contact"><fmt:message key="nav.contact"/></a></li>
             </ul>
             <ul class="site-nav__account">
