@@ -1,0 +1,560 @@
+/* SiraHub home page. Colors, header, footer and buttons are in sirahub.css. */
+
+html {
+    scroll-behavior: smooth;
+}
+
+.home {
+    flex: 1;
+}
+
+/* Hero with job search */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+        linear-gradient(90deg, #0b2547 0%, #0b2547 44%, rgba(11, 37, 71, 0.75) 52%, rgba(11, 37, 71, 0) 70%),
+        url("../img/hero.svg") right center / auto 100% no-repeat,
+        #0b2547;
+}
+
+/* Lime curve in the bottom left corner */
+.hero::before {
+    content: "";
+    position: absolute;
+    left: -190px;
+    bottom: -150px;
+    width: 340px;
+    height: 220px;
+    border: 26px solid var(--color-lime);
+    border-radius: 50%;
+}
+
+.hero__inner {
+    position: relative;
+    padding-top: 1.75rem;
+    padding-bottom: 1.75rem;
+}
+
+.hero h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.1;
+}
+
+.hero__line {
+    display: block;
+}
+
+.hero__accent {
+    color: var(--color-lime);
+}
+
+.hero p {
+    margin: 0.75rem 0 1rem;
+    font-size: 1.125rem;
+}
+
+.search {
+    display: flex;
+    gap: 0.875rem;
+    max-width: 700px;
+}
+
+.search__fields {
+    display: flex;
+    flex: 1;
+    padding: 0.375rem 0.5rem;
+    background: #ffffff;
+    border-radius: 12px;
+}
+
+.search__field {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0 0.75rem;
+    color: var(--color-navy);
+}
+
+.search__field + .search__field {
+    border-left: 1px solid #7b8794;
+}
+
+.search__field input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.5rem 0.25rem;
+    font: inherit;
+    color: var(--color-text);
+    background: none;
+    border: 0;
+    border-radius: 4px;
+}
+
+.search__field input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+}
+
+.search .btn {
+    padding: 0.75rem 1.375rem;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+/* Sections */
+
+.home__sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+}
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.625rem;
+}
+
+.section-head h2 {
+    margin: 0;
+    padding-left: 0.75rem;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    color: var(--color-navy);
+    border-left: 6px solid #5da130;
+}
+
+.section-head a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.section-head a:hover {
+    text-decoration: underline;
+}
+
+.notice {
+    margin: 0;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--color-muted);
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border);
+    border-radius: 14px;
+}
+
+.results-summary {
+    margin: 0 0 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+/* Job cards */
+
+.job-grid,
+.category-grid,
+.job-card__facts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.job-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+/* An opened card grows without stretching its neighbors */
+.job-grid:has(details[open]) {
+    align-items: start;
+}
+
+.job-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 0.5rem 0.875rem;
+    padding: 1rem;
+    background: var(--color-surface);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.job-card__logo {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-lime);
+    background: var(--color-navy);
+    border-radius: 12px;
+}
+
+.job-card__body {
+    overflow-wrap: anywhere;
+}
+
+.job-card__company {
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-muted);
+}
+
+.job-card h3 {
+    margin: 0 0 0.375rem;
+    font-family: var(--font);
+    font-size: 1.0625rem;
+    color: var(--color-navy);
+}
+
+.job-card__facts li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.0625rem 0;
+    font-size: 0.875rem;
+}
+
+.job-card__facts .icon {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.1875rem;
+    color: var(--color-navy);
+}
+
+.job-card__details {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.job-card__details summary {
+    display: flex;
+    width: fit-content;
+    margin-left: auto;
+    font-size: 0.9375rem;
+    list-style: none;
+}
+
+.job-card__details summary::-webkit-details-marker {
+    display: none;
+}
+
+.job-card__text {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    font-size: 0.9375rem;
+    border-top: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+}
+
+.job-card__text h4,
+.job-card__text p {
+    margin: 0 0 0.5rem;
+}
+
+.job-card__text h4 {
+    margin-bottom: 0.125rem;
+}
+
+.pre-line {
+    white-space: pre-line;
+}
+
+.job-card__text .job-card__note {
+    margin-bottom: 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-bg);
+    border-radius: 8px;
+}
+
+.pager {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.pager a {
+    font-weight: 600;
+}
+
+/* Categories */
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.category-grid a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding: 0.625rem 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--color-navy);
+    text-decoration: none;
+    background: #eef0f5;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
+}
+
+.category-grid a:hover,
+.category-grid a[aria-current] {
+    background: #ffffff;
+    border-color: #5da130;
+}
+
+.category-grid .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-bottom: 0.25rem;
+}
+
+.category-grid small {
+    margin-top: auto;
+    color: var(--color-muted);
+}
+
+/* How it works */
+
+.how-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.how-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+/* On wide screens the text may run above the button, which sits in the corner */
+.how-card > div {
+    grid-area: 1 / 2 / 2 / 4;
+}
+
+.how-card img {
+    width: 147px;
+    height: 129px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.how-card h3 {
+    margin: 0;
+    font-size: 1.3125rem;
+    color: var(--color-navy);
+}
+
+.how-card p {
+    margin: 0 0 0.375rem;
+}
+
+.how-card .btn {
+    grid-area: 1 / 3;
+    align-self: end;
+    border-radius: 99px;
+}
+
+.steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.steps li {
+    position: relative;
+    padding: 0.125rem 0 0.125rem 1.75rem;
+    font-size: 0.9375rem;
+}
+
+/* Check mark in a lime circle */
+.steps li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.3rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--color-lime);
+    border-radius: 50%;
+}
+
+.steps li::after {
+    content: "";
+    position: absolute;
+    left: 0.4rem;
+    top: 0.5rem;
+    width: 0.3rem;
+    height: 0.55rem;
+    border: solid var(--color-navy);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Call to action for employers */
+
+.employer-cta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding: 0.75rem 1.75rem;
+    color: #ffffff;
+    background:
+        linear-gradient(115deg, var(--color-navy) 60%, var(--color-lime) 60.2%, var(--color-lime) 61.5%, #123563 61.7%);
+    border-radius: 10px;
+}
+
+.employer-cta__icon {
+    flex: none;
+    width: 3.25rem;
+    height: 3rem;
+}
+
+.employer-cta h2 {
+    margin: 0;
+    font-size: 1.375rem;
+}
+
+.employer-cta p {
+    margin: 0;
+}
+
+.employer-cta .btn {
+    flex: none;
+    margin-left: auto;
+    border-radius: 99px;
+}
+
+/* Tablet */
+
+@media (max-width: 1180px) {
+    .job-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1400px) {
+    .how-card {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .how-card > div {
+        grid-area: auto;
+    }
+
+    .how-card .btn {
+        grid-area: 2 / 2;
+        justify-self: end;
+    }
+}
+
+@media (max-width: 900px) {
+    .category-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+
+    .how-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero {
+        background:
+            linear-gradient(90deg, rgba(11, 37, 71, 0.95) 30%, rgba(11, 37, 71, 0.65)),
+            url("../img/hero.svg") 60% center / cover no-repeat,
+            #0b2547;
+    }
+
+    .employer-cta {
+        flex-wrap: wrap;
+        background: var(--color-navy);
+    }
+
+    .employer-cta > div {
+        flex: 1;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .hero::before {
+        display: none;
+    }
+
+    .search,
+    .search__fields {
+        flex-direction: column;
+    }
+
+    .search__field + .search__field {
+        border-top: 1px solid var(--color-border);
+        border-left: 0;
+    }
+
+    .job-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .how-card {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        padding: 1.25rem;
+        text-align: center;
+    }
+
+    .steps {
+        width: fit-content;
+        margin: 0 auto;
+        text-align: left;
+    }
+
+    .how-card .btn {
+        grid-area: auto;
+        justify-self: stretch;
+        margin-top: 0.5rem;
+    }
+
+    .employer-cta .btn {
+        width: 100%;
+        margin: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}

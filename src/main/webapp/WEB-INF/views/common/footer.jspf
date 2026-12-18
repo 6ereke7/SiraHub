@@ -1,7 +1,42 @@
 </main>
-<footer class="site-footer">
-    <div class="container">
-        <p>SiraHub &middot; Online Job Recruitment and Employment Management System</p>
+<footer class="site-footer" id="contact">
+    <div class="container site-footer__columns">
+        <div>
+            <a class="brand" href="${ctx}/">
+                <svg class="brand__icon" aria-hidden="true"><use href="${icons}#logo"/></svg>
+                <span>Sira<span class="brand__accent">Hub</span></span>
+            </a>
+            <p>Connecting Talent with Opportunity</p>
+        </div>
+        <nav aria-labelledby="footer-links">
+            <h2 id="footer-links">Quick Links</h2>
+            <ul>
+                <li><a href="${ctx}/">Home</a></li>
+                <li><a href="${ctx}/?q=#jobs">Find Jobs</a></li>
+                <li><a href="${ctx}/#about">About</a></li>
+                <li><a href="${ctx}/register">Register</a></li>
+            </ul>
+        </nav>
+        <div>
+            <h2>Contact Us</h2>
+            <ul>
+                <%-- Add the email address and phone number once the team confirms them. --%>
+                <li><svg class="icon" aria-hidden="true"><use href="${icons}#mail"/></svg>Email and phone coming soon</li>
+                <li><svg class="icon" aria-hidden="true"><use href="${icons}#pin"/></svg>Addis Ababa, Ethiopia</li>
+            </ul>
+        </div>
+        <div>
+            <h2>Follow Us</h2>
+            <ul>
+                <li><a href="https://github.com/6ereke7/SiraHub" rel="noopener"><svg class="icon" aria-hidden="true"><use href="${icons}#code"/></svg>GitHub</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="site-footer__bottom">
+        <div class="container">
+            <p>&copy; 2026 SiraHub. All rights reserved.</p>
+            <p class="site-footer__motto">Build a Better Career Together</p>
+        </div>
     </div>
 </footer>
 </body>
