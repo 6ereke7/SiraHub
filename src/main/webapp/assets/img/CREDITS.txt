@@ -1,6 +1,5 @@
 Photos from Wikimedia Commons, all the photographers' own work. Every photo was cropped, resized and converted to WebP.
 
-addis-night.webp    "Abenezer shewag addis 001" by Abshewaga, also more contrast    CC BY-SA 4.0   https://commons.wikimedia.org/wiki/File:Abenezer_shewag_addis_001.jpg
 addis-dusk.webp     "AddisView" by DaneyWiki, also brightened       CC BY-SA 4.0   https://commons.wikimedia.org/wiki/File:AddisView.jpg
 campus.webp         "University Campus in Addis Ababa" by Ninaras   CC BY 4.0      https://commons.wikimedia.org/wiki/File:University_Campus_in_Addis_Ababa.jpg
 hands-at-work.webp  "Mechanic at metal workshop" by Natnael Tadele  CC BY-SA 4.0   https://commons.wikimedia.org/wiki/File:Mechanic_at_metal_workshop.jpg
@@ -8,3 +7,10 @@ hands-at-work.webp  "Mechanic at metal workshop" by Natnael Tadele  CC BY-SA 4.0
 The edited copies of the CC BY-SA photos are shared under the same licence.
 CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
 CC BY 4.0:    https://creativecommons.org/licenses/by/4.0/
+
+Video from Pexels: video/addis-street.mp4, video/addis-street-small.mp4 and img/addis-street.webp (its first picture).
+Three clips filmed in Addis Ababa, shortened, joined and darkened. Pexels licence: free to use, no credit required.
+https://www.pexels.com/video/heavy-traffic-and-pedestrians-in-addis-ababa-city-center-15613524/
+https://www.pexels.com/video/buses-and-passengers-at-meskel-square-station-in-addis-ababa-ethiopia-15613509/
+https://www.pexels.com/video/a-crowded-open-air-marketplace-in-addis-ababa-ethiopia-15613515/
+https://www.pexels.com/license/

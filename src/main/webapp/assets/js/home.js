@@ -262,109 +262,162 @@
         });
     }
 
-    /* Opening: the city through the giant word ------------------------------ */
+    /* Opening: the flight through the giant word into the city ------------- */
 
     /*
-     * opening.jspf has a photo behind a white field, and an SVG mask that cuts the word out of
-     * the field. ScrollTrigger only shrinks the letters inside the mask, so the field never shows
-     * an edge. "scrub: true" ties every frame to the scroll position: nothing runs by itself.
+     * opening.jspf has a video of the city behind a white field, and an SVG mask that cuts the word out of
+     * the field. ScrollTrigger makes the letters in the mask grow around one spot inside a letter until
+     * that letter is larger than the screen. "scrub: true" ties every frame to the scroll position:
+     * the camera never moves by itself, and scrolling up plays the flight backwards.
      */
     var opening = document.querySelector(".opening");
     var WORD = { width: 1619, height: 714 };
-    var CITY = { width: 2560, height: 1251 };
+    var CITY = { width: 1600, height: 900 };
+    // The widest spot in the letters, and the distance from there to the nearest edge
+    var DOOR = { x: 528, y: 216, radius: 93 };
 
     function startOpening() {
         var pin = opening.querySelector(".opening__pin");
         var inner = opening.querySelector(".hero__inner");
         var slot = opening.querySelector(".hero__sira svg");
         var letters = opening.querySelector(".opening__letters");
+        var field = opening.querySelector(".opening__field");
         var city = opening.querySelector(".opening__city");
-        var view = { zoom: 0 };
-        var word, photo;
+        var statement = opening.querySelector(".statement");
+        var flight = { done: 0 };
+        var pan = gsap.parseEase("sine.inOut");
+        var smooth = gsap.parseEase("power2.out");
+        var screen, start, end, cityStart, cityEnd, cityArrives;
 
-        /** Finds the word and the photo at both ends of the scroll. Runs again when the window changes. */
-        function measure() {
-            var height = document.documentElement.clientHeight - header.offsetHeight;
-            opening.classList.remove("opening--compact");
-            opening.style.setProperty("--u", height / 100 + "px");
-            if (innerWidth > 700 && inner.offsetHeight > height) {
-                opening.classList.add("opening--compact");
-            }
-            var area = pin.getBoundingClientRect();
-            var box = slot.getBoundingClientRect();
-            // Giant: larger than the screen, but never so large that the word cannot be recognised
-            var big = Math.max(area.width * 1.3 / WORD.width,
-                Math.min(height * 1.3 / WORD.height, area.width * 1.9 / WORD.width));
-            word = {
-                from: { scale: big, x: (area.width - WORD.width * big) / 2, y: (height - WORD.height * big) / 2 },
-                to: { scale: box.width / WORD.width, x: box.left - area.left, y: box.top - area.top }
+        /** The word after this part (0 to 1) of the flight: its scale and its top left corner. */
+        function wordAt(done) {
+            var scale = start.scale * Math.pow(end.scale / start.scale, done);
+            var move = pan(Math.min(1, done / 0.7));
+            return {
+                scale: scale,
+                x: start.x + (end.x - start.x) * move - DOOR.x * scale,
+                y: start.y + (end.y - start.y) * move - DOOR.y * scale
             };
-
-            var cover = 1.3 * Math.max(area.width / CITY.width, area.height / CITY.height);
-            photo = {
-                from: {
-                    scale: cover,
-                    x: (area.width - CITY.width * cover) / 2,
-                    y: (area.height - CITY.height * cover) * 0.55
-                }
-            };
-            // At the end the city is as small as it can be while it still fills the letters all the way.
-            var edge = function (start, wordStart, wordEnd) {
-                var close = wordEnd - box.width * 0.02;
-                return wordStart < start ? Math.min(close, start * wordEnd / wordStart) : close;
-            };
-            var right = function (at, size, total) { return total - at.x - size.width * at.scale; };
-            var bottom = function (at, size, total) { return total - at.y - size.height * at.scale; };
-            var left = edge(photo.from.x, word.from.x, word.to.x);
-            var top = edge(photo.from.y, word.from.y, word.to.y);
-            var end = area.width - edge(right(photo.from, CITY, area.width), right(word.from, WORD, area.width),
-                right(word.to, WORD, area.width));
-            var floor = area.height - edge(bottom(photo.from, CITY, area.height),
-                bottom(word.from, WORD, area.height), bottom(word.to, WORD, area.height));
-            var small = Math.max((end - left) / CITY.width, (floor - top) / CITY.height);
-            photo.to = { scale: small, x: left - (CITY.width * small - (end - left)) / 2, y: floor - CITY.height * small };
         }
 
-        function matrix(item) {
-            var at = function (name) { return item.from[name] + (item.to[name] - item.from[name]) * view.zoom; };
-            return "matrix(" + [at("scale"), 0, 0, at("scale"), at("x"), at("y")].join(",") + ")";
+        function cityAt(done) {
+            var part = smooth(Math.min(1, done / cityArrives));
+            var at = function (name) { return cityStart[name] + (cityEnd[name] - cityStart[name]) * part; };
+            return { scale: at("scale"), x: at("x"), y: at("y") };
+        }
+
+        /** True if the video is behind every part of the word that is on the screen. */
+        function isCovered(done) {
+            var word = wordAt(done), photo = cityAt(done);
+            return photo.x <= Math.max(0, word.x) + 0.5 && photo.y <= Math.max(0, word.y) + 0.5
+                && photo.x + CITY.width * photo.scale >= Math.min(screen.width, word.x + WORD.width * word.scale) - 0.5
+                && photo.y + CITY.height * photo.scale >= Math.min(screen.height, word.y + WORD.height * word.scale) - 0.5;
+        }
+
+        function fill(x, y, width, height) {
+            var scale = Math.max(width / CITY.width, height / CITY.height);
+            return { scale: scale, x: x + (width - CITY.width * scale) / 2, y: y + (height - CITY.height * scale) / 2 };
+        }
+
+        /** Finds the first and the last picture of the flight. Runs again when the window changes. */
+        function measure() {
+            var height = document.documentElement.clientHeight - header.offsetHeight;
+            inner.style.transform = "";
+            opening.classList.remove("opening--compact");
+            opening.style.setProperty("--u", height / 100 + "px");
+            opening.style.setProperty("--over", "0px");
+            if (innerWidth > 760 && inner.offsetHeight > height) {
+                opening.classList.add("opening--compact");
+            }
+            var over = Math.max(0, pin.offsetHeight - height);
+            opening.style.setProperty("--over", over + "px");
+
+            var area = pin.getBoundingClientRect();
+            var box = slot.getBoundingClientRect();
+            var scale = box.width / WORD.width;
+            screen = { width: area.width, height: area.height };
+            start = { scale: scale, x: box.left - area.left + DOOR.x * scale, y: box.top - area.top + DOOR.y * scale };
+            end = {
+                scale: Math.hypot(area.width, height) / 2 / DOOR.radius * 1.05,
+                x: area.width / 2,
+                y: over + height / 2
+            };
+            // At the start the video is exactly as large as the word, like in the figure.
+            cityStart = fill(box.left - area.left, box.top - area.top, box.width, box.height);
+            cityEnd = fill(0, 0, area.width, area.height);
+            // The video must grow faster than the hole in front of it.
+            for (cityArrives = 0.9; cityArrives > 0.05; cityArrives -= 0.05) {
+                var covered = true;
+                for (var i = 0; i <= 100 && covered; i++) {
+                    covered = isCovered(i / 100);
+                }
+                if (covered) {
+                    break;
+                }
+            }
         }
 
         function draw() {
-            letters.setAttribute("transform", matrix(word));
-            city.style.transform = matrix(photo);
+            var done = flight.done;
+            var word = wordAt(done), photo = cityAt(done);
+            letters.setAttribute("transform", "matrix(" + [word.scale, 0, 0, word.scale, word.x, word.y].join(",") + ")");
+            city.style.transform = "translate(" + photo.x + "px," + photo.y + "px) scale(" + photo.scale + ")";
+            // The text is part of the same scene: it comes closer with the word and fades.
+            var first = wordAt(0);
+            var closer = word.scale / first.scale;
+            inner.style.transform = done ? "translate(" + (word.x - first.x * closer) + "px,"
+                + (word.y - first.y * closer) + "px) scale(" + closer + ")" : "";
+            inner.style.opacity = 1 - clamp(done / 0.26);
+            field.style.visibility = done === 1 ? "hidden" : "";
+            opening.classList.toggle("is-flying", done > 0.04);
+        }
+
+        /** Loads the video when the page itself is ready, and plays it only while it is on the screen. */
+        var watcher = new IntersectionObserver(function (entries) {
+            if (!entries[entries.length - 1].isIntersecting) {
+                city.pause();
+                return;
+            }
+            if (!city.src) {
+                city.src = innerWidth > 760 ? city.dataset.large : city.dataset.small;
+            }
+            // Some phones do not allow it, for example to save power. The picture stays then.
+            city.play().catch(function () {});
+        });
+        function startVideo() {
+            if (!(navigator.connection && navigator.connection.saveData)) {
+                watcher.observe(pin);
+            }
+        }
+        if (document.readyState === "complete") {
+            startVideo();
+        } else {
+            addEventListener("load", startVideo);
         }
 
         opening.classList.add("opening--live");
         measure();
 
         var scroll = gsap.timeline({
-            defaults: { ease: "none" },
             scrollTrigger: {
-                trigger: opening,
-                start: function () { return "top " + header.offsetHeight; },
-                end: function () { return "+=" + (opening.offsetHeight - pin.offsetHeight); },
+                trigger: pin,
+                start: "bottom bottom",
+                endTrigger: statement,
+                end: "top bottom",
                 scrub: true,
                 onRefreshInit: measure,
-                onRefresh: draw,
-                onUpdate: function (trigger) {
-                    opening.classList.toggle("is-settled", trigger.progress > 0.84);
-                }
+                onRefresh: draw
             }
         });
-        scroll.to(view, { zoom: 1, duration: 0.72, ease: "power2.out", onUpdate: draw }, 0)
-            .to(".opening__prompt", { opacity: 0, duration: 0.1 }, 0)
-            .fromTo(".hero h1", { clipPath: "inset(100% -10% 0% -10%)", scale: 1.06 },
-                { clipPath: "inset(0% -10% -10% -10%)", scale: 1, duration: 0.34 }, 0.3)
-            .fromTo(".hero__intro, .hero__search, .hero__sira figcaption", { opacity: 0, y: 48 },
-                { opacity: 1, y: 0, duration: 0.3 }, 0.48)
-            .to({}, { duration: 0.14 }, 0.78);
+        // The last part is a short rest: only the city, before the statement comes up.
+        scroll.to(flight, { done: 1, duration: 0.88, ease: "sine.in", onUpdate: draw }, 0)
+            .to({}, { duration: 0.12 }, 0.88);
         draw();
 
-        // Someone who tabs to the search must see it.
+        // Someone who tabs back to the search must see it.
         function showHero() {
-            if (!opening.classList.contains("is-settled")) {
-                scrollTo({ top: scroll.scrollTrigger.end });
+            if (flight.done > 0) {
+                scrollTo({ top: scroll.scrollTrigger.start });
             }
         }
         inner.addEventListener("focusin", showHero);
@@ -373,9 +426,13 @@
         document.fonts.addEventListener("loadingdone", refresh);
 
         return function () {
+            removeEventListener("load", startVideo);
+            watcher.disconnect();
+            city.pause();
             document.fonts.removeEventListener("loadingdone", refresh);
             inner.removeEventListener("focusin", showHero);
-            opening.classList.remove("opening--live", "opening--compact", "is-settled");
+            inner.style.transform = inner.style.opacity = "";
+            opening.classList.remove("opening--live", "opening--compact", "is-flying");
         };
     }
 
@@ -394,11 +451,6 @@
                 });
             }
         });
-    }
-
-    // home.css hides the hero until here, so it does not flash before the giant word.
-    if (opening) {
-        opening.classList.add("is-ready");
     }
 
     /* Parts that appear while scrolling ------------------------------------ */
