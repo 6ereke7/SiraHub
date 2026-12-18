@@ -67,8 +67,7 @@
     </form>
 
     <p class="auth-card__footer">
-        <%-- Add the link to the login page here when FR-02 is built. --%>
-        <fmt:message key="register.login"/>
+        <fmt:message key="register.login"/> <a href="${ctx}/login"><fmt:message key="nav.login"/></a>
     </p>
 </section>
 

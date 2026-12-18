@@ -1,0 +1,39 @@
+package com.sirahub.controller;
+
+import com.sirahub.service.AdminService;
+import com.sirahub.service.JobService;
+import com.sirahub.util.LanguageUtil;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.sql.SQLException;
+
+/**
+ * The first page an Admin sees after login. AccessFilter lets only Admins in.
+ */
+@WebServlet(name = "AdminServlet", urlPatterns = "/admin")
+public class AdminServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
+
+    private static final String ADMIN_VIEW = "/WEB-INF/views/admin/home.jsp";
+
+    private final transient AdminService adminService = new AdminService();
+    private final transient JobService jobService = new JobService();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try {
+            request.setAttribute("usersByRole", adminService.countUsersByRole());
+            request.setAttribute("openJobs", jobService.countOpen());
+        } catch (SQLException e) {
+            throw new ServletException("The admin page could not be loaded because of a database error.", e);
+        }
+        LanguageUtil.choose(request, response);
+        request.getRequestDispatcher(ADMIN_VIEW).forward(request, response);
+    }
+}

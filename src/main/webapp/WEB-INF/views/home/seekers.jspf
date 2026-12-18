@@ -6,13 +6,13 @@
                 <h2 id="seekers-heading"><fmt:message key="seekers.title"/></h2>
                 <p class="lead"><fmt:message key="seekers.intro"/></p>
                 <p class="actions">
-                    <a class="btn btn--primary" href="${ctx}/register"><fmt:message key="seekers.register"/></a>
+                    <c:if test="${empty currentUser}"><a class="btn btn--primary" href="${ctx}/register"><fmt:message key="seekers.register"/></a></c:if>
                     <a class="btn btn--line" href="${ctx}/?type=Internship"><fmt:message key="seekers.internships"/></a>
                 </p>
             </div>
             <div class="photo"><img src="${ctx}/assets/img/campus.webp" alt="" width="1080" height="785" loading="lazy"></div>
         </div>
-        <%-- Steps 1 and 2 are built. 3 and 4 need login and applications (FR-02, FR-14, FR-17). --%>
+        <%-- Steps 1 and 2 are built. 3 and 4 need applications (FR-14, FR-17). --%>
         <ol class="journey">
             <c:forEach var="n" begin="1" end="4">
                 <li class="${n le 2 ? 'is-live' : ''}">

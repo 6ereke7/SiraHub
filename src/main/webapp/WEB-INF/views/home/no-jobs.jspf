@@ -4,7 +4,7 @@
         <h3><fmt:message key="jobs.empty.title"/></h3>
         <p><fmt:message key="jobs.empty"/></p>
         <p class="actions">
-            <a class="btn btn--primary" href="${ctx}/register"><fmt:message key="jobs.empty.action"/></a>
+            <c:if test="${empty currentUser}"><a class="btn btn--primary" href="${ctx}/register"><fmt:message key="jobs.empty.action"/></a></c:if>
             <a class="more" href="${ctx}/#process"><fmt:message key="jobs.empty.more"/> <svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></a>
         </p>
     </div>

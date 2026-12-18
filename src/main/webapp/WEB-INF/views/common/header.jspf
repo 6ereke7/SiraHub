@@ -48,9 +48,27 @@
                 <li><a href="#contact"><fmt:message key="nav.contact"/></a></li>
             </ul>
             <ul class="site-nav__account">
-                <%-- Becomes a link when login (FR-02) is built. --%>
-                <li><span class="nav-soon"><fmt:message key="nav.login"/> <span class="soon"><fmt:message key="soon"/></span></span></li>
-                <li><a class="btn btn--primary" href="${ctx}/register"><fmt:message key="nav.register"/></a></li>
+                <%-- AccessFilter sets currentUser and csrfToken when somebody is signed in. --%>
+                <c:choose>
+                    <c:when test="${not empty currentUser}">
+                        <li class="nav-user">
+                            <c:choose>
+                                <c:when test="${currentUser.admin}"><a class="nav-link" href="${ctx}/admin" <c:if test="${activeNav eq 'admin'}">aria-current="page"</c:if>><fmt:message key="nav.admin"/></a></c:when>
+                                <c:otherwise><span class="nav-user__name" title="<c:out value='${currentUser.fullName}'/>"><c:out value="${currentUser.fullName}"/></span></c:otherwise>
+                            </c:choose>
+                        </li>
+                        <li>
+                            <form method="post" action="${ctx}/logout">
+                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                                <button class="btn btn--line" type="submit"><fmt:message key="nav.logout"/></button>
+                            </form>
+                        </li>
+                    </c:when>
+                    <c:otherwise>
+                        <li><a class="nav-link" href="${ctx}/login"><fmt:message key="nav.login"/></a></li>
+                        <li><a class="btn btn--primary" href="${ctx}/register"><fmt:message key="nav.register"/></a></li>
+                    </c:otherwise>
+                </c:choose>
             </ul>
         </nav>
     </div>

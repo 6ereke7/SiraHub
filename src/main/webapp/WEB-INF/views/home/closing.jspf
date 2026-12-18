@@ -18,6 +18,8 @@
     </div>
 </section>
 
+<%-- Invites visitors to register, so signed-in users do not see it. --%>
+<c:if test="${empty currentUser}">
 <section class="closing" aria-labelledby="closing-heading">
     <div class="container">
         <h2 id="closing-heading"><fmt:message key="closing.title"/></h2>
@@ -28,3 +30,4 @@
         </p>
     </div>
 </section>
+</c:if>

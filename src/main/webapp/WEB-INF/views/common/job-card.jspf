@@ -39,7 +39,7 @@
                 <fmt:message key="category.${job.categoryName}" var="categoryLabel"/>
                 <p><strong><fmt:message key="job.category"/></strong> <c:out value="${fn:startsWith(categoryLabel, '???') ? job.categoryName : categoryLabel}"/></p>
             </c:if>
-            <p class="job-card__note"><fmt:message key="job.note"/> <a href="${ctx}/register"><fmt:message key="job.note.link"/></a> <fmt:message key="job.note.after"/></p>
+            <p class="job-card__note"><fmt:message key="job.note"/> <c:if test="${empty currentUser}"><a href="${ctx}/register"><fmt:message key="job.note.link"/></a> <fmt:message key="job.note.after"/></c:if></p>
         </div>
     </details>
 </li>

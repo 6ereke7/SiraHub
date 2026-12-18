@@ -1,0 +1,76 @@
+/* Admin pages. Colors, buttons, header and footer come from sirahub.css. */
+
+.admin {
+    max-width: 1080px;
+}
+
+.admin h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+}
+
+.admin h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.admin__intro {
+    max-width: 65ch;
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.admin__panel {
+    margin-top: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--color-white);
+    border-radius: var(--radius-large);
+}
+
+.admin__panel--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.admin__counts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 1.25rem 2rem;
+    margin: 1.25rem 0 0;
+}
+
+.admin__counts div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding-top: 1rem;
+    border-top: 2px solid var(--color-sage);
+}
+
+.admin__counts dt {
+    color: var(--color-muted);
+}
+
+.admin__counts dd,
+.admin__number {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin__list {
+    margin: 1rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.admin__list li {
+    padding: 0.25rem 0;
+}

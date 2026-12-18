@@ -16,8 +16,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Account business rules. For now it handles Job Seeker registration
- * (FR-01, FR-05, FR-06). Login, logout and Employer registration come later.
+ * Account business rules: login (FR-02, FR-09) and Job Seeker registration
+ * (FR-01, FR-05, FR-06). Employer registration comes later.
  */
 public class AuthService {
 
@@ -41,6 +41,12 @@ public class AuthService {
     private static final Pattern CONTROL_CHARS = Pattern.compile("\\p{Cntrl}");
 
     static final String DUPLICATE_EMAIL_MESSAGE = "error.email.duplicate";
+
+    /** Field name for a login error that belongs to the whole form. */
+    public static final String FORM = "form";
+
+    /** Checked when the email is unknown, so the answer takes as long as for a real account. */
+    private static final String UNKNOWN_USER_HASH = PasswordUtil.hash("unknown user");
 
     private final UserDAO userDAO;
     private final SeekerProfileDAO seekerProfileDAO;
@@ -105,6 +111,66 @@ public class AuthService {
 
         user.setPasswordHash(null);
         return user;
+    }
+
+    /**
+     * Checks an email and password. An unknown email and a wrong password give
+     * the same message. A deactivated or blocked account is only reported when
+     * the password is right, so strangers learn nothing about an account.
+     *
+     * @return the user, without the password hash
+     * @throws ValidationException if login is refused; the key {@link #FORM}
+     *         holds an error that belongs to no single field
+     * @throws SQLException if the database fails
+     */
+    public User login(String email, String password) throws ValidationException, SQLException {
+        String cleanEmail = normalizeEmail(email);
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (cleanEmail.isEmpty()) {
+            errors.put("email", "error.email.required");
+        }
+        if (password == null || password.isEmpty()) {
+            errors.put("password", "error.password.required");
+        }
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
+        }
+
+        User user = null;
+        // No account can have a longer email or password, so there is nothing to look up.
+        if (cleanEmail.length() <= MAX_EMAIL_LENGTH
+                && PasswordUtil.utf8Length(password) <= PasswordUtil.MAX_BYTES) {
+            try (Connection con = DBConnection.getConnection()) {
+                user = userDAO.findByEmail(con, cleanEmail);
+            }
+        }
+        boolean passwordMatches = PasswordUtil.matches(password,
+                user == null ? UNKNOWN_USER_HASH : user.getPasswordHash());
+
+        if (user == null || !passwordMatches) {
+            errors.put(FORM, "error.login.wrong");
+        } else if (user.getAccountStatus() == AccountStatus.BLOCKED) {
+            errors.put(FORM, "error.login.blocked");
+        } else if (user.getAccountStatus() != AccountStatus.ACTIVE) {
+            errors.put(FORM, "error.login.inactive");
+        }
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
+        }
+        user.setPasswordHash(null);
+        return user;
+    }
+
+    /** Returns the user, or null if the account is gone, deactivated or blocked (FR-09). */
+    public User findActiveUser(int userId) throws SQLException {
+        try (Connection con = DBConnection.getConnection()) {
+            User user = userDAO.findById(con, userId);
+            if (user == null || user.getAccountStatus() != AccountStatus.ACTIVE) {
+                return null;
+            }
+            user.setPasswordHash(null);
+            return user;
+        }
     }
 
     /** Checks every field and reports all problems at once (NFR-08). */

@@ -14,7 +14,10 @@
                 <li><a href="${ctx}/"><fmt:message key="nav.home"/></a></li>
                 <li><a href="${ctx}/?q="><fmt:message key="nav.jobs"/></a></li>
                 <li><a href="${ctx}/#process"><fmt:message key="nav.process"/></a></li>
-                <li><a href="${ctx}/register"><fmt:message key="nav.register"/></a></li>
+                <c:if test="${empty currentUser}">
+                    <li><a href="${ctx}/login"><fmt:message key="nav.login"/></a></li>
+                    <li><a href="${ctx}/register"><fmt:message key="nav.register"/></a></li>
+                </c:if>
             </ul>
         </nav>
         <nav aria-labelledby="footer-people">

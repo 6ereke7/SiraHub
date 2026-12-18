@@ -1,10 +1,13 @@
 package com.sirahub.controller;
 
+import com.sirahub.model.Role;
+import com.sirahub.model.SessionUser;
 import com.sirahub.model.User;
 import com.sirahub.service.AuthService;
 import com.sirahub.service.ValidationException;
 import com.sirahub.util.CsrfUtil;
 import com.sirahub.util.LanguageUtil;
+import com.sirahub.util.SessionUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -17,18 +20,23 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * Account pages. For now: Job Seeker registration (FR-01).
+ * Account pages: login (FR-02), logout (FR-03) and Job Seeker registration (FR-01).
  *
+ * GET  /login             shows the form, shared by all roles
+ * POST /login             signs the user in, then redirects
+ * POST /logout            ends the session, then redirects to the login page
  * GET  /register          shows the form
  * POST /register          creates the account, then redirects
  * GET  /register/success  shows the confirmation once
  */
-@WebServlet(name = "AuthServlet", urlPatterns = {"/register", "/register/success"})
+@WebServlet(name = "AuthServlet", 
+        urlPatterns = {"/login", "/logout", "/register", "/register/success"})
 public class AuthServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = Logger.getLogger(AuthServlet.class.getName());
 
+    private static final String LOGIN_VIEW = "/WEB-INF/views/auth/login.jsp";
     private static final String REGISTER_VIEW = "/WEB-INF/views/auth/register.jsp";
     private static final String SUCCESS_VIEW = "/WEB-INF/views/auth/register-success.jsp";
 
@@ -41,8 +49,14 @@ public class AuthServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        if ("/register/success".equals(request.getServletPath())) {
+        String path = request.getServletPath();
+        if ("/register/success".equals(path)) {
             showSuccess(request, response);
+        } else if ("/logout".equals(path) || SessionUtil.currentUser(request) != null) {
+            // Logout needs the button, so a link on another site cannot sign anyone out.
+            response.sendRedirect(startPage(request));
+        } else if ("/login".equals(path)) {
+            showLogin(request, response);
         } else {
             showForm(request, response);
         }
@@ -52,8 +66,61 @@ public class AuthServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        if (!"/register".equals(request.getServletPath())) {
-            response.sendRedirect(request.getContextPath() + "/register");
+        switch (request.getServletPath()) {
+            case "/login" -> login(request, response);
+            case "/logout" -> logout(request, response);
+            case "/register" -> register(request, response);
+            default -> response.sendRedirect(request.getContextPath() + "/register");
+        }
+    }
+
+    private void login(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setAttribute("email", request.getParameter("email"));
+
+        if (!CsrfUtil.isValid(request)) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            request.setAttribute("formError", "error.form.expired");
+            showLogin(request, response);
+            return;
+        }
+
+        try {
+            User user = authService.login(request.getParameter("email"), request.getParameter("password"));
+            SessionUtil.signIn(request, user);
+            LOG.info("Login, user_id=" + user.getUserId());
+            response.sendRedirect(startPage(request));
+
+        } catch (ValidationException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            request.setAttribute("errors", e.getFieldErrors());
+            request.setAttribute("formError", e.getFieldErrors().get(AuthService.FORM));
+            showLogin(request, response);
+
+        } catch (SQLException e) {
+            throw new ServletException("Login failed because of a database error.", e);
+        }
+    }
+
+    private void logout(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        SessionUser user = SessionUtil.currentUser(request);
+        if (user != null && !CsrfUtil.isValid(request)) {
+            response.sendRedirect(startPage(request));
+            return;
+        }
+        if (user != null) {
+            LOG.info("Logout, user_id=" + user.getUserId());
+        }
+        SessionUtil.signOut(request);
+        response.sendRedirect(request.getContextPath() + "/login?notice=out");
+    }
+
+    private void register(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        if (SessionUtil.currentUser(request) != null) {
+            response.sendRedirect(startPage(request));
             return;
         }
 
@@ -92,6 +159,21 @@ public class AuthServlet extends HttpServlet {
             // Shown to the user as the generic 500 page; details go to the log only.
             throw new ServletException("Job Seeker registration failed because of a database error.", e);
         }
+    }
+
+    /** Where a user goes after login. Only Admins have their own page so far. */
+    private static String startPage(HttpServletRequest request) {
+        SessionUser user = SessionUtil.currentUser(request);
+        boolean admin = user != null && user.getRole() == Role.ADMIN;
+        return request.getContextPath() + (admin ? "/admin" : "/");
+    }
+
+    private void showLogin(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        CsrfUtil.prepareToken(request);
+        LanguageUtil.choose(request, response);
+        noStore(response);
+        request.getRequestDispatcher(LOGIN_VIEW).forward(request, response);
     }
 
     private void showForm(HttpServletRequest request, HttpServletResponse response)
