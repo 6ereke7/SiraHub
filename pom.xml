@@ -43,12 +43,11 @@
             <version>3.0.1</version>
         </dependency>
 
-        <!-- MySQL JDBC driver (supports MySQL Server 8.0 and later). Provided: the jar goes in Tomcat's lib folder, because Tomcat's connection pool loads it. -->
+        <!-- MySQL JDBC driver is packaged in the WAR so DBConnection can load it. -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>9.7.0</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- BCrypt password hashing (NFR-01) -->

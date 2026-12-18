@@ -1,54 +1,69 @@
 package com.sirahub.util;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
-import javax.naming.InitialContext;
-import javax.naming.NamingException;
-import javax.sql.DataSource;
+import java.util.Properties;
 
-/**
- * Gives DAO classes connections from the pool that Tomcat creates from
- * META-INF/context.xml.
- *
- * Always use try-with-resources, so the connection goes back to the pool:
- *
- *     try (Connection con = DBConnection.getConnection();
- *          PreparedStatement ps = con.prepareStatement(sql)) {
- *         ...
- *     }
- */
 public final class DBConnection {
 
-    /** JNDI name of the pool defined in META-INF/context.xml. */
-    public static final String JNDI_NAME = "java:comp/env/jdbc/SiraHubDB";
+    private static final String CONFIG_FILE = "db.properties";
+    private static final String URL_KEY = "db.url";
+    private static final String USER_KEY = "db.user";
+    private static final String PASSWORD_KEY = "db.password";
 
-    private static volatile DataSource dataSource;
+    private static DbConfig config;
 
     private DBConnection() {
     }
 
-    /** Returns the pool, looking it up only once. */
-    public static DataSource getDataSource() {
-        DataSource ds = dataSource;
-        if (ds == null) {
-            synchronized (DBConnection.class) {
-                ds = dataSource;
-                if (ds == null) {
-                    try {
-                        ds = (DataSource) new InitialContext().lookup(JNDI_NAME);
-                    } catch (NamingException e) {
-                        throw new IllegalStateException("Database pool " + JNDI_NAME
-                                + " was not found. Check META-INF/context.xml.", e);
-                    }
-                    dataSource = ds;
-                }
-            }
-        }
-        return ds;
+    public static Connection getConnection() throws SQLException {
+        DbConfig currentConfig = getConfig();
+        return DriverManager.getConnection(currentConfig.url(), currentConfig.user(), currentConfig.password());
     }
 
-    /** Borrows a connection from the pool. Closing it returns it to the pool. */
-    public static Connection getConnection() throws SQLException {
-        return getDataSource().getConnection();
+    private static synchronized DbConfig getConfig() throws SQLException {
+        if (config != null) {
+            return config;
+        }
+
+        Properties properties = new Properties();
+        try (InputStream input = DBConnection.class.getClassLoader().getResourceAsStream(CONFIG_FILE)) {
+            if (input == null) {
+                throw new SQLException("Database settings were not found. Copy src/main/resources/"
+                        + "db.properties.example to src/main/resources/db.properties and rebuild the WAR.");
+            }
+            properties.load(new InputStreamReader(input, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new SQLException("Could not read db.properties.", e);
+        }
+
+        String url = required(properties, URL_KEY);
+        String user = required(properties, USER_KEY);
+        String password = properties.getProperty(PASSWORD_KEY, "");
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("The MySQL JDBC driver was not found in the WAR. Check pom.xml.", e);
+        }
+
+        config = new DbConfig(url, user, password);
+        return config;
+    }
+
+    private static String required(Properties properties, String key) throws SQLException {
+        String value = properties.getProperty(key);
+        if (value == null || value.isBlank()) {
+            throw new SQLException("db.properties is missing or empty: " + key);
+        }
+        return value.strip();
+    }
+
+    private record DbConfig(String url, String user, String password) {
     }
 }

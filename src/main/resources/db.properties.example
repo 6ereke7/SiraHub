@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/sirahub_db?characterEncoding=UTF-8
+db.user=sirahub_app
+db.password=change-me
