@@ -1,19 +1,43 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%-- Set before including: pageTitle. Optional: pageCss, mainClass, activeNav. --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="icons" value="${ctx}/assets/img/icons.svg"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${pageTitle}"/> | SiraHub</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/sirahub.css">
+    <link rel="stylesheet" href="${ctx}/assets/css/sirahub.css">
+    <c:if test="${not empty pageCss}"><link rel="stylesheet" href="${ctx}/assets/css/${pageCss}"></c:if>
+    <link rel="icon" href="${ctx}/assets/img/favicon.svg" type="image/svg+xml">
+    <script src="${ctx}/assets/js/navigation.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
     <div class="container site-header__inner">
-        <a class="brand" href="${pageContext.request.contextPath}/">SiraHub</a>
-        <nav class="site-nav" aria-label="Main">
-            <a href="${pageContext.request.contextPath}/register">Register</a>
+        <a class="brand" href="${ctx}/">
+            <svg class="brand__icon" aria-hidden="true"><use href="${icons}#logo"/></svg>
+            <span>Sira<span class="brand__accent">Hub</span></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+            <svg class="icon" aria-hidden="true"><use href="${icons}#menu"/></svg>
+            <span class="visually-hidden">Menu</span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Main">
+            <ul class="site-nav__pages">
+                <li><a href="${ctx}/" <c:if test="${activeNav eq 'home'}">class="is-active" aria-current="page"</c:if>><svg class="icon" aria-hidden="true"><use href="${icons}#home"/></svg>Home</a></li>
+                <li><a href="${ctx}/?q=#jobs" <c:if test="${activeNav eq 'jobs'}">class="is-active" aria-current="page"</c:if>><svg class="icon" aria-hidden="true"><use href="${icons}#search"/></svg>Find Jobs</a></li>
+                <li><a href="${ctx}/#about"><svg class="icon" aria-hidden="true"><use href="${icons}#info"/></svg>About</a></li>
+                <li><a href="#contact"><svg class="icon" aria-hidden="true"><use href="${icons}#mail"/></svg>Contact</a></li>
+            </ul>
+            <ul class="site-nav__account">
+                <%-- Becomes a link when login (FR-02) is built. --%>
+                <li><span class="nav-soon"><svg class="icon" aria-hidden="true"><use href="${icons}#user"/></svg>Login <span class="soon">Soon</span></span></li>
+                <li><a class="btn btn--lime" href="${ctx}/register"><svg class="icon" aria-hidden="true"><use href="${icons}#user-plus"/></svg>Register</a></li>
+            </ul>
         </nav>
     </div>
 </header>
-<main class="site-main">
+<main id="main" class="${empty mainClass ? 'site-main' : mainClass}">
