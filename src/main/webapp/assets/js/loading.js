@@ -1,9 +1,9 @@
-/* Loading screen (loading.jspf): follows what the page really loads, then shows the page. */
+/* Loading screen (loading.jspf): shown for 5 seconds while the page loads, then fades into it. */
 (function () {
     "use strict";
 
-    var ENTRANCE = 900;   // The logo needs this long to appear. Nothing else is waited for.
-    var LONGEST = 4000;   // On a slow connection the page is shown anyway, and loads on.
+    var VISIBLE = 5000;   // From the moment the screen appears. If the page is slower, it loads on behind.
+    var FILLED = 4700;    // The ring is full a moment before the screen goes.
 
     var page = document.documentElement;
     var screen = document.querySelector(".loading");
@@ -16,8 +16,9 @@
     }
 
     var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var began = performance.now();
-    var last = began;
+    var last = performance.now();
+    var mark = performance.getEntriesByName("sirahub-loading")[0];
+    var began = mark ? mark.startTime : last;
     var shown = 0;
     var ready = 0;
     var finished = false;
@@ -72,13 +73,13 @@
     if (page.classList.contains("is-hurried")) {
         leave();
     }
-    setTimeout(leave, LONGEST);
+    setTimeout(leave, Math.max(0, began + VISIBLE - last));
 
     requestAnimationFrame(function draw(now) {
         if (finished) {
             return;
         }
-        var time = calm ? 1 : Math.min(1, Math.max(0, now - began) / ENTRANCE);
+        var time = calm ? 1 : Math.min(1, Math.max(0, now - began) / FILLED);
         // Never further than what is loaded, and smooth on the way there.
         var goal = Math.min(ready > 0.99 ? 1 : ready, 1 - Math.pow(1 - time, 2));
         // By time, not by frame: a slow device does not wait longer.
@@ -86,10 +87,6 @@
         last = now;
         screen.style.setProperty("--progress", shown.toFixed(3));
         screen.setAttribute("aria-valuenow", String(Math.round(shown * 100)));
-        if (shown > 0.985) {
-            leave();
-        } else {
-            requestAnimationFrame(draw);
-        }
+        requestAnimationFrame(draw);
     });
 }());

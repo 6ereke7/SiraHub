@@ -12,10 +12,11 @@
             if (seen || location.hash || document.referrer.indexOf(location.origin + "/") === 0) { return; }
         } catch (blocked) { return; }
         page.classList.add("is-loading");
+        performance.mark("sirahub-loading");
         // Someone who already uses the keyboard does not have to wait, not even for loading.js.
         addEventListener("keydown", function () { page.classList.add("is-hurried"); }, { once: true });
         // Whatever happens to loading.js, the page is never blocked.
-        setTimeout(function () { page.classList.remove("is-loading"); }, 6000);
+        setTimeout(function () { page.classList.remove("is-loading"); }, 8000);
     }(document.documentElement));
 </script>
 <fmt:message key="loading.label" var="loadingLabel"/>

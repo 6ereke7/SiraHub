@@ -17,10 +17,13 @@
     overflow: hidden;
     color: var(--cream);
     background: #06281b;
+    /* Not quite 1: the browser then draws the page below already, and the fade starts without a hitch. */
+    opacity: 0.999;
+    will-change: opacity;
     transition: opacity 0.65s ease, visibility 0.65s;
 }
 
-.loading.is-leaving {
+.is-loading .loading.is-leaving {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
