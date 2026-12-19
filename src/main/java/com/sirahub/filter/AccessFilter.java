@@ -6,6 +6,7 @@ import com.sirahub.model.User;
 import com.sirahub.service.AuthService;
 import com.sirahub.util.CsrfUtil;
 import com.sirahub.util.LanguageUtil;
+import com.sirahub.util.RememberMe;
 import com.sirahub.util.SessionUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -17,6 +18,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Lets only the right roles open the protected parts of SiraHub (FR-08, NFR-05).
@@ -29,6 +32,8 @@ import java.util.Set;
 public class AccessFilter extends HttpFilter {
 
     private static final long serialVersionUID = 1L;
+
+    private static final Logger LOG = Logger.getLogger(AccessFilter.class.getName());
 
     private static final String DENIED_VIEW = "/WEB-INF/views/auth/denied.jsp";
 
@@ -46,6 +51,10 @@ public class AccessFilter extends HttpFilter {
         if (path.startsWith("/assets/")) {
             chain.doFilter(request, response);
             return;
+        }
+
+        if (SessionUtil.currentUser(request) == null && "GET".equals(request.getMethod())) {
+            signInRemembered(request, response);
         }
 
         Set<Role> allowedRoles = allowedRoles(path);
@@ -72,6 +81,26 @@ public class AccessFilter extends HttpFilter {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             LanguageUtil.choose(request, response);
             request.getRequestDispatcher(DENIED_VIEW).forward(request, response);
+        }
+    }
+
+    /** Starts a new session for a visitor who ticked "Remember me" at an earlier login. */
+    private void signInRemembered(HttpServletRequest request, HttpServletResponse response) {
+        String cookie = RememberMe.read(request);
+        if (cookie == null) {
+            return;
+        }
+        try {
+            User user = authService.findRememberedUser(cookie);
+            if (user == null) {
+                RememberMe.forget(request, response);
+            } else {
+                SessionUtil.signIn(request, user);
+                LOG.info("Login with Remember me, user_id=" + user.getUserId());
+            }
+        } catch (SQLException e) {
+            // The page can still be shown to a visitor who is not signed in.
+            LOG.log(Level.WARNING, "The Remember me cookie could not be checked.", e);
         }
     }
 

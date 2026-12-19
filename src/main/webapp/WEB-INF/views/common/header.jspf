@@ -11,7 +11,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="icons" value="${ctx}/assets/img/icons.svg"/>
 <%-- Change this whenever a CSS or JavaScript file changes, so browsers do not keep using the old one. --%>
-<c:set var="assetVersion" value="20261218-30"/>
+<c:set var="assetVersion" value="20261219-5"/>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>

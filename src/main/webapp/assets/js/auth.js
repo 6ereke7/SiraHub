@@ -1,5 +1,5 @@
-/* Login and registration: shows a password, remembers the email address, asks for the agreement.
-   Without JavaScript both forms still work. */
+/* Account pages: shows a password, asks for the agreement, sends a form only once.
+   Without JavaScript every form still works. */
 (function () {
     "use strict";
 
@@ -17,51 +17,40 @@
         input.form.addEventListener("submit", function () { show(false); });
     });
 
-    /* Remember me: only the email address, only in this browser, only if ticked. Never the password. */
-    var login = document.getElementById("login-form");
-    if (login) {
-        var KEY = "sirahub.email";
-        var email = login.elements.email;
-        var remember = document.getElementById("remember");
-        try {
-            var kept = localStorage.getItem(KEY);
-            remember.closest("label").hidden = false;
-            document.getElementById("remember-hint").hidden = false;
-            if (kept) {
-                remember.checked = true;
-                email.value = email.value || kept;
-            }
-            login.addEventListener("submit", function () {
-                if (remember.checked && email.value.trim()) {
-                    localStorage.setItem(KEY, email.value.trim());
-                } else {
-                    localStorage.removeItem(KEY);
-                }
-            });
-        } catch (blocked) {
-            // The browser does not allow storage, so the choice stays hidden.
-        }
+    // The password can be checked by making it visible, so it is asked for once.
+    var confirmation = document.getElementById("confirm-field");
+    if (confirmation) {
+        var repeated = confirmation.querySelector("input");
+        confirmation.hidden = true;
+        repeated.form.addEventListener("submit", function () {
+            repeated.value = repeated.form.elements.password.value;
+        });
     }
 
-    var register = document.getElementById("register-form");
-    if (register) {
-        var terms = document.getElementById("terms");
+    var terms = document.getElementById("terms");
+    if (terms) {
         var error = document.getElementById("terms-error");
-        // The password can be checked by making it visible, so it is asked for once.
-        document.getElementById("confirm-field").hidden = true;
         var update = function () {
             error.hidden = terms.checked;
             terms.setAttribute("aria-invalid", String(!terms.checked));
         };
-        register.addEventListener("submit", function (event) {
+        terms.form.addEventListener("submit", function (event) {
             if (!terms.checked) {
                 event.preventDefault();
                 update();
                 terms.focus();
-                return;
             }
-            register.elements.confirmPassword.value = register.elements.password.value;
         });
         terms.addEventListener("change", update);
     }
+
+    // A second click while the server works must not send the form again.
+    document.querySelectorAll(".auth form").forEach(function (form) {
+        var submit = form.querySelector("[type=submit]");
+        form.addEventListener("submit", function (event) {
+            submit.disabled = !event.defaultPrevented;
+        });
+        // The Back button can bring the page back as it was left.
+        window.addEventListener("pageshow", function () { submit.disabled = false; });
+    });
 }());

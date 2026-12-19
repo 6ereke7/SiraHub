@@ -17,3 +17,6 @@ https://www.pexels.com/video/heavy-traffic-and-pedestrians-in-addis-ababa-city-c
 https://www.pexels.com/video/buses-and-passengers-at-meskel-square-station-in-addis-ababa-ethiopia-15613509/
 https://www.pexels.com/video/a-crowded-open-air-marketplace-in-addis-ababa-ethiopia-15613515/
 https://www.pexels.com/license/
+
+city-day.svg, city-blue.svg and hills.svg were drawn for SiraHub. The buildings suggest Addis Ababa; they are not exact.
+icons.svg: "rocket" and "handshake" are from Lucide, ISC licence, https://lucide.dev/license. The others were drawn for SiraHub.

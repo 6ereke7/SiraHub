@@ -1,5 +1,6 @@
 package com.sirahub.controller;
 
+import com.sirahub.model.Registration;
 import com.sirahub.model.Role;
 import com.sirahub.model.SessionUser;
 import com.sirahub.model.User;
@@ -7,6 +8,7 @@ import com.sirahub.service.AuthService;
 import com.sirahub.service.ValidationException;
 import com.sirahub.util.CsrfUtil;
 import com.sirahub.util.LanguageUtil;
+import com.sirahub.util.RememberMe;
 import com.sirahub.util.SessionUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,11 +18,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * Account pages: login (FR-02), logout (FR-03) and Job Seeker registration (FR-01).
+ * Account pages: login (FR-02), logout (FR-03) and registration (FR-01).
  *
  * GET  /login             shows the form, shared by all roles
  * POST /login             signs the user in, then redirects
@@ -40,8 +41,9 @@ public class AuthServlet extends HttpServlet {
     private static final String REGISTER_VIEW = "/WEB-INF/views/auth/register.jsp";
     private static final String SUCCESS_VIEW = "/WEB-INF/views/auth/register-success.jsp";
 
-    /** Session key for the one-time confirmation shown after registering. */
+    /** Session keys for the one-time confirmation shown after registering. */
     private static final String FLASH_REGISTERED_NAME = "sirahub.flash.registeredName";
+    private static final String FLASH_REGISTERED_ROLE = "sirahub.flash.registeredRole";
 
     private final transient AuthService authService = new AuthService();
 
@@ -77,7 +79,9 @@ public class AuthServlet extends HttpServlet {
     private void login(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        boolean remember = request.getParameter("remember") != null;
         request.setAttribute("email", request.getParameter("email"));
+        request.setAttribute("remember", remember);
 
         if (!CsrfUtil.isValid(request)) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
@@ -89,6 +93,11 @@ public class AuthServlet extends HttpServlet {
         try {
             User user = authService.login(request.getParameter("email"), request.getParameter("password"));
             SessionUtil.signIn(request, user);
+            if (remember) {
+                RememberMe.remember(request, response, user);
+            } else {
+                RememberMe.forget(request, response);
+            }
             LOG.info("Login, user_id=" + user.getUserId());
             response.sendRedirect(startPage(request));
 
@@ -112,6 +121,7 @@ public class AuthServlet extends HttpServlet {
         if (user != null) {
             LOG.info("Logout, user_id=" + user.getUserId());
         }
+        RememberMe.forget(request, response);
         SessionUtil.signOut(request);
         response.sendRedirect(request.getContextPath() + "/login?notice=out");
     }
@@ -124,40 +134,41 @@ public class AuthServlet extends HttpServlet {
             return;
         }
 
-        String fullName = request.getParameter("fullName");
-        String email = request.getParameter("email");
+        keepInput(request);
 
         if (!CsrfUtil.isValid(request)) {
             // setStatus, not sendError, so the form is shown instead of an error page.
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             request.setAttribute("formError", "error.form.expired");
-            keepInput(request, fullName, email);
             showForm(request, response);
             return;
         }
 
         try {
-            User user = authService.registerJobSeeker(
-                    fullName, email,
+            User user = authService.register(new Registration(
+                    chosenRole(request),
+                    request.getParameter("fullName"),
+                    request.getParameter("email"),
+                    request.getParameter("companyName"),
                     request.getParameter("password"),
-                    request.getParameter("confirmPassword"));
+                    request.getParameter("confirmPassword"),
+                    request.getParameter("terms") != null));
 
-            LOG.info("New Job Seeker registered, user_id=" + user.getUserId());
+            LOG.info("New " + user.getRole().getDbValue() + " registered, user_id=" + user.getUserId());
 
             // Post/Redirect/Get: refreshing the next page cannot submit the form again.
             request.getSession().setAttribute(FLASH_REGISTERED_NAME, user.getFullName());
+            request.getSession().setAttribute(FLASH_REGISTERED_ROLE, user.getRole());
             response.sendRedirect(request.getContextPath() + "/register/success");
 
         } catch (ValidationException e) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            Map<String, String> errors = e.getFieldErrors();
-            request.setAttribute("errors", errors);
-            keepInput(request, fullName, email);
+            request.setAttribute("errors", e.getFieldErrors());
             showForm(request, response);
 
         } catch (SQLException e) {
             // Shown to the user as the generic 500 page; details go to the log only.
-            throw new ServletException("Job Seeker registration failed because of a database error.", e);
+            throw new ServletException("Registration failed because of a database error.", e);
         }
     }
 
@@ -193,17 +204,29 @@ public class AuthServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/register");
             return;
         }
+        request.setAttribute("registeredRole", session.getAttribute(FLASH_REGISTERED_ROLE));
         session.removeAttribute(FLASH_REGISTERED_NAME);
+        session.removeAttribute(FLASH_REGISTERED_ROLE);
         request.setAttribute("registeredName", name);
         LanguageUtil.choose(request, response);
         noStore(response);
         request.getRequestDispatcher(SUCCESS_VIEW).forward(request, response);
     }
 
-    /** Puts the name and email back in the form. Passwords are never sent back. */
-    private static void keepInput(HttpServletRequest request, String fullName, String email) {
-        request.setAttribute("fullName", fullName);
-        request.setAttribute("email", email);
+    /** The two choices of the form. Anything else is refused, so nobody becomes Admin or HR Manager (FR-06). */
+    private static Role chosenRole(HttpServletRequest request) {
+        String choice = request.getParameter("accountType");
+        if ("seeker".equals(choice)) {
+            return Role.JOB_SEEKER;
+        }
+        return "employer".equals(choice) ? Role.EMPLOYER : null;
+    }
+
+    /** Puts the input back in the form. Passwords are never sent back. */
+    private static void keepInput(HttpServletRequest request) {
+        for (String field : new String[] {"accountType", "fullName", "email", "companyName", "terms"}) {
+            request.setAttribute(field, request.getParameter(field));
+        }
     }
 
     /** Pages with a CSRF token or personal data should not be cached. */

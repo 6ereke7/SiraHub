@@ -7,6 +7,7 @@
                 <span>SiraHub</span>
             </a>
             <p><fmt:message key="footer.tagline"/></p>
+            <p><fmt:message key="footer.email"/> <a href="mailto:sirahub2025@gmail.com">sirahub2025@gmail.com</a></p>
         </div>
         <nav aria-labelledby="footer-explore">
             <h2 id="footer-explore"><fmt:message key="footer.explore"/></h2>
@@ -28,7 +29,7 @@
                 </c:if>
             </ul>
         </nav>
-        <%-- Add an email address, phone number and place once the team confirms them. --%>
+        <%-- Add a phone number and place once the team confirms them. --%>
         <nav aria-labelledby="footer-project">
             <h2 id="footer-project"><fmt:message key="footer.project"/></h2>
             <ul>

@@ -87,15 +87,39 @@ Never commit the password or its hash, and do not share them.
 
 **Databases created before this change:** older versions of `schema.sql` contained a default admin password that is public in the Git history. Do this step on every such database to replace it.
 
-## 5. Build and deploy
+## 5. Password reset emails and "Remember me" (optional)
+
+SiraHub runs without this step. Then the "Forgot password?" page says that it cannot send emails, and "Remember me" ends when Tomcat restarts.
+
+Copy the example file. Git ignores the copy:
+
+```bat
+copy src\main\resources\sirahub.properties.example src\main\resources\sirahub.properties
+```
+
+| Setting | Meaning |
+|---|---|
+| `remember.secret` | Random text of at least 32 characters. It signs the "Remember me" cookies. Changing it logs everyone out. |
+| `mail.host`, `mail.port` | Mail server. For Gmail: `smtp.gmail.com` and `587`. |
+| `mail.user`, `mail.password` | Login at the mail server. Gmail needs an **app password**, not the normal password. |
+| `mail.from` | Sender of the emails, normally the same address as `mail.user`. |
+| `site.url` | The address people open SiraHub with, for example `http://localhost:8081/SiraHub-1.0-SNAPSHOT`. The link in the email starts with it. |
+
+To create a Gmail app password, the owner of the mailbox turns on 2-Step Verification for the Google account, opens <https://myaccount.google.com/apppasswords>, creates a password for "SiraHub" and puts it in `mail.password`.
+
+The connection to the mail server is always encrypted. Only for a test server without encryption, add `mail.starttls=false`.
+
+Never commit `src/main/resources/sirahub.properties`. Commit changes to `sirahub.properties.example` only.
+
+## 6. Build and deploy
 
 ```
 mvn clean package
 ```
 
-Deploy `target/SiraHub.war` to Tomcat's `webapps` folder, or deploy it from your IDE. Rebuild after changing `db.properties`, because the file is copied into the WAR.
+Deploy `target/SiraHub.war` to Tomcat's `webapps` folder, or deploy it from your IDE. Rebuild after changing `db.properties` or `sirahub.properties`, because both files are copied into the WAR.
 
-## 6. Start Tomcat and check the log
+## 7. Start Tomcat and check the log
 
 When the connection works, the log shows:
 

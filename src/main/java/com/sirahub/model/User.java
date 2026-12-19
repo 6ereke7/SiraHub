@@ -5,8 +5,7 @@ import java.time.LocalDateTime;
 /**
  * One row of the users table.
  *
- * The password-reset columns are not mapped yet, because password reset
- * (FR-04) has not been built.
+ * The password-reset columns are not here: only UserDAO uses them (FR-04).
  */
 public class User {
 

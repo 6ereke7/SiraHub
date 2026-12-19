@@ -1,23 +1,27 @@
 package com.sirahub.service;
 
+import com.sirahub.dao.CompanyDAO;
 import com.sirahub.dao.SeekerProfileDAO;
 import com.sirahub.dao.UserDAO;
 import com.sirahub.model.AccountStatus;
+import com.sirahub.model.Registration;
 import com.sirahub.model.Role;
 import com.sirahub.model.User;
 import com.sirahub.util.DBConnection;
 import com.sirahub.util.PasswordUtil;
+import com.sirahub.util.RememberMe;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Account business rules: login (FR-02, FR-09) and Job Seeker registration
- * (FR-01, FR-05, FR-06). Employer registration comes later.
+ * Account business rules: login (FR-02, FR-09) and registration of Job Seekers
+ * and Employers (FR-01, FR-05, FR-06).
  */
 public class AuthService {
 
@@ -26,6 +30,10 @@ public class AuthService {
     /** Column sizes from db/schema.sql. */
     static final int MAX_NAME_LENGTH = 100;
     static final int MAX_EMAIL_LENGTH = 100;
+    static final int MAX_COMPANY_LENGTH = 150;
+
+    /** The only roles open to visitors (FR-06). */
+    private static final Set<Role> PUBLIC_ROLES = Set.of(Role.JOB_SEEKER, Role.EMPLOYER);
 
     /**
      * Minimum password length. Provisional: the team has not yet agreed the
@@ -50,39 +58,42 @@ public class AuthService {
 
     private final UserDAO userDAO;
     private final SeekerProfileDAO seekerProfileDAO;
+    private final CompanyDAO companyDAO;
 
     public AuthService() {
-        this(new UserDAO(), new SeekerProfileDAO());
+        this(new UserDAO(), new SeekerProfileDAO(), new CompanyDAO());
     }
 
-    AuthService(UserDAO userDAO, SeekerProfileDAO seekerProfileDAO) {
+    AuthService(UserDAO userDAO, SeekerProfileDAO seekerProfileDAO, CompanyDAO companyDAO) {
         this.userDAO = userDAO;
         this.seekerProfileDAO = seekerProfileDAO;
+        this.companyDAO = companyDAO;
     }
 
     /**
-     * Registers a new Job Seeker. The role is always Job Seeker: it never
-     * comes from the request (FR-06).
+     * Registers a new Job Seeker or Employer. Every other role is refused
+     * (FR-06). A new account is Active at once: only vacancies wait for the
+     * Admin's approval.
      *
-     * The user row and the empty seeker profile are created in one
-     * transaction, so either both exist or neither does.
+     * A Job Seeker gets an empty seeker profile, an Employer gets their
+     * company. Everything is created in one transaction, so either all of it
+     * exists or nothing does.
      *
      * @return the new user, without the password hash
      * @throws ValidationException if any field is invalid or the email is taken
      * @throws SQLException if the database fails
      */
-    public User registerJobSeeker(String fullName, String email, String password, String confirmPassword)
-            throws ValidationException, SQLException {
-
-        String cleanName = normalizeName(fullName);
-        String cleanEmail = normalizeEmail(email);
-        validateRegistration(cleanName, cleanEmail, password, confirmPassword);
+    public User register(Registration form) throws ValidationException, SQLException {
+        String cleanName = normalizeName(form.fullName());
+        String cleanEmail = normalizeEmail(form.email());
+        String cleanCompany = normalizeName(form.companyName());
+        validateRegistration(form, cleanName, cleanEmail, cleanCompany);
 
         User user = new User();
         user.setFullName(cleanName);
         user.setEmail(cleanEmail);
-        user.setPasswordHash(PasswordUtil.hash(password));
-        user.setRole(Role.JOB_SEEKER);
+        user.setPasswordHash(PasswordUtil.hash(form.password()));
+        user.setRole(form.role());
         user.setAccountStatus(AccountStatus.ACTIVE);
 
         try (Connection con = DBConnection.getConnection()) {
@@ -93,8 +104,13 @@ public class AuthService {
                     con.rollback();
                     throw duplicateEmail();
                 }
+                if (form.role() == Role.EMPLOYER) {
+                    user.setCompanyId(companyDAO.insert(con, cleanCompany));
+                }
                 int userId = userDAO.insert(con, user);
-                seekerProfileDAO.createEmpty(con, userId);
+                if (form.role() == Role.JOB_SEEKER) {
+                    seekerProfileDAO.createEmpty(con, userId);
+                }
                 con.commit();
             } catch (SQLIntegrityConstraintViolationException e) {
                 // Another request registered the same email in the meantime:
@@ -118,7 +134,7 @@ public class AuthService {
      * the same message. A deactivated or blocked account is only reported when
      * the password is right, so strangers learn nothing about an account.
      *
-     * @return the user, without the password hash
+     * @return the user, with the password hash, which {@link RememberMe} needs
      * @throws ValidationException if login is refused; the key {@link #FORM}
      *         holds an error that belongs to no single field
      * @throws SQLException if the database fails
@@ -157,8 +173,24 @@ public class AuthService {
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
         }
-        user.setPasswordHash(null);
         return user;
+    }
+
+    /**
+     * Returns the user of a "Remember me" cookie, or null if the cookie is not
+     * valid or the account may no longer log in.
+     */
+    public User findRememberedUser(String cookieValue) throws SQLException {
+        int userId = RememberMe.userId(cookieValue);
+        if (userId == 0) {
+            return null;
+        }
+        try (Connection con = DBConnection.getConnection()) {
+            User user = userDAO.findById(con, userId);
+            boolean valid = RememberMe.isValid(cookieValue, user)
+                    && user.getAccountStatus() == AccountStatus.ACTIVE;
+            return valid ? user : null;
+        }
     }
 
     /** Returns the user, or null if the account is gone, deactivated or blocked (FR-09). */
@@ -174,10 +206,14 @@ public class AuthService {
     }
 
     /** Checks every field and reports all problems at once (NFR-08). */
-    private void validateRegistration(String fullName, String email, String password, String confirmPassword)
+    private void validateRegistration(Registration form, String fullName, String email, String companyName)
             throws ValidationException {
 
         Map<String, String> errors = new LinkedHashMap<>();
+
+        if (form.role() == null || !PUBLIC_ROLES.contains(form.role())) {
+            errors.put("accountType", "error.accountType.required");
+        }
 
         if (fullName.isEmpty()) {
             errors.put("fullName", "error.fullName.required");
@@ -187,6 +223,30 @@ public class AuthService {
             errors.put("fullName", "error.fullName.characters");
         }
 
+        if (form.role() == Role.EMPLOYER) {
+            if (companyName.isEmpty()) {
+                errors.put("companyName", "error.companyName.required");
+            } else if (companyName.codePointCount(0, companyName.length()) > MAX_COMPANY_LENGTH) {
+                errors.put("companyName", "error.companyName.tooLong");
+            } else if (CONTROL_CHARS.matcher(companyName).find()) {
+                errors.put("companyName", "error.companyName.characters");
+            }
+        }
+
+        checkEmail(errors, email);
+        checkNewPassword(errors, form.password(), form.confirmPassword());
+
+        if (!form.termsAccepted()) {
+            errors.put("terms", "register.terms.error");
+        }
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
+        }
+    }
+
+    /** Checks an email address already cleaned by {@link #normalizeEmail}. */
+    static void checkEmail(Map<String, String> errors, String email) {
         if (email.isEmpty()) {
             errors.put("email", "error.email.required");
         } else if (email.length() > MAX_EMAIL_LENGTH) {
@@ -194,7 +254,10 @@ public class AuthService {
         } else if (!EMAIL_PATTERN.matcher(email).matches()) {
             errors.put("email", "error.email.invalid");
         }
+    }
 
+    /** The password rules, the same for registration and password reset. */
+    static void checkNewPassword(Map<String, String> errors, String password, String confirmPassword) {
         if (password == null || password.isEmpty()) {
             errors.put("password", "error.password.required");
         } else if (password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH) {
@@ -207,10 +270,6 @@ public class AuthService {
             errors.put("confirmPassword", "error.confirmPassword.required");
         } else if (password != null && !password.equals(confirmPassword)) {
             errors.put("confirmPassword", "error.confirmPassword.different");
-        }
-
-        if (!errors.isEmpty()) {
-            throw new ValidationException(errors);
         }
     }
 

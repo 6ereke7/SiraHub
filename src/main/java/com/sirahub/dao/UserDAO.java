@@ -33,6 +33,22 @@ public class UserDAO {
     private static final String COUNT_BY_ROLE =
             "SELECT role, COUNT(*) FROM users GROUP BY role";
 
+    private static final String START_RESET =
+            "UPDATE users SET reset_token_hash = ?, reset_expires = UTC_TIMESTAMP() + INTERVAL ? MINUTE"
+            + " WHERE user_id = ? AND account_status = 'Active'"
+            + " AND (reset_expires IS NULL OR reset_expires <= UTC_TIMESTAMP() + INTERVAL ? MINUTE)";
+
+    private static final String HAS_RESET =
+            "SELECT 1 FROM users WHERE reset_token_hash = ? AND reset_expires > UTC_TIMESTAMP()"
+            + " AND account_status = 'Active'";
+
+    private static final String FINISH_RESET =
+            "UPDATE users SET password_hash = ?, reset_token_hash = NULL, reset_expires = NULL"
+            + " WHERE reset_token_hash = ? AND reset_expires > UTC_TIMESTAMP() AND account_status = 'Active'";
+
+    private static final String CANCEL_RESET =
+            "UPDATE users SET reset_token_hash = NULL, reset_expires = NULL WHERE user_id = ?";
+
     /** Finds the account with this email address, or returns null. */
     public User findByEmail(Connection con, String email) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(SELECT + " WHERE email = ?")) {
@@ -89,6 +105,54 @@ public class UserDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
+        }
+    }
+
+    /**
+     * Stores the hash of a new reset token. An older link stops working.
+     *
+     * @param validMinutes how long the link works
+     * @param pauseMinutes an account that got a link less than this time ago gets no new one
+     * @return false if nothing was stored
+     */
+    public boolean startReset(Connection con, int userId, String tokenHash, int validMinutes, int pauseMinutes)
+            throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(START_RESET)) {
+            ps.setString(1, tokenHash);
+            ps.setInt(2, validMinutes);
+            ps.setInt(3, userId);
+            ps.setInt(4, validMinutes - pauseMinutes);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** True if an active account has this reset token and it has not expired. */
+    public boolean hasReset(Connection con, String tokenHash) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(HAS_RESET)) {
+            ps.setString(1, tokenHash);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /**
+     * Stores the new password and removes the token in one statement, so a
+     * link can never be used twice. Returns false if the token is not valid.
+     */
+    public boolean finishReset(Connection con, String tokenHash, String passwordHash) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(FINISH_RESET)) {
+            ps.setString(1, passwordHash);
+            ps.setString(2, tokenHash);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** Removes the reset token of an account. */
+    public void cancelReset(Connection con, int userId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(CANCEL_RESET)) {
+            ps.setInt(1, userId);
+            ps.executeUpdate();
         }
     }
 
