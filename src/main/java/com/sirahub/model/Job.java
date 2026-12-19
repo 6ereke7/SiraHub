@@ -6,7 +6,8 @@ import java.util.Locale;
 
 /**
  * A vacancy: a row of the jobs table with the names of its company and
- * category. The fields from categoryId on are filled in for its Employer only.
+ * category. The fields from categoryId on are filled in for its
+ * Employer and the Admin only.
  */
 public class Job {
 
@@ -29,6 +30,8 @@ public class Job {
     private JobStatus status;
     private boolean expired;
     private LocalDate postedOn;
+    private int companyId;
+    private int postedBy;
 
     public int getJobId() {
         return jobId;
@@ -181,6 +184,28 @@ public class Job {
 
     public void setPostedOn(LocalDate postedOn) {
         this.postedOn = postedOn;
+    }
+
+    public int getCompanyId() {
+        return companyId;
+    }
+
+    public void setCompanyId(int companyId) {
+        this.companyId = companyId;
+    }
+
+    /** The user_id of the Employer who added the vacancy. */
+    public int getPostedBy() {
+        return postedBy;
+    }
+
+    public void setPostedBy(int postedBy) {
+        this.postedBy = postedBy;
+    }
+
+    /** True while the vacancy waits for the Admin's decision. */
+    public boolean isPending() {
+        return status == JobStatus.PENDING_APPROVAL;
     }
 
     /** What the Employer sees: the status, or EXPIRED. */

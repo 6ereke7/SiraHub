@@ -3,10 +3,12 @@ package com.sirahub.service;
 import com.sirahub.dao.CompanyDAO;
 import com.sirahub.dao.JobCategoryDAO;
 import com.sirahub.dao.JobDAO;
+import com.sirahub.dao.NotificationDAO;
 import com.sirahub.model.Company;
 import com.sirahub.model.Job;
 import com.sirahub.model.JobPage;
 import com.sirahub.model.JobStatus;
+import com.sirahub.model.Rejection;
 import com.sirahub.util.DBConnection;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -45,6 +47,7 @@ public class VacancyService {
     private final JobDAO jobDAO = new JobDAO();
     private final JobCategoryDAO categoryDAO = new JobCategoryDAO();
     private final CompanyDAO companyDAO = new CompanyDAO();
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     /** Returns one page of the company's vacancies, newest first. */
     public JobPage findPage(int companyId, int page) throws SQLException {
@@ -72,6 +75,16 @@ public class VacancyService {
     public Job find(int companyId, int jobId) throws SQLException {
         try (Connection con = DBConnection.getConnection()) {
             return jobDAO.findOwn(con, companyId, jobId);
+        }
+    }
+
+    /** Returns why the Admin rejected the vacancy, or null if it is not rejected now. */
+    public Rejection findRejection(Job vacancy) throws SQLException {
+        if (vacancy.getStatus() != JobStatus.REJECTED) {
+            return null;
+        }
+        try (Connection con = DBConnection.getConnection()) {
+            return notificationDAO.findLastRejection(con, vacancy.getPostedBy(), vacancy.getJobId());
         }
     }
 
@@ -111,7 +124,7 @@ public class VacancyService {
 
     private UpdateResult update(Connection con, int companyId, int userId, int jobId, Map<String, String> input)
             throws ValidationException, SQLException {
-        jobDAO.lock(con, companyId, jobId);
+        jobDAO.lock(con, jobId);
         Job saved = jobDAO.findOwn(con, companyId, jobId);
         if (saved == null || !saved.isEditable() || isSuspended(con, companyId)) {
             return UpdateResult.LOCKED;
@@ -148,7 +161,7 @@ public class VacancyService {
     }
 
     /** The saved values as form fields. */
-    public Map<String, String> toForm(Job job) {
+    public static Map<String, String> toForm(Job job) {
         Map<String, String> form = new LinkedHashMap<>();
         form.put("title", job.getTitle());
         form.put("category", job.getCategoryId() == null ? null : String.valueOf(job.getCategoryId()));

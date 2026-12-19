@@ -33,43 +33,9 @@
         <p class="state state--${vacancy.state}"><fmt:message key="state.${vacancy.state}"/></p>
         <p><fmt:message key="state.${vacancy.state}.text"/></p>
     </section>
+    <c:if test="${not empty rejection}"><%@ include file="/WEB-INF/views/common/rejection.jspf" %></c:if>
 
-    <section class="area__panel" aria-labelledby="details-heading">
-        <h2 id="details-heading"><fmt:message key="vacancy.details"/></h2>
-        <fmt:message key="company.empty" var="nothing"/>
-        <fmt:formatNumber value="${vacancy.salaryMin}" pattern="#,##0.##" var="salaryMin"/>
-        <fmt:formatNumber value="${vacancy.salaryMax}" pattern="#,##0.##" var="salaryMax"/>
-        <dl class="facts">
-            <div><dt><fmt:message key="jobs.type.label"/></dt><dd><fmt:message key="type.${vacancy.employmentType}"/></dd></div>
-            <div><dt><fmt:message key="vacancy.category"/></dt><dd><c:choose>
-                <c:when test="${empty vacancy.categoryName}">${nothing}</c:when>
-                <c:otherwise><fmt:message key="category.${vacancy.categoryName}" var="categoryLabel"/><c:out value="${fn:startsWith(categoryLabel, '???') ? vacancy.categoryName : categoryLabel}"/></c:otherwise>
-            </c:choose></dd></div>
-            <div><dt><fmt:message key="job.location"/></dt><dd><c:out value="${vacancy.location}" default="${nothing}"/></dd></div>
-            <div><dt><fmt:message key="job.salary"/></dt><dd><c:choose>
-                <c:when test="${empty vacancy.salaryMin and empty vacancy.salaryMax}">${nothing}</c:when>
-                <c:when test="${empty vacancy.salaryMax}"><fmt:message key="job.salary.from"><fmt:param value="${salaryMin}"/></fmt:message></c:when>
-                <c:when test="${empty vacancy.salaryMin}"><fmt:message key="job.salary.upTo"><fmt:param value="${salaryMax}"/></fmt:message></c:when>
-                <c:when test="${salaryMin eq salaryMax}"><fmt:message key="job.salary.exact"><fmt:param value="${salaryMin}"/></fmt:message></c:when>
-                <c:otherwise><fmt:message key="job.salary.range"><fmt:param value="${salaryMin}"/><fmt:param value="${salaryMax}"/></fmt:message></c:otherwise>
-            </c:choose></dd></div>
-            <div><dt><fmt:message key="vacancy.deadline"/></dt><dd>${vacancy.deadline.dayOfMonth} <fmt:message key="month.${vacancy.deadline.monthValue}"/> ${vacancy.deadline.year}</dd></div>
-            <div><dt><fmt:message key="vacancy.openings"/></dt><dd>${vacancy.openings}</dd></div>
-            <div><dt><fmt:message key="vacancy.experience"/></dt><dd><c:out value="${vacancy.experienceRequired}" default="${nothing}"/></dd></div>
-            <div><dt><fmt:message key="vacancy.education"/></dt><dd><c:out value="${vacancy.educationRequired}" default="${nothing}"/></dd></div>
-            <div><dt><fmt:message key="vacancy.posted"/></dt><dd>${vacancy.postedOn.dayOfMonth} <fmt:message key="month.${vacancy.postedOn.monthValue}"/> ${vacancy.postedOn.year}</dd></div>
-        </dl>
-        <h3><fmt:message key="job.description"/></h3>
-        <p class="area__text"><c:out value="${vacancy.description}"/></p>
-        <c:if test="${not empty vacancy.responsibilities}">
-            <h3><fmt:message key="job.responsibilities"/></h3>
-            <p class="area__text"><c:out value="${vacancy.responsibilities}"/></p>
-        </c:if>
-        <c:if test="${not empty vacancy.requirements}">
-            <h3><fmt:message key="job.requirements"/></h3>
-            <p class="area__text"><c:out value="${vacancy.requirements}"/></p>
-        </c:if>
-    </section>
+    <%@ include file="/WEB-INF/views/common/vacancy-details.jspf" %>
 
     <c:if test="${vacancy.closable}">
         <%-- Closing is final, so it takes two steps. This works without JavaScript. --%>

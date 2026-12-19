@@ -1,4 +1,4 @@
-/* Employer pages. Colors, buttons, fields, header and footer come from sirahub.css. */
+/* Employer pages, and the Admin's vacancy pages. Colors, buttons, fields, header and footer come from sirahub.css. */
 
 .area {
     max-width: 1080px;
@@ -97,7 +97,8 @@
     cursor: pointer;
 }
 
-.area__close form {
+.area__close form,
+.area__form {
     margin-top: 1.25rem;
 }
 

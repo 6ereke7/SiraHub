@@ -22,22 +22,7 @@
 
     <section class="area__panel" aria-labelledby="company-name">
         <h2 id="company-name"><c:out value="${company.name}"/></h2>
-        <fmt:message key="company.empty" var="nothing"/>
-        <c:choose>
-            <c:when test="${empty company.description}"><p class="area__intro"><fmt:message key="company.description.empty"/></p></c:when>
-            <c:otherwise><p class="area__text"><c:out value="${company.description}"/></p></c:otherwise>
-        </c:choose>
-        <dl class="facts">
-            <div><dt><fmt:message key="company.industry"/></dt><dd><c:out value="${company.industry}" default="${nothing}"/></dd></div>
-            <div><dt><fmt:message key="company.website"/></dt><dd><c:choose>
-                <c:when test="${empty company.website}">${nothing}</c:when>
-                <c:otherwise><a href="<c:out value='${company.website}'/>" target="_blank" rel="noopener noreferrer"><c:out value="${company.website}"/></a></c:otherwise>
-            </c:choose></dd></div>
-            <div><dt><fmt:message key="company.email"/></dt><dd><c:out value="${company.email}" default="${nothing}"/></dd></div>
-            <div><dt><fmt:message key="company.phone"/></dt><dd><c:out value="${company.phone}" default="${nothing}"/></dd></div>
-            <div><dt><fmt:message key="company.city"/></dt><dd><c:out value="${company.city}" default="${nothing}"/></dd></div>
-            <div><dt><fmt:message key="company.address"/></dt><dd><c:out value="${company.address}" default="${nothing}"/></dd></div>
-        </dl>
+        <%@ include file="/WEB-INF/views/common/company-details.jspf" %>
     </section>
 </div>
 

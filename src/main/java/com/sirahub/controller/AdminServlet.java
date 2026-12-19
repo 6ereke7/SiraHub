@@ -1,6 +1,7 @@
 package com.sirahub.controller;
 
 import com.sirahub.service.AdminService;
+import com.sirahub.service.ApprovalService;
 import com.sirahub.service.JobService;
 import com.sirahub.util.LanguageUtil;
 import jakarta.servlet.ServletException;
@@ -22,6 +23,7 @@ public class AdminServlet extends HttpServlet {
     private static final String ADMIN_VIEW = "/WEB-INF/views/admin/home.jsp";
 
     private final transient AdminService adminService = new AdminService();
+    private final transient ApprovalService approvalService = new ApprovalService();
     private final transient JobService jobService = new JobService();
 
     @Override
@@ -29,6 +31,7 @@ public class AdminServlet extends HttpServlet {
             throws ServletException, IOException {
         try {
             request.setAttribute("usersByRole", adminService.countUsersByRole());
+            request.setAttribute("pendingJobs", approvalService.countPending());
             request.setAttribute("openJobs", jobService.countOpen());
         } catch (SQLException e) {
             throw new ServletException("The admin page could not be loaded because of a database error.", e);

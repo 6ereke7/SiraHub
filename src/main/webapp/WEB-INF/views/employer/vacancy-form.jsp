@@ -18,6 +18,7 @@
     <h1>${pageTitle}</h1>
     <p class="area__intro"><fmt:message key="${empty vacancy ? 'vacancy.new.intro' : 'vacancy.edit.'.concat(vacancy.state)}"/> <fmt:message key="form.required"/></p>
 
+    <c:if test="${not empty rejection}"><%@ include file="/WEB-INF/views/common/rejection.jspf" %></c:if>
     <c:if test="${vacancy.state eq 'OPEN'}">
         <%-- The rules of VacancyChangePolicy --%>
         <section class="area__panel" aria-labelledby="policy-heading">

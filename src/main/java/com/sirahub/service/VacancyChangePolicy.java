@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -20,9 +21,11 @@ import java.util.stream.Collectors;
  * Decides which changes to an approved vacancy need a new approval.
  *
  * Major: the type, category, salary, deadline or number of openings changes,
- * or the meaning of a text may change. Minor: only spaces, capital letters,
- * punctuation or a clearly harmless spelling mistake change. Everything that
- * is not certainly minor is major.
+ * or the meaning of a text may change. Minor: only spaces, capital letters or a
+ * clearly harmless spelling mistake change. Punctuation can change the meaning
+ * ("No experience required", "No, experience required"), so it is major,
+ * except a full stop at the very end. Everything that is not certainly minor
+ * is major.
  */
 final class VacancyChangePolicy {
 
@@ -35,18 +38,21 @@ final class VacancyChangePolicy {
 
     private static final int MAX_CORRECTED_WORDS = 3;
 
-    /**
-     * Punctuation that only separates words. A point before a letter or digit
-     * (.NET, 1.5), signs in numbers (10,000 or 2-5) and a dash after a letter
-     * (grade B-) are kept. So are other signs, as in C++, C#, 50% and "and/or".
-     */
-    private static final Pattern PUNCTUATION = Pattern.compile(
-            "\\.(?![\\p{L}\\p{N}])"
-            + "|[,:](?!\\p{N})|(?<!\\p{N})[,:]"
-            + "|\\p{Pd}(?=\\p{L})|(?<!\\S)\\p{Pd}(?!\\S)"
-            + "|(?<!\\p{N})['\"]|[;!?()\\[\\]*•·…\\p{Pi}\\p{Pf}፡።፣፤፥፦፧፨]");
+    /** A dash or dot at the start of a line of a list. */
+    private static final Pattern BULLET = Pattern.compile("(?m)^\\s*[•·*-]\\s+");
 
-    private static final Pattern LETTERS = Pattern.compile("[\\p{L}\\p{M}]+");
+    /** A space before a mark, as in "skills , and". Not after a number: 10 ,000. */
+    private static final Pattern SPACE_BEFORE_MARK =
+            Pattern.compile("(?<![\\p{N}\\s])\\s+(?=[,;:!?)።፣፤፥፦]|\\.(?:\\s|$))");
+
+    /** No space after a mark, as in "skills,and". Not before a number: 10,000. */
+    private static final Pattern NO_SPACE_AFTER_MARK = Pattern.compile("(?<=[,;!?።፣፤፥፦])(?=\\p{L})");
+
+    /** The full stop at the very end. Anywhere else it separates sentences: "No. Experience required". */
+    private static final Pattern LAST_STOP = Pattern.compile("(?<=[\\p{L}\\p{N})])[.።]$");
+
+    /** A word with the marks around it. */
+    private static final Pattern WORD = Pattern.compile("([^\\p{L}]*)([\\p{L}\\p{M}]+)([^\\p{L}]*)");
 
     /** Amharic letters with the same sound, which are written in either way. */
     private static final String SAME_SOUND_FROM = "ሠሡሢሣሤሥሦሐሑሒሓሔሕሖኀኁኂኃኄኅኆዐዑዒዓዔዕዖፀፁፂፃፄፅፆ";
@@ -80,8 +86,10 @@ final class VacancyChangePolicy {
         if (before == null || after == null) {
             return false;
         }
-        List<String> oldWords = words(before);
-        List<String> newWords = words(after);
+        // Bullets are only decoration while the lines stay the same. Otherwise they can split one thing into two.
+        boolean withBullets = lines(before) != lines(after);
+        List<String> oldWords = words(before, withBullets);
+        List<String> newWords = words(after, withBullets);
         if (oldWords.size() != newWords.size()) {
             return false;
         }
@@ -99,15 +107,36 @@ final class VacancyChangePolicy {
         return true;
     }
 
-    private static List<String> words(String text) {
-        String plain = PUNCTUATION.matcher(Normalizer.normalize(text, Normalizer.Form.NFC)).replaceAll(" ");
+    /**
+     * The words of a text with their punctuation marks. Only the way the text
+     * is set is left out: spaces, capital letters and the style of quotation
+     * marks and dashes.
+     */
+    private static List<String> words(String text, boolean withBullets) {
+        String plain = Normalizer.normalize(text, Normalizer.Form.NFC)
+                .replace("፡፡", "።")
+                .replaceAll("[‘’]", "'").replaceAll("[“”]", "\"")
+                .replaceAll("[‐‑–—]", "-");
+        plain = BULLET.matcher(plain).replaceAll(withBullets ? "• " : "");
+        plain = SPACE_BEFORE_MARK.matcher(plain).replaceAll("");
+        plain = NO_SPACE_AFTER_MARK.matcher(plain).replaceAll(" ");
+        plain = LAST_STOP.matcher(plain.strip()).replaceAll("");
         return List.of(plain.toLowerCase(Locale.ROOT).strip().split("\\s+"));
     }
 
-    private static boolean isSpellingCorrection(String before, String after) {
-        if (!LETTERS.matcher(before).matches() || !LETTERS.matcher(after).matches()) {
+    private static long lines(String text) {
+        return text.lines().filter(line -> !line.isBlank()).count();
+    }
+
+    private static boolean isSpellingCorrection(String oldWord, String newWord) {
+        Matcher oldParts = WORD.matcher(oldWord);
+        Matcher newParts = WORD.matcher(newWord);
+        if (!oldParts.matches() || !newParts.matches()
+                || !oldParts.group(1).equals(newParts.group(1)) || !oldParts.group(3).equals(newParts.group(3))) {
             return false;
         }
+        String before = oldParts.group(2);
+        String after = newParts.group(2);
         if (sameSound(before).equals(sameSound(after))) {
             return true;
         }

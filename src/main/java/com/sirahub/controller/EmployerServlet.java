@@ -145,6 +145,7 @@ public class EmployerServlet extends HttpServlet {
             return;
         }
         request.setAttribute("vacancy", vacancy);
+        request.setAttribute("rejection", vacancyService.findRejection(vacancy));
         show(request, response, "vacancy.jsp");
     }
 
@@ -190,7 +191,8 @@ public class EmployerServlet extends HttpServlet {
             response.sendRedirect(address(request, "/vacancy?id=" + vacancy.getJobId()));
         } else {
             request.setAttribute("vacancy", vacancy);
-            showVacancyForm(request, response, vacancyService.toForm(vacancy));
+            request.setAttribute("rejection", vacancyService.findRejection(vacancy));
+            showVacancyForm(request, response, VacancyService.toForm(vacancy));
         }
     }
 
@@ -202,6 +204,7 @@ public class EmployerServlet extends HttpServlet {
             return;
         }
         request.setAttribute("vacancy", vacancy);
+        request.setAttribute("rejection", vacancyService.findRejection(vacancy));
         Map<String, String> form = read(request, VACANCY_FIELDS);
         if (isFormExpired(request, response)) {
             showVacancyForm(request, response, form);
@@ -230,6 +233,7 @@ public class EmployerServlet extends HttpServlet {
         }
         if (isFormExpired(request, response)) {
             request.setAttribute("vacancy", vacancy);
+            request.setAttribute("rejection", vacancyService.findRejection(vacancy));
             show(request, response, "vacancy.jsp");
             return;
         }

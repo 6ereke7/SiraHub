@@ -34,14 +34,16 @@ public class JobDAO {
 
     private static final String IS_EXPIRED = "(j.status = 'Open' AND j.deadline < CURRENT_DATE)";
 
-    /** Vacancies of one company in every status, for its Employer. */
-    private static final String SELECT_OWN = SELECT_COLUMNS
-            + ", j.category_id, j.experience_required, j.education_required, j.openings, j.status,"
+    /** Vacancies in every status, for Employers and the Admin. */
+    private static final String SELECT_FULL = SELECT_COLUMNS
+            + ", j.company_id, j.posted_by, j.category_id, j.experience_required, j.education_required, j.openings, j.status,"
             + " DATE(j.created_at) AS posted_on, " + IS_EXPIRED + " AS expired"
             + " FROM jobs j"
             + " JOIN companies co ON co.company_id = j.company_id"
-            + " LEFT JOIN job_categories c ON c.category_id = j.category_id"
-            + " WHERE j.company_id = ?";
+            + " LEFT JOIN job_categories c ON c.category_id = j.category_id";
+
+    /** Vacancies of one company. */
+    private static final String SELECT_OWN = SELECT_FULL + " WHERE j.company_id = ?";
 
     private static final String COUNT_BY_STATE =
             "SELECT j.status, " + IS_EXPIRED + " AS expired, COUNT(*)"
@@ -60,7 +62,10 @@ public class JobDAO {
             + " WHERE job_id = ? AND company_id = ? AND status <> 'Closed'";
 
     private static final String LOCK =
-            "SELECT job_id FROM jobs WHERE job_id = ? AND company_id = ? FOR UPDATE";
+            "SELECT job_id FROM jobs WHERE job_id = ? FOR UPDATE";
+
+    private static final String DECIDE =
+            "UPDATE jobs SET status = ? WHERE job_id = ? AND status = 'Pending Approval'";
 
     private static final String CLOSE =
             "UPDATE jobs SET status = 'Closed'"
@@ -129,7 +134,7 @@ public class JobDAO {
             bind(ps, List.of(companyId, limit, offset));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    jobs.add(mapOwn(rs));
+                    jobs.add(mapFull(rs));
                 }
             }
         }
@@ -141,8 +146,50 @@ public class JobDAO {
         try (PreparedStatement ps = con.prepareStatement(SELECT_OWN + " AND j.job_id = ?")) {
             bind(ps, List.of(companyId, jobId));
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapOwn(rs) : null;
+                return rs.next() ? mapFull(rs) : null;
             }
+        }
+    }
+
+    /** Finds a vacancy of any company, or returns null. For the Admin. */
+    public Job findById(Connection con, int jobId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SELECT_FULL + " WHERE j.job_id = ?")) {
+            ps.setInt(1, jobId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapFull(rs) : null;
+            }
+        }
+    }
+
+    /** Finds the vacancies that wait for approval, longest waiting first. */
+    public List<Job> findPending(Connection con, int limit, int offset) throws SQLException {
+        List<Job> jobs = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(SELECT_FULL
+                + " WHERE j.status = 'Pending Approval' ORDER BY j.updated_at, j.job_id LIMIT ? OFFSET ?")) {
+            bind(ps, List.of(limit, offset));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    jobs.add(mapFull(rs));
+                }
+            }
+        }
+        return jobs;
+    }
+
+    public int countPending(Connection con) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(
+                "SELECT COUNT(*) FROM jobs WHERE status = 'Pending Approval'");
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    /** Approves or rejects a vacancy (FR-42). Returns false if it does not wait for approval. */
+    public boolean decide(Connection con, int jobId, JobStatus decision) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(DECIDE)) {
+            bind(ps, List.of(decision.getDbValue(), jobId));
+            return ps.executeUpdate() == 1;
         }
     }
 
@@ -186,9 +233,9 @@ public class JobDAO {
      * Keeps others from changing a vacancy until the transaction ends, so a
      * decision about its saved version stays true.
      */
-    public void lock(Connection con, int companyId, int jobId) throws SQLException {
+    public void lock(Connection con, int jobId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(LOCK)) {
-            bind(ps, List.of(jobId, companyId));
+            ps.setInt(1, jobId);
             ps.executeQuery().close();
         }
     }
@@ -270,8 +317,10 @@ public class JobDAO {
         }
     }
 
-    private static Job mapOwn(ResultSet rs) throws SQLException {
+    private static Job mapFull(ResultSet rs) throws SQLException {
         Job job = map(rs);
+        job.setCompanyId(rs.getInt("company_id"));
+        job.setPostedBy(rs.getInt("posted_by"));
         job.setCategoryId(rs.getObject("category_id", Integer.class));
         job.setExperienceRequired(rs.getString("experience_required"));
         job.setEducationRequired(rs.getString("education_required"));

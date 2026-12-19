@@ -26,6 +26,14 @@
         </dl>
     </section>
 
+    <section class="admin__panel admin__panel--row" aria-labelledby="pending-heading">
+        <div>
+            <h2 id="pending-heading"><fmt:message key="approval.title"/></h2>
+            <p class="admin__number"><fmt:formatNumber value="${pendingJobs}"/></p>
+        </div>
+        <a class="btn btn--primary" href="${ctx}/admin/vacancies"><fmt:message key="approval.open"/></a>
+    </section>
+
     <section class="admin__panel admin__panel--row" aria-labelledby="vacancies-heading">
         <div>
             <h2 id="vacancies-heading"><fmt:message key="jobs.title"/></h2>
