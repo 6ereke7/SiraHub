@@ -9,7 +9,7 @@
         function show(visible) {
             input.type = visible ? "text" : "password";
             button.setAttribute("aria-pressed", String(visible));
-            icon.setAttribute("href", icon.getAttribute("href").replace(/#.*/, visible ? "#eye-off" : "#eye"));
+            icon.setAttribute("href", icon.getAttribute("href").replace(/#.*/, visible ? "#eye" : "#eye-off"));
         }
         button.hidden = false;
         button.addEventListener("click", function () { show(input.type === "password"); });
@@ -47,6 +47,8 @@
     if (register) {
         var terms = document.getElementById("terms");
         var error = document.getElementById("terms-error");
+        // The password can be checked by making it visible, so it is asked for once.
+        document.getElementById("confirm-field").hidden = true;
         var update = function () {
             error.hidden = terms.checked;
             terms.setAttribute("aria-invalid", String(!terms.checked));
@@ -56,7 +58,9 @@
                 event.preventDefault();
                 update();
                 terms.focus();
+                return;
             }
+            register.elements.confirmPassword.value = register.elements.password.value;
         });
         terms.addEventListener("change", update);
     }

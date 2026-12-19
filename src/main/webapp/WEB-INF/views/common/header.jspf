@@ -10,7 +10,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="icons" value="${ctx}/assets/img/icons.svg"/>
 <%-- Change this whenever a CSS or JavaScript file changes, so browsers do not keep using the old one. --%>
-<c:set var="assetVersion" value="20261218-7"/>
+<c:set var="assetVersion" value="20261218-10"/>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -32,7 +32,7 @@
 <a class="skip-link" href="#main"><fmt:message key="nav.skip"/></a>
 <header class="site-header">
     <div class="container site-header__inner">
-        <a class="brand" href="${ctx}/">SiraHUB</a>
+        <a class="brand" href="${ctx}/"><svg class="brand__case" aria-hidden="true"><use href="${icons}#briefcase"/></svg>SiraHUB</a>
         <c:if test="${bilingual}"><%@ include file="/WEB-INF/views/common/language-switch.jspf" %></c:if>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
             <svg class="icon" aria-hidden="true"><use href="${icons}#menu"/></svg>

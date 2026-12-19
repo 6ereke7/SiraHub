@@ -6,6 +6,8 @@
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="login.title" var="pageTitle"/>
 <fmt:message key="password.show" var="showPassword"/>
+<fmt:message key="register.email" var="emailLabel"/>
+<fmt:message key="register.password" var="passwordLabel"/>
 <c:set var="languagePath" value="/login"/>
 <c:set var="pageCss" value="auth.css"/>
 <c:set var="pageJs" value="auth.js"/>
@@ -38,10 +40,10 @@
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
 
             <div class="form__field">
-                <label for="email"><fmt:message key="register.email"/></label>
+                <label class="visually-hidden" for="email"><fmt:message key="register.email"/></label>
                 <div class="field">
                     <svg class="icon" aria-hidden="true"><use href="${icons}#mail"/></svg>
-                    <input type="email" id="email" name="email" value="<c:out value='${email}'/>" maxlength="100" autocomplete="username" required
+                    <input type="email" id="email" placeholder="${emailLabel}" name="email" value="<c:out value='${email}'/>" maxlength="100" autocomplete="username" required
                            <c:if test="${not empty errors.email}">aria-invalid="true" aria-describedby="email-error"</c:if>>
                 </div>
                 <c:if test="${not empty errors.email}">
@@ -50,13 +52,13 @@
             </div>
 
             <div class="form__field">
-                <label for="password"><fmt:message key="register.password"/></label>
+                <label class="visually-hidden" for="password"><fmt:message key="register.password"/></label>
                 <div class="field">
                     <svg class="icon" aria-hidden="true"><use href="${icons}#lock"/></svg>
-                    <input type="password" id="password" name="password" autocomplete="current-password" required
+                    <input type="password" id="password" placeholder="${passwordLabel}" name="password" autocomplete="current-password" required
                            <c:if test="${not empty errors.password}">aria-invalid="true" aria-describedby="password-error"</c:if>>
                     <button class="field__show" type="button" aria-pressed="false" aria-label="${showPassword}" title="${showPassword}" hidden>
-                        <svg class="icon" aria-hidden="true"><use href="${icons}#eye"/></svg></button>
+                        <svg class="icon" aria-hidden="true"><use href="${icons}#eye-off"/></svg></button>
                 </div>
                 <c:if test="${not empty errors.password}">
                     <p class="form__error" id="password-error"><fmt:message key="${errors.password}"/></p>
@@ -75,8 +77,13 @@
             <button type="submit" class="btn btn--primary btn--block"><svg class="icon" aria-hidden="true"><use href="${icons}#enter"/></svg> <fmt:message key="login.submit"/></button>
         </form>
 
+        <p class="auth__or"><span><fmt:message key="login.or"/></span></p>
+        <%-- Google sign-in is not built. The link shows the text below it. --%>
+        <a class="auth__google" href="#google"><svg class="icon" aria-hidden="true"><use href="${icons}#google"/></svg> <fmt:message key="login.google"/></a>
+        <p class="auth__note" id="google" tabindex="-1"><fmt:message key="login.google.text"/></p>
+
         <p class="auth__other">
-            <fmt:message key="login.register"/> <a href="${ctx}/register"><fmt:message key="login.register.action"/></a>
+            <fmt:message key="login.register"/> <a href="${ctx}/register"><fmt:message key="login.register.action"/> <svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></a>
         </p>
     </section>
 </div>

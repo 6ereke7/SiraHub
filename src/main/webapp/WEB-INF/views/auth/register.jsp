@@ -5,6 +5,10 @@
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="register.title" var="pageTitle"/>
 <fmt:message key="password.show" var="showPassword"/>
+<fmt:message key="register.fullName" var="fullNameLabel"/>
+<fmt:message key="register.email" var="emailLabel"/>
+<fmt:message key="register.password.rule" var="passwordLabel"/>
+<fmt:message key="register.confirm" var="confirmLabel"/>
 <c:set var="languagePath" value="/register"/>
 <c:set var="pageCss" value="auth.css"/>
 <c:set var="pageJs" value="auth.js"/>
@@ -40,10 +44,10 @@
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
 
             <div class="form__field">
-                <label for="fullName"><fmt:message key="register.fullName"/> <span class="required" aria-hidden="true">*</span></label>
+                <label class="visually-hidden" for="fullName"><fmt:message key="register.fullName"/></label>
                 <div class="field">
                     <svg class="icon" aria-hidden="true"><use href="${icons}#person"/></svg>
-                    <input type="text" id="fullName" name="fullName" value="<c:out value='${fullName}'/>" maxlength="100" autocomplete="name" required
+                    <input type="text" id="fullName" placeholder="${fullNameLabel}" name="fullName" value="<c:out value='${fullName}'/>" maxlength="100" autocomplete="name" required
                            <c:if test="${not empty errors.fullName}">aria-invalid="true" aria-describedby="fullName-error"</c:if>>
                 </div>
                 <c:if test="${not empty errors.fullName}">
@@ -52,10 +56,10 @@
             </div>
 
             <div class="form__field">
-                <label for="email"><fmt:message key="register.email"/> <span class="required" aria-hidden="true">*</span></label>
+                <label class="visually-hidden" for="email"><fmt:message key="register.email"/></label>
                 <div class="field">
                     <svg class="icon" aria-hidden="true"><use href="${icons}#mail"/></svg>
-                    <input type="email" id="email" name="email" value="<c:out value='${email}'/>" maxlength="100" autocomplete="email" required
+                    <input type="email" id="email" placeholder="${emailLabel}" name="email" value="<c:out value='${email}'/>" maxlength="100" autocomplete="email" required
                            <c:if test="${not empty errors.email}">aria-invalid="true" aria-describedby="email-error"</c:if>>
                 </div>
                 <c:if test="${not empty errors.email}">
@@ -64,46 +68,47 @@
             </div>
 
             <div class="form__field">
-                <label for="password"><fmt:message key="register.password"/> <span class="required" aria-hidden="true">*</span></label>
+                <label class="visually-hidden" for="password"><fmt:message key="register.password.rule"/></label>
                 <div class="field">
                     <svg class="icon" aria-hidden="true"><use href="${icons}#lock"/></svg>
-                    <input type="password" id="password" name="password" autocomplete="new-password" required
-                           aria-describedby="password-hint<c:if test='${not empty errors.password}'> password-error</c:if>"
-                           <c:if test="${not empty errors.password}">aria-invalid="true"</c:if>>
+                    <input type="password" id="password" placeholder="${passwordLabel}" name="password" autocomplete="new-password" required
+                           <c:if test="${not empty errors.password}">aria-invalid="true" aria-describedby="password-error"</c:if>>
                     <button class="field__show" type="button" aria-pressed="false" aria-label="${showPassword}" title="${showPassword}" hidden>
-                        <svg class="icon" aria-hidden="true"><use href="${icons}#eye"/></svg></button>
+                        <svg class="icon" aria-hidden="true"><use href="${icons}#eye-off"/></svg></button>
                 </div>
-                <p class="form__hint" id="password-hint"><fmt:message key="register.password.hint"/></p>
                 <c:if test="${not empty errors.password}">
                     <p class="form__error" id="password-error"><fmt:message key="${errors.password}"/></p>
                 </c:if>
             </div>
 
-            <div class="form__field">
-                <label for="confirmPassword"><fmt:message key="register.confirm"/> <span class="required" aria-hidden="true">*</span></label>
+            <%-- The password can be made visible, so auth.js repeats it here and hides this field.
+                 Without JavaScript the visitor fills it in. --%>
+            <div class="form__field" id="confirm-field">
+                <label class="visually-hidden" for="confirmPassword"><fmt:message key="register.confirm"/></label>
                 <div class="field">
                     <svg class="icon" aria-hidden="true"><use href="${icons}#lock"/></svg>
-                    <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required
+                    <input type="password" id="confirmPassword" placeholder="${confirmLabel}" name="confirmPassword" autocomplete="new-password" required
                            <c:if test="${not empty errors.confirmPassword}">aria-invalid="true" aria-describedby="confirmPassword-error"</c:if>>
                     <button class="field__show" type="button" aria-pressed="false" aria-label="${showPassword}" title="${showPassword}" hidden>
-                        <svg class="icon" aria-hidden="true"><use href="${icons}#eye"/></svg></button>
+                        <svg class="icon" aria-hidden="true"><use href="${icons}#eye-off"/></svg></button>
                 </div>
                 <c:if test="${not empty errors.confirmPassword}">
                     <p class="form__error" id="confirmPassword-error"><fmt:message key="${errors.confirmPassword}"/></p>
                 </c:if>
             </div>
 
-            <%-- auth.js asks for the tick before the form is sent. It is not stored: there is no column for it. --%>
+            <%-- auth.js asks for the tick before the form is sent. It is not stored: there is no column for it.
+                 The two documents do not exist yet, so their links show a text that says so. --%>
             <div class="form__field">
-                <label class="check"><input type="checkbox" id="terms" required aria-describedby="terms-hint terms-error">
-                    <span><fmt:message key="register.terms"/> <span class="required" aria-hidden="true">*</span></span></label>
-                <p class="form__hint" id="terms-hint"><fmt:message key="register.terms.hint"/></p>
+                <div class="check"><input type="checkbox" id="terms" required aria-labelledby="terms-label" aria-describedby="terms-error">
+                    <span id="terms-label"><label for="terms"><fmt:message key="register.terms.1"/></label>
+                        <a href="#documents"><fmt:message key="register.terms.service"/></a> <fmt:message key="register.terms.2"/>
+                        <a href="#documents"><fmt:message key="register.terms.privacy"/></a><fmt:message key="register.terms.3"/></span></div>
                 <p class="form__error" id="terms-error" hidden><fmt:message key="register.terms.error"/></p>
+                <p class="auth__note" id="documents" tabindex="-1"><fmt:message key="register.terms.hint"/></p>
             </div>
 
-            <p class="form__note"><span class="required" aria-hidden="true">*</span> <fmt:message key="register.required"/></p>
-
-            <button type="submit" class="btn btn--primary btn--block"><svg class="icon" aria-hidden="true"><use href="${icons}#person"/></svg> <fmt:message key="register.submit"/></button>
+            <button type="submit" class="btn btn--primary btn--block"><svg class="icon" aria-hidden="true"><use href="${icons}#person-add"/></svg> <fmt:message key="register.submit"/></button>
         </form>
         </div>
 
@@ -113,39 +118,39 @@
             <fieldset disabled>
                 <legend class="visually-hidden"><fmt:message key="register.role.employer"/></legend>
                 <div class="form__field">
-                    <label><fmt:message key="register.company"/>
-                        <span class="field">
+                    <fmt:message key="register.company" var="offLabel"/>
+                    <div class="field">
                             <svg class="icon" aria-hidden="true"><use href="${icons}#building"/></svg>
-                            <input type="text">
-                        </span></label>
+                            <input type="text" aria-label="${offLabel}" placeholder="${offLabel}">
+                    </div>
                 </div>
                 <div class="form__field">
-                    <label><fmt:message key="register.employer.name"/>
-                        <span class="field">
+                    <fmt:message key="register.employer.name" var="offLabel"/>
+                    <div class="field">
                             <svg class="icon" aria-hidden="true"><use href="${icons}#person"/></svg>
-                            <input type="text">
-                        </span></label>
+                            <input type="text" aria-label="${offLabel}" placeholder="${offLabel}">
+                    </div>
                 </div>
                 <div class="form__field">
-                    <label><fmt:message key="register.employer.email"/>
-                        <span class="field">
+                    <fmt:message key="register.employer.email" var="offLabel"/>
+                    <div class="field">
                             <svg class="icon" aria-hidden="true"><use href="${icons}#mail"/></svg>
-                            <input type="email">
-                        </span></label>
+                            <input type="email" aria-label="${offLabel}" placeholder="${offLabel}">
+                    </div>
                 </div>
                 <div class="form__field">
-                    <label><fmt:message key="register.password"/>
-                        <span class="field">
+                    <fmt:message key="register.password" var="offLabel"/>
+                    <div class="field">
                             <svg class="icon" aria-hidden="true"><use href="${icons}#lock"/></svg>
-                            <input type="password">
-                        </span></label>
+                            <input type="password" aria-label="${offLabel}" placeholder="${offLabel}">
+                    </div>
                 </div>
                 <button type="button" class="btn btn--primary btn--block"><fmt:message key="register.employer.submit"/></button>
             </fieldset>
         </div>
 
         <p class="auth__other">
-            <fmt:message key="register.login"/> <a href="${ctx}/login"><fmt:message key="login.submit"/></a>
+            <fmt:message key="register.login"/> <a href="${ctx}/login"><fmt:message key="login.submit"/> <svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></a>
         </p>
     </section>
 </div>

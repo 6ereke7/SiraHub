@@ -174,8 +174,16 @@ h4 {
     flex: none;
 }
 
+.brand__case {
+    flex: none;
+    width: 1.05em;
+    height: 1.05em;
+    color: var(--color-green-dark);
+}
+
 .site-header .brand {
-    font-size: 2.5rem;
+    gap: 0.3em;
+    font-size: 2.25rem;
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.015em;
@@ -521,7 +529,7 @@ h4 {
 /* Phones: the list is as wide as its text. */
 @media (max-width: 480px) {
     .site-header .brand {
-        font-size: 2.125rem;
+        font-size: 1.75rem;
     }
 
     .language summary {
@@ -644,7 +652,7 @@ h4 {
     }
 
     .site-header .brand {
-        font-size: 1.875rem;
+        font-size: 1.5rem;
     }
 }
 
