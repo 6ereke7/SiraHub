@@ -18,6 +18,18 @@
     <h1>${pageTitle}</h1>
     <p class="area__intro"><fmt:message key="${empty vacancy ? 'vacancy.new.intro' : 'vacancy.edit.'.concat(vacancy.state)}"/> <fmt:message key="form.required"/></p>
 
+    <c:if test="${vacancy.state eq 'OPEN'}">
+        <%-- The rules of VacancyChangePolicy --%>
+        <section class="area__panel" aria-labelledby="policy-heading">
+            <h2 id="policy-heading"><fmt:message key="policy.title"/></h2>
+            <dl class="policy">
+                <div><dt><fmt:message key="policy.minor"/></dt><dd><fmt:message key="policy.minor.text"/></dd></div>
+                <div><dt><fmt:message key="policy.major"/></dt><dd><fmt:message key="policy.major.text"/></dd></div>
+            </dl>
+            <p class="area__intro"><fmt:message key="policy.unsure"/></p>
+        </section>
+    </c:if>
+
     <form method="post" action="${ctx}${formPath}" class="area__panel" novalidate>
         <c:if test="${not empty formError}"><div class="alert alert--error" role="alert"><fmt:message key="${formError}"/></div></c:if>
         <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">

@@ -20,6 +20,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Logger;
 
@@ -208,11 +209,12 @@ public class EmployerServlet extends HttpServlet {
         }
         String page = "/vacancy?id=" + vacancy.getJobId();
         try {
-            boolean saved = vacancyService.update(company.getCompanyId(), vacancy.getJobId(), form);
-            if (saved) {
+            VacancyService.UpdateResult result = vacancyService.update(company.getCompanyId(),
+                    SessionUtil.currentUser(request).getUserId(), vacancy.getJobId(), form);
+            if (result == VacancyService.UpdateResult.SAVED) {
                 LOG.info("Vacancy changed, job_id=" + vacancy.getJobId());
             }
-            response.sendRedirect(address(request, page + (saved ? "&notice=saved" : "&notice=locked")));
+            response.sendRedirect(address(request, page + "&notice=" + result.name().toLowerCase(Locale.ROOT)));
         } catch (ValidationException e) {
             refuse(request, response, e);
             showVacancyForm(request, response, form);

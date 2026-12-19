@@ -243,6 +243,23 @@
     overflow-wrap: anywhere;
 }
 
+/* Which changes need a new approval */
+
+.policy {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem 2rem;
+    margin: 1rem 0;
+}
+
+.policy dt {
+    font-weight: 600;
+}
+
+.policy dd {
+    margin: 0.25rem 0 0;
+}
+
 /* Form fields that only these pages use */
 
 .form__pair {

@@ -22,7 +22,9 @@
     <%@ include file="/WEB-INF/views/employer/suspended.jspf" %>
     <c:choose>
         <c:when test="${not empty formError}"><div class="alert alert--error" role="alert"><fmt:message key="${formError}"/></div></c:when>
-        <c:when test="${param.notice eq 'created' or param.notice eq 'saved' or param.notice eq 'closed'}"><div class="alert alert--success" role="status"><fmt:message key="vacancy.notice.${param.notice}"/></div></c:when>
+        <c:when test="${param.notice eq 'created' or param.notice eq 'unchanged' or param.notice eq 'closed'}"><div class="alert alert--success" role="status"><fmt:message key="vacancy.notice.${param.notice}"/></div></c:when>
+        <%-- The state comes from the database, so the message always says what is true now. --%>
+        <c:when test="${param.notice eq 'saved' and (vacancy.state eq 'OPEN' or vacancy.state eq 'PENDING_APPROVAL')}"><div class="alert alert--success" role="status"><fmt:message key="vacancy.notice.saved.${vacancy.state}"/></div></c:when>
         <c:when test="${param.notice eq 'locked'}"><div class="alert alert--error" role="alert"><fmt:message key="vacancy.notice.locked"/></div></c:when>
     </c:choose>
 

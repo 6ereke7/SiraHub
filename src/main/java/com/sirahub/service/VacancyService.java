@@ -6,6 +6,7 @@ import com.sirahub.dao.JobDAO;
 import com.sirahub.model.Company;
 import com.sirahub.model.Job;
 import com.sirahub.model.JobPage;
+import com.sirahub.model.JobStatus;
 import com.sirahub.util.DBConnection;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -15,6 +16,7 @@ import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 /**
  * The vacancies of one company, for its Employer (FR-23 to FR-25). Every
@@ -34,6 +36,11 @@ public class VacancyService {
 
     /** Largest value of the DECIMAL(10,2) salary columns. */
     private static final BigDecimal MAX_SALARY = new BigDecimal("99999999.99");
+
+    private static final Logger LOG = Logger.getLogger(VacancyService.class.getName());
+
+    /** What happened to a submitted change. */
+    public enum UpdateResult { SAVED, UNCHANGED, LOCKED }
 
     private final JobDAO jobDAO = new JobDAO();
     private final JobCategoryDAO categoryDAO = new JobCategoryDAO();
@@ -82,23 +89,51 @@ public class VacancyService {
     }
 
     /**
-     * Saves changes to a vacancy. A changed vacancy waits for approval again,
-     * so nothing appears in public that the Admin has not seen. Saving without
-     * a change keeps the status. A closed vacancy cannot be changed.
-     *
-     * @return false if the vacancy cannot be changed
+     * Saves changes to a vacancy. A major change of an approved vacancy needs
+     * a new approval, and a minor one keeps it public (VacancyChangePolicy).
+     * A rejected vacancy waits for approval again after any change. A closed
+     * vacancy cannot be changed.
      */
-    public boolean update(int companyId, int jobId, Map<String, String> input)
+    public UpdateResult update(int companyId, int userId, int jobId, Map<String, String> input)
             throws ValidationException, SQLException {
         try (Connection con = DBConnection.getConnection()) {
-            Job saved = jobDAO.findOwn(con, companyId, jobId);
-            if (saved == null || !saved.isEditable() || isSuspended(con, companyId)) {
-                return false;
+            con.setAutoCommit(false);
+            try {
+                UpdateResult result = update(con, companyId, userId, jobId, input);
+                con.commit();
+                return result;
+            } catch (ValidationException | SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
             }
-            Job changed = read(con, input);
-            changed.setJobId(jobId);
-            return toForm(changed).equals(toForm(saved)) || jobDAO.update(con, companyId, changed);
         }
+    }
+
+    private UpdateResult update(Connection con, int companyId, int userId, int jobId, Map<String, String> input)
+            throws ValidationException, SQLException {
+        jobDAO.lock(con, companyId, jobId);
+        Job saved = jobDAO.findOwn(con, companyId, jobId);
+        if (saved == null || !saved.isEditable() || isSuspended(con, companyId)) {
+            return UpdateResult.LOCKED;
+        }
+        Job changed = read(con, input);
+        Map<String, String> before = toForm(saved);
+        Map<String, String> after = toForm(changed);
+        if (before.equals(after)) {
+            return UpdateResult.UNCHANGED;
+        }
+        List<String> majorChanges = VacancyChangePolicy.majorChanges(before, after);
+        boolean staysPublic = saved.getStatus() == JobStatus.OPEN && majorChanges.isEmpty();
+        changed.setJobId(jobId);
+        changed.setStatus(staysPublic ? JobStatus.OPEN : JobStatus.PENDING_APPROVAL);
+        if (!jobDAO.update(con, companyId, changed)) {
+            return UpdateResult.LOCKED;
+        }
+        if (saved.getStatus() != changed.getStatus()) {
+            LOG.info("Vacancy returned to Pending Approval, job_id=" + jobId + ", user_id=" + userId
+                    + ", previous status=" + saved.getStatus().getDbValue() + ", major changes=" + majorChanges);
+        }
+        return UpdateResult.SAVED;
     }
 
     /**

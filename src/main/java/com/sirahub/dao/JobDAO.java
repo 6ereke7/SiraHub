@@ -56,8 +56,11 @@ public class JobDAO {
     private static final String UPDATE =
             "UPDATE jobs SET job_title = ?, category_id = ?, employment_type = ?, location = ?, openings = ?,"
             + " deadline = ?, salary_min = ?, salary_max = ?, job_description = ?, responsibilities = ?,"
-            + " requirements = ?, experience_required = ?, education_required = ?, status = 'Pending Approval'"
+            + " requirements = ?, experience_required = ?, education_required = ?, status = ?"
             + " WHERE job_id = ? AND company_id = ? AND status <> 'Closed'";
+
+    private static final String LOCK =
+            "SELECT job_id FROM jobs WHERE job_id = ? AND company_id = ? FOR UPDATE";
 
     private static final String CLOSE =
             "UPDATE jobs SET status = 'Closed'"
@@ -180,12 +183,24 @@ public class JobDAO {
     }
 
     /**
-     * Saves a changed vacancy, which then waits for approval again. Returns
-     * false if this company has no such vacancy or it is closed.
+     * Keeps others from changing a vacancy until the transaction ends, so a
+     * decision about its saved version stays true.
+     */
+    public void lock(Connection con, int companyId, int jobId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(LOCK)) {
+            bind(ps, List.of(jobId, companyId));
+            ps.executeQuery().close();
+        }
+    }
+
+    /**
+     * Saves a changed vacancy with the status of the given job. Returns false
+     * if this company has no such vacancy or it is closed.
      */
     public boolean update(Connection con, int companyId, Job job) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(UPDATE)) {
             List<Object> values = values(job);
+            values.add(job.getStatus().getDbValue());
             values.add(job.getJobId());
             values.add(companyId);
             bind(ps, values);
