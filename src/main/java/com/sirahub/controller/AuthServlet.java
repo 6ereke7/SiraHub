@@ -172,11 +172,16 @@ public class AuthServlet extends HttpServlet {
         }
     }
 
-    /** Where a user goes after login. Only Admins have their own page so far. */
+    /** Where a user goes after login. Job Seekers and HR Managers have no page of their own yet. */
     private static String startPage(HttpServletRequest request) {
         SessionUser user = SessionUtil.currentUser(request);
-        boolean admin = user != null && user.getRole() == Role.ADMIN;
-        return request.getContextPath() + (admin ? "/admin" : "/");
+        String page = "/";
+        if (user != null && user.isAdmin()) {
+            page = "/admin";
+        } else if (user != null && user.isEmployer()) {
+            page = "/employer";
+        }
+        return request.getContextPath() + page;
     }
 
     private void showLogin(HttpServletRequest request, HttpServletResponse response)

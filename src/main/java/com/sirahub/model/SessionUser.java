@@ -13,11 +13,13 @@ public class SessionUser implements Serializable {
     private final int userId;
     private final String fullName;
     private final Role role;
+    private final Integer companyId;
 
     public SessionUser(User user) {
         this.userId = user.getUserId();
         this.fullName = user.getFullName();
         this.role = user.getRole();
+        this.companyId = user.getCompanyId();
     }
 
     public int getUserId() {
@@ -32,8 +34,16 @@ public class SessionUser implements Serializable {
         return role;
     }
 
-    /** For JSP pages. */
+    /** The company of an Employer or HR Manager. Otherwise null. */
+    public Integer getCompanyId() {
+        return companyId;
+    }
+
     public boolean isAdmin() {
         return role == Role.ADMIN;
+    }
+
+    public boolean isEmployer() {
+        return role == Role.EMPLOYER;
     }
 }

@@ -30,4 +30,14 @@ public class JobCategoryDAO {
         }
         return categories;
     }
+
+    /** True if there is a category with this id. */
+    public boolean exists(Connection con, int categoryId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM job_categories WHERE category_id = ?")) {
+            ps.setInt(1, categoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
 }

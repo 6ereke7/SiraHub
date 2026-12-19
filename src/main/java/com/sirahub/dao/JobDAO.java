@@ -1,13 +1,17 @@
 package com.sirahub.dao;
 
 import com.sirahub.model.Job;
+import com.sirahub.model.JobStatus;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Database access for the jobs table. Every query uses a PreparedStatement
@@ -27,6 +31,37 @@ public class JobDAO {
     private static final String SELECT_COLUMNS =
             "SELECT j.job_id, j.job_title, co.company_name, c.category_name, j.location, j.employment_type,"
             + " j.salary_min, j.salary_max, j.deadline, j.job_description, j.requirements, j.responsibilities";
+
+    private static final String IS_EXPIRED = "(j.status = 'Open' AND j.deadline < CURRENT_DATE)";
+
+    /** Vacancies of one company in every status, for its Employer. */
+    private static final String SELECT_OWN = SELECT_COLUMNS
+            + ", j.category_id, j.experience_required, j.education_required, j.openings, j.status,"
+            + " DATE(j.created_at) AS posted_on, " + IS_EXPIRED + " AS expired"
+            + " FROM jobs j"
+            + " JOIN companies co ON co.company_id = j.company_id"
+            + " LEFT JOIN job_categories c ON c.category_id = j.category_id"
+            + " WHERE j.company_id = ?";
+
+    private static final String COUNT_BY_STATE =
+            "SELECT j.status, " + IS_EXPIRED + " AS expired, COUNT(*)"
+            + " FROM jobs j WHERE j.company_id = ? GROUP BY j.status, expired";
+
+    private static final String INSERT =
+            "INSERT INTO jobs (job_title, category_id, employment_type, location, openings, deadline, salary_min,"
+            + " salary_max, job_description, responsibilities, requirements, experience_required,"
+            + " education_required, status, company_id, posted_by)"
+            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending Approval', ?, ?)";
+
+    private static final String UPDATE =
+            "UPDATE jobs SET job_title = ?, category_id = ?, employment_type = ?, location = ?, openings = ?,"
+            + " deadline = ?, salary_min = ?, salary_max = ?, job_description = ?, responsibilities = ?,"
+            + " requirements = ?, experience_required = ?, education_required = ?, status = 'Pending Approval'"
+            + " WHERE job_id = ? AND company_id = ? AND status <> 'Closed'";
+
+    private static final String CLOSE =
+            "UPDATE jobs SET status = 'Closed'"
+            + " WHERE job_id = ? AND company_id = ? AND status IN ('Pending Approval', 'Open')";
 
     /**
      * Finds open vacancies, newest first. Filters that are empty or null are
@@ -83,6 +118,108 @@ public class JobDAO {
         }
     }
 
+    /** Finds the vacancies of a company in every status, newest first. */
+    public List<Job> findByCompany(Connection con, int companyId, int limit, int offset) throws SQLException {
+        List<Job> jobs = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(
+                SELECT_OWN + " ORDER BY j.created_at DESC, j.job_id DESC LIMIT ? OFFSET ?")) {
+            bind(ps, List.of(companyId, limit, offset));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    jobs.add(mapOwn(rs));
+                }
+            }
+        }
+        return jobs;
+    }
+
+    /** Finds a vacancy of this company, or returns null. */
+    public Job findOwn(Connection con, int companyId, int jobId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SELECT_OWN + " AND j.job_id = ?")) {
+            bind(ps, List.of(companyId, jobId));
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapOwn(rs) : null;
+            }
+        }
+    }
+
+    /** Counts a company's vacancies by {@link Job#getState()}. A state without vacancies gets 0. */
+    public Map<String, Integer> countByState(Connection con, int companyId) throws SQLException {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String state : List.of("OPEN", "PENDING_APPROVAL", "REJECTED", "EXPIRED", "CLOSED")) {
+            counts.put(state, 0);
+        }
+        try (PreparedStatement ps = con.prepareStatement(COUNT_BY_STATE)) {
+            ps.setInt(1, companyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String state = rs.getBoolean("expired")
+                            ? "EXPIRED" : JobStatus.fromDbValue(rs.getString(1)).name();
+                    counts.put(state, rs.getInt(3));
+                }
+            }
+        }
+        return counts;
+    }
+
+    /** Saves a new vacancy as Pending Approval (FR-23) and returns its job_id. */
+    public int insert(Connection con, int companyId, int postedBy, Job job) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(INSERT, Statement.RETURN_GENERATED_KEYS)) {
+            List<Object> values = values(job);
+            values.add(companyId);
+            values.add(postedBy);
+            bind(ps, values);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new SQLException("Inserting the vacancy returned no generated id.");
+                }
+                return keys.getInt(1);
+            }
+        }
+    }
+
+    /**
+     * Saves a changed vacancy, which then waits for approval again. Returns
+     * false if this company has no such vacancy or it is closed.
+     */
+    public boolean update(Connection con, int companyId, Job job) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(UPDATE)) {
+            List<Object> values = values(job);
+            values.add(job.getJobId());
+            values.add(companyId);
+            bind(ps, values);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** Closes a vacancy (FR-25). Returns false if it is not the company's or cannot be closed. */
+    public boolean close(Connection con, int companyId, int jobId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(CLOSE)) {
+            bind(ps, List.of(jobId, companyId));
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** The editable columns, in the order of INSERT and UPDATE. */
+    private static List<Object> values(Job job) {
+        List<Object> values = new ArrayList<>();
+        values.add(job.getTitle());
+        values.add(job.getCategoryId());
+        values.add(job.getEmploymentType());
+        values.add(job.getLocation());
+        values.add(job.getOpenings());
+        values.add(job.getDeadline());
+        values.add(job.getSalaryMin());
+        values.add(job.getSalaryMax());
+        values.add(job.getDescription());
+        values.add(job.getResponsibilities());
+        values.add(job.getRequirements());
+        values.add(job.getExperienceRequired());
+        values.add(job.getEducationRequired());
+        return values;
+    }
+
     /** Builds the extra conditions. Only placeholders go into the SQL, never user text. */
     private static String filters(String keyword, String location, Integer categoryId,
             String employmentType, List<Object> values) {
@@ -116,6 +253,18 @@ public class JobDAO {
         for (int i = 0; i < values.size(); i++) {
             ps.setObject(i + 1, values.get(i));
         }
+    }
+
+    private static Job mapOwn(ResultSet rs) throws SQLException {
+        Job job = map(rs);
+        job.setCategoryId(rs.getObject("category_id", Integer.class));
+        job.setExperienceRequired(rs.getString("experience_required"));
+        job.setEducationRequired(rs.getString("education_required"));
+        job.setOpenings(rs.getInt("openings"));
+        job.setStatus(JobStatus.fromDbValue(rs.getString("status")));
+        job.setExpired(rs.getBoolean("expired"));
+        job.setPostedOn(rs.getObject("posted_on", LocalDate.class));
+        return job;
     }
 
     private static Job map(ResultSet rs) throws SQLException {

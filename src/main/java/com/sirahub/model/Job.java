@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.util.Locale;
 
 /**
- * A vacancy as shown to visitors: a row of the jobs table with the names of
- * its company and category.
+ * A vacancy: a row of the jobs table with the names of its company and
+ * category. The fields from categoryId on are filled in for its Employer only.
  */
 public class Job {
 
@@ -22,6 +22,13 @@ public class Job {
     private String description;
     private String requirements;
     private String responsibilities;
+    private Integer categoryId;
+    private String experienceRequired;
+    private String educationRequired;
+    private int openings;
+    private JobStatus status;
+    private boolean expired;
+    private LocalDate postedOn;
 
     public int getJobId() {
         return jobId;
@@ -117,6 +124,77 @@ public class Job {
 
     public void setResponsibilities(String responsibilities) {
         this.responsibilities = responsibilities;
+    }
+
+    public Integer getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Integer categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public String getExperienceRequired() {
+        return experienceRequired;
+    }
+
+    public void setExperienceRequired(String experienceRequired) {
+        this.experienceRequired = experienceRequired;
+    }
+
+    public String getEducationRequired() {
+        return educationRequired;
+    }
+
+    public void setEducationRequired(String educationRequired) {
+        this.educationRequired = educationRequired;
+    }
+
+    public int getOpenings() {
+        return openings;
+    }
+
+    public void setOpenings(int openings) {
+        this.openings = openings;
+    }
+
+    public JobStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(JobStatus status) {
+        this.status = status;
+    }
+
+    /** True if an open vacancy has passed its deadline. This is not a stored status (FR-26). */
+    public boolean isExpired() {
+        return expired;
+    }
+
+    public void setExpired(boolean expired) {
+        this.expired = expired;
+    }
+
+    public LocalDate getPostedOn() {
+        return postedOn;
+    }
+
+    public void setPostedOn(LocalDate postedOn) {
+        this.postedOn = postedOn;
+    }
+
+    /** What the Employer sees: the status, or EXPIRED. */
+    public String getState() {
+        return expired ? "EXPIRED" : status.name();
+    }
+
+    /** Closing a vacancy is final. */
+    public boolean isEditable() {
+        return status != JobStatus.CLOSED;
+    }
+
+    public boolean isClosable() {
+        return status == JobStatus.PENDING_APPROVAL || status == JobStatus.OPEN;
     }
 
     /** First letter of the company name, shown in place of a logo. */

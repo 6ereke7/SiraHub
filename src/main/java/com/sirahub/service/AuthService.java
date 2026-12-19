@@ -42,7 +42,7 @@ public class AuthService {
     static final int MIN_PASSWORD_LENGTH = 8;
 
     /** A practical email check: something@domain.tld, with no spaces. */
-    private static final Pattern EMAIL_PATTERN =
+    static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     /** Control characters, which have no place in a name. */

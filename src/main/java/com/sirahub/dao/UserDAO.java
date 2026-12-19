@@ -33,6 +33,9 @@ public class UserDAO {
     private static final String COUNT_BY_ROLE =
             "SELECT role, COUNT(*) FROM users GROUP BY role";
 
+    private static final String SET_COMPANY =
+            "UPDATE users SET company_id = ? WHERE user_id = ? AND company_id IS NULL";
+
     private static final String START_RESET =
             "UPDATE users SET reset_token_hash = ?, reset_expires = UTC_TIMESTAMP() + INTERVAL ? MINUTE"
             + " WHERE user_id = ? AND account_status = 'Active'"
@@ -105,6 +108,15 @@ public class UserDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
+        }
+    }
+
+    /** Links an Employer to their new company. Returns false if they already have one. */
+    public boolean setCompany(Connection con, int userId, int companyId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SET_COMPANY)) {
+            ps.setInt(1, companyId);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() == 1;
         }
     }
 

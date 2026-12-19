@@ -39,7 +39,8 @@ public class AccessFilter extends HttpFilter {
 
     /** Address of each protected area, and the roles that may open it. */
     private static final Map<String, Set<Role>> PROTECTED_AREAS = Map.of(
-            "/admin", Set.of(Role.ADMIN));
+            "/admin", Set.of(Role.ADMIN),
+            "/employer", Set.of(Role.EMPLOYER));
 
     private final transient AuthService authService = new AuthService();
 
