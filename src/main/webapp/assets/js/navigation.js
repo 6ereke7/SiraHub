@@ -50,6 +50,12 @@
             setOpen(false);
         }
     });
+    // A touch or click beside the menu closes it.
+    document.addEventListener("pointerdown", function (event) {
+        if (nav.classList.contains("is-open") && !nav.contains(event.target) && !button.contains(event.target)) {
+            setOpen(false);
+        }
+    });
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && nav.classList.contains("is-open")) {
             setOpen(false);

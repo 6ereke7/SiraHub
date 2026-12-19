@@ -341,7 +341,6 @@ html {
     border-radius: 19px;
 }
 
-/* On short phones the two fields stand side by side and have no room for the icons. */
 @media (min-width: 761px), (min-height: 761px) {
     .is-home .hero .search__field {
         padding-left: 3.75rem;
@@ -363,9 +362,9 @@ html {
     color: var(--color-green);
 }
 
-@media (max-width: 480px) and (min-height: 761px) {
+@media (max-width: 480px) {
     .is-home .hero .search__field {
-        padding-left: 3.25rem;
+        padding-left: 3rem;
     }
 
     .search__icon {
@@ -434,10 +433,6 @@ html {
 }
 
 @media (max-width: 760px) and (max-height: 760px) {
-    .search__icon {
-        display: none;
-    }
-
     .is-home .quick,
     :lang(am) .is-home .quick {
         row-gap: 0.125rem;
@@ -536,14 +531,6 @@ html {
     .label:lang(en) {
         font-size: 0.75rem;
         letter-spacing: 0.04em;
-    }
-}
-
-/* Short phones show the two search labels side by side. */
-@media (max-width: 380px) {
-    .search__field span:lang(en) {
-        font-size: 0.6875rem;
-        letter-spacing: 0.02em;
     }
 }
 
@@ -2341,5 +2328,165 @@ html:has(.panel[open]) {
 
     .record__status b {
         padding: 0 0.75rem;
+    }
+}
+
+/* Small screens: what the rules above leave open */
+
+@media (max-width: 760px) {
+    /* A smaller blur is less work for a phone and looks the same on its small glass. */
+    .is-home .site-header::before {
+        -webkit-backdrop-filter: blur(10px) saturate(1.3);
+        backdrop-filter: blur(10px) saturate(1.3);
+    }
+}
+
+/* Fingers need more room than a mouse: the job types are higher, and the space around them counts too. */
+@media (max-width: 1279px) {
+    .is-home .quick {
+        row-gap: 0.5rem;
+    }
+
+    :lang(am) .is-home .quick {
+        row-gap: 0.5rem;
+    }
+
+    .is-home .quick a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.25rem;
+    }
+
+    .is-home .quick a::after {
+        content: "";
+        position: absolute;
+        inset: -0.25rem 0;
+    }
+}
+
+/* Small tablets and phones on their side: the whole hint fits into the first search field. */
+@media (min-width: 761px) and (max-width: 900px) {
+    .is-home .hero .search__field {
+        padding-left: 3.25rem;
+    }
+
+    .is-home .search__icon {
+        left: 0.875rem;
+    }
+
+    .is-home .hero .search__field input {
+        font-size: 1rem;
+    }
+
+    .is-home .hero .search .btn {
+        padding: 0 1.375rem;
+    }
+}
+
+@media (max-width: 389px) {
+    .is-home .hero .search__field input {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 900px) {
+    .is-home .hero .search__field {
+        padding-right: 0.5rem;
+    }
+
+    .search__field input {
+        text-overflow: ellipsis;
+    }
+
+    /* An empty field has nothing to clear, so the hint gets the space of that button. */
+    .search__field input:placeholder-shown::-webkit-search-cancel-button {
+        display: none;
+    }
+}
+
+/* Short phones: the search fields are below each other, as on other phones, but lower. */
+@media (max-width: 479px) and (max-height: 760px) {
+    .is-home .opening--live .search {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .is-home .opening--live .search__field {
+        padding-top: 0.0625rem;
+        padding-bottom: 0.0625rem;
+    }
+
+    .is-home .opening--live .search__field span:lang(en) {
+        line-height: 1.125rem;
+    }
+
+    /* The button should be on the first screen. */
+    .is-home .opening--live .hero__inner {
+        gap: 0.5rem;
+    }
+
+    .is-home .opening--live .hero h1 {
+        font-size: min(2.75rem, 12.5vw);
+    }
+
+    :lang(am) .is-home .opening--live .hero h1 {
+        font-size: min(2rem, 9vw);
+    }
+
+    .is-home .opening--live .hero__intro {
+        font-size: 0.9375rem;
+        line-height: 1.4;
+    }
+}
+
+/* Phones on their side: the text beside the word, like on a tablet */
+@media (min-width: 480px) and (max-width: 760px) and (max-height: 480px) {
+    .is-home {
+        --shade: 0.78;
+        --shade-down: 0;
+        --light: 0;
+    }
+
+    .opening__photo--down {
+        display: none;
+    }
+
+    .opening__photo--side {
+        display: inline;
+    }
+
+    .is-home .opening--live .hero__inner {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+        column-gap: 1.5rem;
+    }
+
+    .is-home .opening--live .hero__sira {
+        order: 0;
+        width: 100%;
+    }
+
+    .is-home .opening--live .hero h1 {
+        font-size: min(7vw, 2.75rem);
+    }
+
+    :lang(am) .is-home .opening--live .hero h1 {
+        font-size: min(4.9vw, 2rem);
+    }
+
+    .is-home .opening--live .search {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+
+    .is-home .opening--live .search .btn {
+        grid-column: auto;
+        padding: 0 1.25rem;
+    }
+
+    .is-home .opening--live .search__field input {
+        font-size: 1rem;
+    }
+
+    .search__icon {
+        display: none;
     }
 }

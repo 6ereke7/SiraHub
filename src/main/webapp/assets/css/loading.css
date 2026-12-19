@@ -173,3 +173,11 @@
         display: none;
     }
 }
+
+/* A smaller blur is less work for a phone and looks the same on its small screen. */
+@media (max-width: 760px) {
+    .loading__picture {
+        inset: -2.5rem;
+        filter: blur(16px) saturate(0.7);
+    }
+}
