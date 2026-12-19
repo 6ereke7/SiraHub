@@ -58,6 +58,37 @@ html {
     background: none;
 }
 
+/* Waves and a faint skyline at the bottom of the hero. They belong to the hero text, so they grow and
+   fade with it when the reader flies through the word, and never lie on the video. The dark wave is
+   only as high as the free space under the search. */
+.is-home .hero__inner {
+    position: relative;
+    isolation: isolate;
+}
+
+.is-home .hero__inner::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    height: 48vh;
+    margin-left: -50vw;
+    background:
+        url("../img/waves-forest.svg") 0 100% / 100% 4.5vh,
+        url("../img/skyline-faint.webp") 100% calc(100% - 0.5vh) / auto 17vh,
+        url("../img/waves-pale.svg") 0 100% / 100% 48vh;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+@media (max-width: 760px) {
+    .is-home .hero__inner::before {
+        background-size: 100% 10px, auto 12vh, 100% 36vh;
+    }
+}
+
 /* Every light ends inside its tile, so the repeated tiles join without an edge. */
 .is-home .home {
     background:

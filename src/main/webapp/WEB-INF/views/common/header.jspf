@@ -10,7 +10,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="icons" value="${ctx}/assets/img/icons.svg"/>
 <%-- Change this whenever a CSS or JavaScript file changes, so browsers do not keep using the old one. --%>
-<c:set var="assetVersion" value="20261218-6"/>
+<c:set var="assetVersion" value="20261218-7"/>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -28,7 +28,7 @@
     <c:forTokens items="${pageLibs}" delims="," var="lib"><script src="${ctx}/assets/js/${lib}?v=${assetVersion}" defer></script></c:forTokens>
     <c:if test="${not empty pageJs}"><script src="${ctx}/assets/js/${pageJs}?v=${assetVersion}" defer></script></c:if>
 </head>
-<body<c:if test="${activeNav eq 'home'}"> class="is-home"</c:if>>
+<body<c:choose><c:when test="${activeNav eq 'home'}"> class="is-home"</c:when><c:when test="${pageCss eq 'auth.css'}"> class="is-auth"</c:when></c:choose>>
 <a class="skip-link" href="#main"><fmt:message key="nav.skip"/></a>
 <header class="site-header">
     <div class="container site-header__inner">
