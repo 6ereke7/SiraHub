@@ -9,6 +9,8 @@
 <%-- GSAP is only needed for the opening, which the results page does not have. --%>
 <c:if test="${not searching}"><c:set var="pageLibs" value="gsap.min.js,ScrollTrigger.min.js"/></c:if>
 <c:set var="pageJs" value="home.js"/>
+<%-- The opening shows this picture anyway, until its video plays. --%>
+<c:if test="${not searching}"><c:set var="loadingImage" value="${pageContext.request.contextPath}/assets/img/addis-street.webp"/></c:if>
 <c:set var="mainClass" value="home"/>
 <c:set var="activeNav" value="${searching ? 'jobs' : 'home'}"/>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
