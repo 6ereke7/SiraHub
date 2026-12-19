@@ -26,11 +26,6 @@
     pointer-events: none;
 }
 
-/* Until home.js has started, the waves of the page below are wider than the window. No scrollbar for that. */
-.is-loading .hero {
-    overflow-x: clip;
-}
-
 /* The city, far out of focus */
 .loading__picture {
     position: absolute;

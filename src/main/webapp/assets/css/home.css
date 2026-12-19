@@ -10,83 +10,448 @@ html {
     flex: 1;
 }
 
-/* The soft light behind the home page: cream, pale mint and a warm glow. The header shows the upper
-   half of the same three lights as the hero below it, so there is no edge between them. */
+/* The hero lies on a blurred photo of Addis Ababa. Its text has no shadows: the browser would draw them
+   again in every frame of the flight through the word, which then stutters. --shade darkens it behind the text: on the left, or
+   on phones, where the word is above the text, from there down. --light is behind the word on phones. */
 .is-home {
     --glow-base: #fcfdfa;
-    --glow-warm: #fde6c6, rgba(253, 230, 198, 0);
-    --glow-mint: #cfe9dc, rgba(207, 233, 220, 0);
     --glow-cream: #fdeedb, rgba(253, 238, 219, 0);
-    --warm-width: 38%;
-    --mint-width: 45%;
+    --shade: 0.78;
+    --shade-down: 0;
+    --light: 0;
+    --lime: #b4e3a4;
+    --glass-line: rgba(255, 255, 255, 0.34);
+    background: #16291f;
 }
 
-/* Wider on phones, where they would look like stripes */
 @media (max-width: 760px) {
     .is-home {
-        --warm-width: 75%;
-        --mint-width: 70%;
+        --shade: 0;
+        --shade-down: 0.6;
+        --light: 0.46;
     }
 }
 
-.opening__warm {
-    rx: var(--warm-width);
+/* The photo must not go on behind the next section. */
+.is-home .opening {
+    overflow: clip;
 }
 
-.opening__mint {
-    rx: var(--mint-width);
-}
-
-.is-home .site-header {
+/* As high as the window and behind everything, also behind the header. The margins take its height
+   back, so nothing below it moves. */
+.is-home .opening::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    display: block;
+    height: calc(100vh + var(--over, 0px));
+    height: calc(100svh + var(--over, 0px));
+    margin-top: calc(-1 * var(--header));
+    margin-bottom: calc(var(--header) - 100vh - var(--over, 0px));
+    margin-bottom: calc(var(--header) - 100svh - var(--over, 0px));
     background:
-        radial-gradient(var(--warm-width) 380px at 50% 100%, var(--glow-warm)),
-        radial-gradient(var(--mint-width) 520px at 92% 100%, var(--glow-mint)),
-        radial-gradient(var(--mint-width) 440px at 4% 100%, var(--glow-mint)),
-        var(--glow-base);
+        linear-gradient(90deg, rgba(4, 24, 17, var(--shade)), rgba(4, 24, 17, calc(var(--shade) * 0.66)) 44%, rgba(4, 24, 17, 0) 76%),
+        linear-gradient(rgba(251, 236, 212, var(--light)) 23%, rgba(4, 24, 17, var(--shade-down)) 31%),
+        url("../img/addis-hills.webp") 50% 50% / cover;
+}
+
+/* The same photo in the field with the letters cut out, at exactly the same place */
+.opening__photo {
+    y: calc(-1 * var(--header));
+    width: 100%;
+    height: calc(100vh + var(--over, 0px));
+    height: calc(100svh + var(--over, 0px));
+}
+
+.opening__shade {
+    stop-color: #041811;
+    stop-opacity: var(--shade);
+}
+
+.opening__shade--middle {
+    stop-opacity: calc(var(--shade) * 0.66);
+}
+
+.opening__shade--down {
+    stop-opacity: var(--shade-down);
+}
+
+.opening__shade--light {
+    stop-color: #fbecd4;
+    stop-opacity: var(--light);
+}
+
+/* Only the shade that this screen needs is drawn. */
+.opening__photo--down {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .opening__photo--down {
+        display: inline;
+    }
+
+    .opening__photo--side {
+        display: none;
+    }
 }
 
 .is-home .hero {
-    background:
-        radial-gradient(40% 300px at 46% 92%, var(--glow-cream)),
-        radial-gradient(var(--warm-width) 380px at 50% 0, var(--glow-warm)),
-        radial-gradient(var(--mint-width) 520px at 92% 0, var(--glow-mint)),
-        radial-gradient(var(--mint-width) 440px at 4% 0, var(--glow-mint)),
-        var(--glow-base);
-}
-
-.is-home .opening--live .hero {
+    color: #ffffff;
     background: none;
 }
 
-/* Waves and a faint skyline at the bottom of the hero. They belong to the hero text, so they grow and
-   fade with it when the reader flies through the word, and never lie on the video. The dark wave is
-   only as high as the free space under the search. */
-.is-home .hero__inner {
-    position: relative;
-    isolation: isolate;
+.is-home .hero__line + .hero__line {
+    color: var(--lime);
 }
 
-.is-home .hero__inner::before {
+.is-home .hero__intro {
+    position: relative;
+    color: #ffffff;
+}
+
+.is-home .hero__intro::before {
     content: "";
     position: absolute;
-    bottom: 0;
-    left: 50%;
-    z-index: -1;
-    width: 100vw;
-    height: 48vh;
-    margin-left: -50vw;
+    top: -0.75rem;
+    left: 0;
+    width: 5rem;
+    height: 2px;
+    background: var(--lime);
+    border-radius: 2px;
+}
+
+.is-home .hero__sira figcaption {
+    color: #ffffff;
+}
+
+.is-home .hero :focus-visible,
+.is-home .site-header :focus-visible {
+    outline-color: #ffffff;
+}
+
+/* Without the flight (reduced motion, no JavaScript) the photo belongs to the hero and scrolls with it. */
+.is-home .opening:not(.opening--live)::before {
+    content: none;
+}
+
+.is-home .opening:not(.opening--live) .hero {
+    margin-top: calc(-1 * var(--header));
+    padding-top: var(--header);
     background:
-        url("../img/waves-forest.svg") 0 100% / 100% 4.5vh,
-        url("../img/skyline-faint.webp") 100% calc(100% - 0.5vh) / auto 17vh,
-        url("../img/waves-pale.svg") 0 100% / 100% 48vh;
-    background-repeat: no-repeat;
-    pointer-events: none;
+        linear-gradient(90deg, rgba(4, 24, 17, 0.78), rgba(4, 24, 17, 0.51) 44%, rgba(4, 24, 17, 0) 76%),
+        url("../img/addis-hills.webp") 50% 50% / cover;
 }
 
 @media (max-width: 760px) {
-    .is-home .hero__inner::before {
-        background-size: 100% 10px, auto 12vh, 100% 36vh;
+    .is-home .opening:not(.opening--live) .hero {
+        background:
+            linear-gradient(rgba(4, 24, 17, 0.6), rgba(4, 24, 17, 0.6)),
+            url("../img/addis-hills.webp") 50% 50% / cover;
     }
+}
+
+/* Header: a pane of glass that floats over the page. The glass is a layer of its own, because
+   backdrop-filter on the header itself would also hold the menu of small screens. */
+.is-home .site-header {
+    color: #ffffff;
+    background: none;
+    border-color: transparent;
+    /* With a name of its own the header could not blur the page behind it. */
+    view-transition-name: none;
+}
+
+.is-home .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 7px max(0.625rem, calc(50% - 760px)) 5px;
+    z-index: -1;
+    background:
+        linear-gradient(105deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 34%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.12)),
+        rgba(10, 38, 27, 0.66);
+    border: 1px solid var(--glass-line);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1rem 2.5rem -1.25rem rgba(4, 24, 17, 0.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    transition: background-color 0.4s;
+}
+
+/* Over the light sections the glass is darker, so the links stay easy to read. */
+.is-home .site-header.is-scrolled::before {
+    background-color: rgba(10, 44, 31, 0.84);
+}
+
+.is-home .site-header__inner {
+    max-width: 1520px;
+    padding: 0 clamp(1.125rem, 3vw, 2.5rem);
+}
+
+.is-home .site-header .brand:hover {
+    color: #ffffff;
+}
+
+.is-home .site-header .brand__case {
+    color: #ffffff;
+    filter: drop-shadow(0 2px 6px rgba(4, 24, 17, 0.45));
+}
+
+.is-home .site-header .brand span {
+    color: var(--lime);
+}
+
+/* HUB stands right after Sira, without the space between the icon and the name. */
+.is-home .site-header .brand span {
+    margin-left: -0.3em;
+}
+
+.is-home .site-nav:not(.is-collapsible) a,
+.is-home .site-header .nav-toggle {
+    color: #ffffff;
+}
+
+.is-home .site-header .nav-toggle,
+.is-home .language summary {
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+}
+
+.is-home .language summary:hover,
+.is-home .language[open] summary {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.is-home .language__menu :focus-visible,
+.is-home .site-nav.is-collapsible :focus-visible {
+    outline-color: var(--color-green);
+}
+
+@media (min-width: 1280px) {
+    .is-home .site-nav a,
+    .is-home .nav-user {
+        color: #ffffff;
+    }
+
+    .is-home .site-nav__pages a::after {
+        background: var(--lime);
+    }
+
+    .is-home .site-nav .btn--line {
+        color: #ffffff;
+        box-shadow: inset 0 0 0 1px var(--glass-line);
+    }
+
+    /* Links, language, account: the two parts of the menu lie in the row of the header itself. */
+    .is-home .site-nav {
+        display: contents;
+    }
+
+    .is-home .site-nav__pages {
+        order: 1;
+    }
+
+    .is-home .site-nav__account {
+        order: 3;
+    }
+
+    .is-home .site-header__inner {
+        gap: 0 1.25rem;
+    }
+
+    .is-home .site-nav__account .btn {
+        min-height: 3rem;
+        padding: 0.625rem 1.375rem;
+    }
+
+    .is-home .language {
+        margin: 0;
+        padding-left: 1.25rem;
+        border-left: 1px solid var(--glass-line);
+    }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+    .is-home .site-header__inner {
+        gap: 0 0.75rem;
+        padding: 0 1.75rem;
+    }
+
+    .is-home .language {
+        padding-left: 0.75rem;
+    }
+
+    .is-home .site-nav__account .btn {
+        padding: 0.625rem 1.125rem;
+    }
+}
+
+/* Buttons of the header and the search: deep green with a fine light edge */
+.is-home .site-header .btn--primary,
+.is-home .hero .btn--primary {
+    background: linear-gradient(160deg, #1d6a4a, #0b3d2a 70%);
+    border-radius: 999px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 0 0 1px rgba(180, 227, 164, 0.24),
+        0 0.5rem 1.25rem -0.375rem rgba(4, 24, 17, 0.6),
+        0 0 1.125rem rgba(116, 190, 130, 0.26);
+    transition: box-shadow 0.35s, transform 0.35s var(--ease);
+}
+
+.is-home .site-header .btn--primary::before,
+.is-home .hero .btn--primary::before {
+    background: linear-gradient(160deg, #24805a, #0e4a33 70%);
+    opacity: 0;
+    transform: none;
+    transition: opacity 0.35s;
+}
+
+.is-home .site-header .btn--primary:hover,
+.is-home .hero .btn--primary:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 0 0 1px rgba(180, 227, 164, 0.4),
+        0 0.75rem 1.5rem -0.375rem rgba(4, 24, 17, 0.65),
+        0 0 1.5rem rgba(116, 190, 130, 0.4);
+}
+
+.is-home .site-header .btn--primary:hover::before,
+.is-home .hero .btn--primary:hover::before {
+    opacity: 1;
+}
+
+.is-home .site-header .btn--primary:active,
+.is-home .hero .btn--primary:active {
+    transform: none;
+}
+
+/* Search: a large frosted pane. The photo behind it is blurred already, so it needs no filter, which
+   would also slow down the flight through the word. */
+.is-home .hero .search {
+    color: var(--color-ink);
+    background: linear-gradient(105deg, rgba(255, 255, 255, 0.9), rgba(240, 246, 240, 0.78) 45%, rgba(255, 255, 255, 0.82));
+    border-color: rgba(255, 255, 255, 0.75);
+    border-radius: 26px;
+    box-shadow: 0 1.5rem 3.5rem -1.5rem rgba(4, 24, 17, 0.7);
+}
+
+.is-home .hero .search__field {
+    position: relative;
+    border-radius: 19px;
+}
+
+/* On short phones the two fields stand side by side and have no room for the icons. */
+@media (min-width: 761px), (min-height: 761px) {
+    .is-home .hero .search__field {
+        padding-left: 3.75rem;
+    }
+}
+
+.is-home .hero .search__field:hover,
+.is-home .hero .search__field:focus-within {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.search__icon {
+    position: absolute;
+    top: 50%;
+    left: 1.125rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: -0.875rem;
+    color: var(--color-green);
+}
+
+@media (max-width: 480px) and (min-height: 761px) {
+    .is-home .hero .search__field {
+        padding-left: 3.25rem;
+    }
+
+    .search__icon {
+        left: 0.75rem;
+    }
+}
+
+.is-home .hero .search__field input::placeholder {
+    color: #33443b;
+}
+
+.is-home .hero .search .btn {
+    border-radius: 19px;
+    box-shadow: inset 0 0 0 1px rgba(180, 227, 164, 0.3), 0 0.25rem 1rem rgba(20, 90, 60, 0.45);
+}
+
+.is-home .hero .search .btn:hover {
+    box-shadow: inset 0 0 0 1px rgba(180, 227, 164, 0.55), 0 0.375rem 1.375rem rgba(20, 90, 60, 0.7);
+}
+
+/* Job types: small panes of the same glass */
+.is-home .quick {
+    gap: 0.5rem 0.625rem;
+}
+
+.is-home .quick span {
+    color: #ffffff;
+}
+
+.is-home .quick a {
+    padding: 0.25rem 1.125rem;
+    color: #ffffff;
+    text-decoration: none;
+    background: rgba(8, 36, 25, 0.6);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+
+@media (max-width: 480px) {
+    /* Smaller letters in rows of the same height, so the hero keeps its size. */
+    .is-home .quick {
+        gap: 0.25rem 0.375rem;
+        padding: 0;
+        font-size: 0.9375rem;
+        line-height: 1.6469rem;
+    }
+
+    :lang(am) .is-home .quick {
+        line-height: 1.8063rem;
+    }
+
+    .is-home .quick a {
+        padding: 0.25rem 0.75rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .is-home .quick {
+        column-gap: 0.25rem;
+    }
+
+    .is-home .quick a {
+        padding: 0.25rem 0.5rem;
+    }
+}
+
+@media (max-width: 760px) and (max-height: 760px) {
+    .search__icon {
+        display: none;
+    }
+
+    .is-home .quick,
+    :lang(am) .is-home .quick {
+        row-gap: 0.125rem;
+        line-height: inherit;
+    }
+}
+
+.is-home .quick a:hover {
+    background: rgba(18, 82, 56, 0.9);
+    box-shadow: inset 0 0 0 1px var(--lime);
+}
+
+.is-home .opening--live .opening__prompt {
+    color: #ffffff;
 }
 
 /* Every light ends inside its tile, so the repeated tiles join without an edge. */
