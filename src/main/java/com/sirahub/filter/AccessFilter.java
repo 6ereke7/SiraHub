@@ -43,7 +43,9 @@ public class AccessFilter extends HttpFilter {
     private static final Map<String, Set<Role>> PROTECTED_AREAS = Map.of(
             "/admin", Set.of(Role.ADMIN),
             "/employer", Set.of(Role.EMPLOYER),
-            "/seeker", Set.of(Role.JOB_SEEKER));
+            "/seeker", Set.of(Role.JOB_SEEKER),
+            "/hr", Set.of(Role.HR_MANAGER),
+            "/account", Set.of(Role.values()));
 
     /** The vacancy in the address of the form to apply. Only digits, because it goes into another address. */
     private static final Pattern JOB_PARAMETER = Pattern.compile("(?:^|&)job=([0-9]{1,9})(?:&|$)");

@@ -62,6 +62,7 @@
                                 <c:when test="${currentUser.admin}"><a class="nav-link" href="${ctx}/admin" <c:if test="${activeNav eq 'admin'}">aria-current="page"</c:if>><fmt:message key="nav.admin"/></a></c:when>
                                 <c:when test="${currentUser.employer}"><a class="nav-link nav-user__name" href="${ctx}/employer" title="<c:out value='${currentUser.fullName}'/>" <c:if test="${activeNav eq 'employer'}">aria-current="page"</c:if>><c:out value="${currentUser.fullName}"/></a></c:when>
                                 <c:when test="${currentUser.jobSeeker}"><a class="nav-link nav-user__name" href="${ctx}/seeker" title="<c:out value='${currentUser.fullName}'/>" <c:if test="${activeNav eq 'seeker'}">aria-current="page"</c:if>><c:out value="${currentUser.fullName}"/></a></c:when>
+                                <c:when test="${currentUser.hrManager}"><a class="nav-link nav-user__name" href="${ctx}/hr" title="<c:out value='${currentUser.fullName}'/>" <c:if test="${activeNav eq 'hr'}">aria-current="page"</c:if>><c:out value="${currentUser.fullName}"/></a></c:when>
                                 <c:otherwise><span class="nav-user__name" title="<c:out value='${currentUser.fullName}'/>"><c:out value="${currentUser.fullName}"/></span></c:otherwise>
                             </c:choose>
                         </li>

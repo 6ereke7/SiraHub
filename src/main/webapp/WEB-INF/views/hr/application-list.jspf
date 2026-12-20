@@ -1,0 +1,13 @@
+<%-- The applications in "items", for HR Managers. --%>
+<ul class="vacancies">
+    <c:forEach var="item" items="${items}">
+        <li>
+            <h3><a href="${ctx}/hr/application?id=${item.applicationId}"><c:out value="${item.seekerName}"/></a></h3>
+            <p class="state state--${item.status}"><fmt:message key="application.status.${item.status}"/></p>
+            <p class="vacancies__dates">
+                <span><c:out value="${item.jobTitle}"/></span>
+                <span><fmt:message key="application.sent"/> ${item.appliedOn.dayOfMonth} <fmt:message key="month.${item.appliedOn.monthValue}"/> ${item.appliedOn.year}</span>
+            </p>
+        </li>
+    </c:forEach>
+</ul>

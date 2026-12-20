@@ -18,6 +18,7 @@
         </div>
         <div class="area__actions">
             <a class="btn btn--line" href="${ctx}/seeker/profile"><fmt:message key="seeker.profile"/></a>
+            <a class="btn btn--line" href="${ctx}/seeker/interviews"><fmt:message key="seeker.interviews"/></a>
             <a class="btn btn--primary" href="${ctx}/?q="><fmt:message key="seeker.find"/></a>
         </div>
     </div>

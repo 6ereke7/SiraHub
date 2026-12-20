@@ -1,0 +1,8 @@
+<%-- Date, time, mode and place or link of "interview". Used by HR Managers and the Job Seeker. --%>
+<dl class="facts">
+    <div><dt><fmt:message key="interview.date"/></dt><dd id="date-${interview.interviewId}">${interview.startsAt.dayOfMonth} <fmt:message key="month.${interview.startsAt.monthValue}"/> ${interview.startsAt.year}</dd></div>
+    <div><dt><fmt:message key="interview.time"/></dt><dd id="time-${interview.interviewId}">${interview.time}</dd></div>
+    <div><dt><fmt:message key="interview.mode"/></dt><dd><fmt:message key="interview.mode.${interview.mode}"/></dd></div>
+    <c:if test="${not empty interview.location}"><div><dt><fmt:message key="interview.location"/></dt><dd><c:out value="${interview.location}"/></dd></div></c:if>
+    <c:if test="${not empty interview.meetingLink}"><div><dt><fmt:message key="interview.link"/></dt><dd><a href="<c:out value='${interview.meetingLink}'/>" target="_blank" rel="noopener noreferrer"><c:out value="${interview.meetingLink}"/></a></dd></div></c:if>
+</dl>

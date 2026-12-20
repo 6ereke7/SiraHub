@@ -34,6 +34,12 @@ public class NotificationDAO {
         insert(con, employerId, title, message, "/employer/application?id=" + applicationId);
     }
 
+    /** Tells a Job Seeker about a change of their application or interview. */
+    public void insertSeekerNews(Connection con, int seekerId, String title, String message, String page)
+            throws SQLException {
+        insert(con, seekerId, title, message, page);
+    }
+
     /** Finds the latest rejection of a vacancy, or returns null. */
     public Rejection findLastRejection(Connection con, int employerId, int jobId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(FIND_REJECTION)) {

@@ -29,7 +29,7 @@
     <section class="area__panel area__state" aria-labelledby="state-heading">
         <h2 id="state-heading" class="visually-hidden"><fmt:message key="vacancy.state"/></h2>
         <p class="state state--${application.status}"><fmt:message key="application.status.${application.status}"/></p>
-        <p><fmt:message key="application.status.${application.status}.text"/></p>
+        <p><fmt:message key="application.status.${application.status}.text"/><c:if test="${application.status eq 'INTERVIEW_SCHEDULED'}"> <a href="${ctx}/seeker/interviews"><fmt:message key="seeker.interviews"/></a></c:if></p>
     </section>
 
     <c:set var="cvPath" value="/seeker/application/cv"/>

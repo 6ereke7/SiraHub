@@ -8,7 +8,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -54,6 +56,17 @@ public class UserDAO {
 
     private static final String CANCEL_RESET =
             "UPDATE users SET reset_token_hash = NULL, reset_expires = NULL WHERE user_id = ?";
+
+    private static final String FIND_HR_MANAGERS =
+            "SELECT user_id, full_name, email, account_status FROM users"
+            + " WHERE company_id = ? AND role = 'HR Manager' ORDER BY full_name, user_id";
+
+    private static final String CHANGE_HR_MANAGER_STATUS =
+            "UPDATE users SET account_status = ?"
+            + " WHERE user_id = ? AND company_id = ? AND role = 'HR Manager' AND account_status = ?";
+
+    private static final String CHANGE_PASSWORD =
+            "UPDATE users SET password_hash = ?, reset_token_hash = NULL, reset_expires = NULL WHERE user_id = ?";
 
     /** Finds the account with this email address, or returns null. */
     public User findByEmail(Connection con, String email) throws SQLException {
@@ -129,6 +142,47 @@ public class UserDAO {
             ps.setString(1, fullName);
             ps.setString(2, phone);
             ps.setInt(3, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Finds the HR Managers of a company by name, without their password hashes (FR-22). */
+    public List<User> findHrManagers(Connection con, int companyId) throws SQLException {
+        List<User> managers = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(FIND_HR_MANAGERS)) {
+            ps.setInt(1, companyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    User user = new User();
+                    user.setUserId(rs.getInt("user_id"));
+                    user.setFullName(rs.getString("full_name"));
+                    user.setEmail(rs.getString("email"));
+                    user.setRole(Role.HR_MANAGER);
+                    user.setAccountStatus(AccountStatus.fromDbValue(rs.getString("account_status")));
+                    managers.add(user);
+                }
+            }
+        }
+        return managers;
+    }
+
+    /** Changes the status of an HR Manager of this company. Returns false if it was not "from". */
+    public boolean changeHrManagerStatus(Connection con, int companyId, int userId, AccountStatus from,
+            AccountStatus to) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(CHANGE_HR_MANAGER_STATUS)) {
+            ps.setString(1, to.getDbValue());
+            ps.setInt(2, userId);
+            ps.setInt(3, companyId);
+            ps.setString(4, from.getDbValue());
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** Stores a new password. A reset link sent earlier stops working. */
+    public void changePassword(Connection con, int userId, String passwordHash) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(CHANGE_PASSWORD)) {
+            ps.setString(1, passwordHash);
+            ps.setInt(2, userId);
             ps.executeUpdate();
         }
     }

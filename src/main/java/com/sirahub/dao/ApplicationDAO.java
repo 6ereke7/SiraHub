@@ -1,6 +1,7 @@
 package com.sirahub.dao;
 
 import com.sirahub.model.Application;
+import com.sirahub.model.ApplicationFilter;
 import com.sirahub.model.ApplicationStatus;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -9,7 +10,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -122,6 +125,108 @@ public class ApplicationDAO {
         try (PreparedStatement ps = prepare(con, WITHDRAW, applicationId, seekerId)) {
             return ps.executeUpdate() == 1;
         }
+    }
+
+    /** Finds the applications of a company that match the filter, newest first (FR-29). */
+    public List<Application> findByCompany(Connection con, int companyId, ApplicationFilter filter, int limit,
+            int offset) throws SQLException {
+        List<Object> values = new ArrayList<>();
+        String sql = SELECT + companyFilter(companyId, filter, values) + NEWEST_FIRST;
+        values.add(limit);
+        values.add(offset);
+        List<Application> applications = new ArrayList<>();
+        try (PreparedStatement ps = prepareFiltered(con, sql, values);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                applications.add(map(rs));
+            }
+        }
+        return applications;
+    }
+
+    public int countByCompany(Connection con, int companyId, ApplicationFilter filter) throws SQLException {
+        List<Object> values = new ArrayList<>();
+        String sql = "SELECT COUNT(*) FROM applications a JOIN jobs j ON j.job_id = a.job_id"
+                + " JOIN users u ON u.user_id = a.seeker_id" + companyFilter(companyId, filter, values);
+        try (PreparedStatement ps = prepareFiltered(con, sql, values);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    /** Counts the applications of a company in each status. A status without any gets 0. */
+    public Map<ApplicationStatus, Integer> countByStatus(Connection con, int companyId) throws SQLException {
+        Map<ApplicationStatus, Integer> counts = new EnumMap<>(ApplicationStatus.class);
+        for (ApplicationStatus status : ApplicationStatus.values()) {
+            counts.put(status, 0);
+        }
+        try (PreparedStatement ps = prepare(con, "SELECT a.status, COUNT(*) FROM applications a"
+                + " JOIN jobs j ON j.job_id = a.job_id WHERE j.company_id = ? GROUP BY a.status", companyId);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                counts.put(ApplicationStatus.fromDbValue(rs.getString(1)), rs.getInt(2));
+            }
+        }
+        return counts;
+    }
+
+    /** Finds the vacancies of a company that have applications: job_id and title, by title. */
+    public Map<Integer, String> findVacancyTitles(Connection con, int companyId) throws SQLException {
+        Map<Integer, String> titles = new LinkedHashMap<>();
+        try (PreparedStatement ps = prepare(con, "SELECT j.job_id, j.job_title FROM jobs j WHERE j.company_id = ?"
+                + " AND EXISTS (SELECT 1 FROM applications a WHERE a.job_id = j.job_id)"
+                + " ORDER BY j.job_title, j.job_id", companyId);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                titles.put(rs.getInt(1), rs.getString(2));
+            }
+        }
+        return titles;
+    }
+
+    /** Keeps others from changing this application until the transaction ends. */
+    public void lock(Connection con, int applicationId) throws SQLException {
+        number(con, "SELECT application_id FROM applications WHERE application_id = ? FOR UPDATE", applicationId);
+    }
+
+    /** Sets the status. The caller has locked the application and checked that the change is allowed. */
+    public void updateStatus(Connection con, int applicationId, ApplicationStatus status) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(
+                "UPDATE applications SET status = ? WHERE application_id = ?")) {
+            ps.setString(1, status.getDbValue());
+            ps.setInt(2, applicationId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Adds the value of every "?" to the list. */
+    private static String companyFilter(int companyId, ApplicationFilter filter, List<Object> values) {
+        StringBuilder sql = new StringBuilder(" WHERE j.company_id = ?");
+        values.add(companyId);
+        if (filter.getStatus() != null) {
+            sql.append(" AND a.status = ?");
+            values.add(filter.getStatus().getDbValue());
+        }
+        if (filter.getJobId() != 0) {
+            sql.append(" AND a.job_id = ?");
+            values.add(filter.getJobId());
+        }
+        if (!filter.getName().isEmpty()) {
+            // % and _ typed by the user are plain characters.
+            sql.append(" AND u.full_name LIKE ? ESCAPE '!'");
+            values.add("%" + filter.getName().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%");
+        }
+        return sql.toString();
+    }
+
+    private static PreparedStatement prepareFiltered(Connection con, String sql, List<Object> values)
+            throws SQLException {
+        PreparedStatement ps = con.prepareStatement(sql);
+        for (int i = 0; i < values.size(); i++) {
+            ps.setObject(i + 1, values.get(i));
+        }
+        return ps;
     }
 
     private static List<Application> find(Connection con, String condition, int... values) throws SQLException {

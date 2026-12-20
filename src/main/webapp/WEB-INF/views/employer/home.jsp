@@ -18,6 +18,7 @@
         </div>
         <div class="area__actions">
             <a class="btn btn--line" href="${ctx}/employer/company"><fmt:message key="company.title"/></a>
+            <a class="btn btn--line" href="${ctx}/employer/hr-managers"><fmt:message key="hrm.title"/></a>
             <c:if test="${not company.suspended}"><a class="btn btn--primary" href="${ctx}/employer/vacancy/new"><fmt:message key="vacancy.new"/></a></c:if>
         </div>
     </div>

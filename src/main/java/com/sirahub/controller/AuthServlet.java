@@ -204,6 +204,8 @@ public class AuthServlet extends HttpServlet {
             page = "/admin";
         } else if (user != null && user.isEmployer()) {
             page = "/employer";
+        } else if (user != null && user.isHrManager()) {
+            page = "/hr";
         }
         return request.getContextPath() + page;
     }
