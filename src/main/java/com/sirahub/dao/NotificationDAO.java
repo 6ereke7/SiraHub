@@ -25,13 +25,13 @@ public class NotificationDAO {
 
     /** Tells the Employer why the vacancy was rejected. */
     public void insertRejection(Connection con, int employerId, int jobId, String reason) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement(INSERT)) {
-            ps.setInt(1, employerId);
-            ps.setString(2, REJECTION_TITLE);
-            ps.setString(3, reason);
-            ps.setString(4, vacancyPage(jobId));
-            ps.executeUpdate();
-        }
+        insert(con, employerId, REJECTION_TITLE, reason, vacancyPage(jobId));
+    }
+
+    /** Tells the Employer about an application for one of their vacancies. */
+    public void insertApplicationNews(Connection con, int employerId, int applicationId, String title,
+            String message) throws SQLException {
+        insert(con, employerId, title, message, "/employer/application?id=" + applicationId);
     }
 
     /** Finds the latest rejection of a vacancy, or returns null. */
@@ -44,6 +44,17 @@ public class NotificationDAO {
                 return rs.next()
                         ? new Rejection(rs.getString("message"), rs.getObject("rejected_on", LocalDate.class)) : null;
             }
+        }
+    }
+
+    private static void insert(Connection con, int userId, String title, String message, String page)
+            throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(INSERT)) {
+            ps.setInt(1, userId);
+            ps.setString(2, title);
+            ps.setString(3, message);
+            ps.setString(4, page);
+            ps.executeUpdate();
         }
     }
 

@@ -48,6 +48,8 @@
                             <p class="vacancies__dates">
                                 <span><fmt:message key="vacancy.posted"/> ${job.postedOn.dayOfMonth} <fmt:message key="month.${job.postedOn.monthValue}"/> ${job.postedOn.year}</span>
                                 <span><fmt:message key="job.deadline"/> ${job.deadline.dayOfMonth} <fmt:message key="month.${job.deadline.monthValue}"/> ${job.deadline.year}</span>
+                                <c:set var="count" value="${applicationCounts[job.jobId] + 0}"/>
+                                <c:if test="${count gt 0}"><span>${count} <fmt:message key="${count eq 1 ? 'applications.count.one' : 'applications.count.many'}"/></span></c:if>
                             </p>
                         </li>
                     </c:forEach>

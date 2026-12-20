@@ -12,13 +12,12 @@
             </div>
             <div class="photo"><img src="${ctx}/assets/img/campus.webp" alt="" width="1080" height="785" loading="lazy"></div>
         </div>
-        <%-- Steps 1 and 2 are built. 3 and 4 need applications (FR-14, FR-17). --%>
         <ol class="journey">
             <c:forEach var="n" begin="1" end="4">
-                <li class="${n le 2 ? 'is-live' : ''}">
+                <li class="is-live">
                     <h3><fmt:message key="seekers.${n}.title"/></h3>
                     <p><fmt:message key="seekers.${n}.text"/></p>
-                    <span class="tag"><fmt:message key="${n le 2 ? 'live' : 'development'}"/></span>
+                    <span class="tag"><fmt:message key="live"/></span>
                 </li>
             </c:forEach>
         </ol>

@@ -10,8 +10,8 @@ import java.util.logging.Logger;
 
 /**
  * Optional private settings from src/main/resources/sirahub.properties, which
- * is not in Git: the mail server for password reset and the secret for
- * "Remember me". See DOC/setup-database.md, step 5.
+ * is not in Git: the mail server for password reset, the secret for
+ * "Remember me" and the folder for CV files. See DOC/setup-database.md, step 5.
  *
  * SiraHub also runs without the file. A missing setting is an empty text.
  */
@@ -35,7 +35,8 @@ public final class AppSettings {
             if (input != null) {
                 properties.load(new InputStreamReader(input, StandardCharsets.UTF_8));
             }
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException e) {
+            // IllegalArgumentException: a wrong escape, for example from a path with backslashes.
             LOG.log(Level.WARNING, "Could not read " + CONFIG_FILE + ".", e);
         }
         return properties;

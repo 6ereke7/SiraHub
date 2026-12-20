@@ -36,6 +36,9 @@ public class UserDAO {
     private static final String SET_COMPANY =
             "UPDATE users SET company_id = ? WHERE user_id = ? AND company_id IS NULL";
 
+    private static final String UPDATE_CONTACT =
+            "UPDATE users SET full_name = ?, phone = ? WHERE user_id = ?";
+
     private static final String START_RESET =
             "UPDATE users SET reset_token_hash = ?, reset_expires = UTC_TIMESTAMP() + INTERVAL ? MINUTE"
             + " WHERE user_id = ? AND account_status = 'Active'"
@@ -117,6 +120,16 @@ public class UserDAO {
             ps.setInt(1, companyId);
             ps.setInt(2, userId);
             return ps.executeUpdate() == 1;
+        }
+    }
+
+    /** Changes the name and phone number of an account (FR-07). */
+    public void updateContact(Connection con, int userId, String fullName, String phone) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(UPDATE_CONTACT)) {
+            ps.setString(1, fullName);
+            ps.setString(2, phone);
+            ps.setInt(3, userId);
+            ps.executeUpdate();
         }
     }
 

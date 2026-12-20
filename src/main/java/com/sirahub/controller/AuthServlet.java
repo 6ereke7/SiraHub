@@ -29,6 +29,10 @@ import java.util.logging.Logger;
  * GET  /register          shows the form
  * POST /register          creates the account, then redirects
  * GET  /register/success  shows the confirmation once
+ *
+ * A visitor who chose "Apply now" arrives with "job", the id of the vacancy,
+ * and comes back to it after login. Only this number is ever passed on, never
+ * an address, so nobody can make SiraHub redirect to another site.
  */
 @WebServlet(name = "AuthServlet", 
         urlPatterns = {"/login", "/logout", "/register", "/register/success"})
@@ -45,6 +49,9 @@ public class AuthServlet extends HttpServlet {
     private static final String FLASH_REGISTERED_NAME = "sirahub.flash.registeredName";
     private static final String FLASH_REGISTERED_ROLE = "sirahub.flash.registeredRole";
 
+    /** Session key for the vacancy that a visitor wants to apply for after registering. */
+    private static final String CHOSEN_JOB = "sirahub.chosenJob";
+
     private final transient AuthService authService = new AuthService();
 
     @Override
@@ -56,10 +63,13 @@ public class AuthServlet extends HttpServlet {
             showSuccess(request, response);
         } else if ("/logout".equals(path) || SessionUtil.currentUser(request) != null) {
             // Logout needs the button, so a link on another site cannot sign anyone out.
-            response.sendRedirect(startPage(request));
+            response.sendRedirect(pageAfterLogin(request));
         } else if ("/login".equals(path)) {
             showLogin(request, response);
         } else {
+            if (chosenJob(request) != 0) {
+                request.getSession().setAttribute(CHOSEN_JOB, chosenJob(request));
+            }
             showForm(request, response);
         }
     }
@@ -99,7 +109,7 @@ public class AuthServlet extends HttpServlet {
                 RememberMe.forget(request, response);
             }
             LOG.info("Login, user_id=" + user.getUserId());
-            response.sendRedirect(startPage(request));
+            response.sendRedirect(pageAfterLogin(request));
 
         } catch (ValidationException e) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -172,7 +182,21 @@ public class AuthServlet extends HttpServlet {
         }
     }
 
-    /** Where a user goes after login. Job Seekers and HR Managers have no page of their own yet. */
+    /** Returns a Job Seeker to the vacancy they chose before login. Everybody else gets their start page. */
+    private static String pageAfterLogin(HttpServletRequest request) {
+        int jobId = chosenJob(request);
+        if (jobId != 0 && SessionUtil.currentUser(request).isJobSeeker()) {
+            return request.getContextPath() + "/seeker/apply?job=" + jobId;
+        }
+        return startPage(request);
+    }
+
+    /** The vacancy that a visitor wants to apply for, or 0. Anything that is not a number is ignored. */
+    private static int chosenJob(HttpServletRequest request) {
+        return WebSupport.number(request, "job");
+    }
+
+    /** The first page of a user. Job Seekers start on the home page, where the vacancies are. */
     private static String startPage(HttpServletRequest request) {
         SessionUser user = SessionUtil.currentUser(request);
         String page = "/";
@@ -187,6 +211,7 @@ public class AuthServlet extends HttpServlet {
     private void showLogin(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         CsrfUtil.prepareToken(request);
+        request.setAttribute("chosenJob", chosenJob(request));
         LanguageUtil.choose(request, response);
         noStore(response);
         request.getRequestDispatcher(LOGIN_VIEW).forward(request, response);
@@ -210,6 +235,8 @@ public class AuthServlet extends HttpServlet {
             return;
         }
         request.setAttribute("registeredRole", session.getAttribute(FLASH_REGISTERED_ROLE));
+        request.setAttribute("chosenJob", session.getAttribute(CHOSEN_JOB));
+        session.removeAttribute(CHOSEN_JOB);
         session.removeAttribute(FLASH_REGISTERED_NAME);
         session.removeAttribute(FLASH_REGISTERED_ROLE);
         request.setAttribute("registeredName", name);

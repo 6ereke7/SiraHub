@@ -19,7 +19,7 @@ public class CompanyService {
     static final int MAX_DESCRIPTION_LENGTH = 5000;
 
     /** Digits with the usual signs between them, for example +251 11 123 4567. */
-    private static final Pattern PHONE = Pattern.compile("\\+?[0-9][0-9 ()/.-]{5,18}");
+    static final Pattern PHONE = Pattern.compile("\\+?[0-9][0-9 ()/.-]{5,18}");
 
     private final CompanyDAO companyDAO = new CompanyDAO();
     private final UserDAO userDAO = new UserDAO();

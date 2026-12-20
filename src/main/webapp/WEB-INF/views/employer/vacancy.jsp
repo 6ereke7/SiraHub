@@ -35,6 +35,12 @@
     </section>
     <c:if test="${not empty rejection}"><%@ include file="/WEB-INF/views/common/rejection.jspf" %></c:if>
 
+    <section class="area__panel area__state" aria-labelledby="applications-heading">
+        <c:set var="count" value="${applicationCounts[vacancy.jobId] + 0}"/>
+        <h2 id="applications-heading"><fmt:message key="applications.title"/>: ${count}</h2>
+        <c:if test="${count gt 0}"><a class="btn btn--line" href="${ctx}/employer/applications?job=${vacancy.jobId}"><fmt:message key="applications.open"/></a></c:if>
+    </section>
+
     <%@ include file="/WEB-INF/views/common/vacancy-details.jspf" %>
 
     <c:if test="${vacancy.closable}">

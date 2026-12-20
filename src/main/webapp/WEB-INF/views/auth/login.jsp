@@ -5,7 +5,9 @@
 <fmt:setLocale value="${lang}"/>
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="login.title" var="pageTitle"/>
-<c:set var="languagePath" value="/login"/>
+<%-- The vacancy that a visitor wants to apply for. Login leads back to it. --%>
+<c:set var="jobQuery" value="${chosenJob gt 0 ? '?job='.concat(chosenJob) : ''}"/>
+<c:set var="languagePath" value="/login${jobQuery}"/>
 <c:set var="pageCss" value="auth.css"/>
 <c:set var="pageJs" value="auth.js"/>
 <c:set var="mainClass" value="auth auth--green"/>
@@ -36,11 +38,11 @@
                 <div class="alert alert--success" role="status"><fmt:message key="login.notice.reset"/></div>
             </c:when>
             <c:when test="${param.notice eq 'required'}">
-                <div class="alert alert--error" role="alert"><fmt:message key="login.notice.required"/></div>
+                <div class="alert alert--error" role="alert"><fmt:message key="${chosenJob gt 0 ? 'login.notice.apply' : 'login.notice.required'}"/></div>
             </c:when>
         </c:choose>
 
-        <form method="post" action="${ctx}/login" class="form" id="login-form" novalidate>
+        <form method="post" action="${ctx}/login${jobQuery}" class="form" id="login-form" novalidate>
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
 
             <div class="form__field">
@@ -79,7 +81,7 @@
         </form>
 
         <p class="auth__other">
-            <fmt:message key="login.register"/> <a href="${ctx}/register"><fmt:message key="login.register.action"/> <svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></a>
+            <fmt:message key="login.register"/> <a href="${ctx}/register${jobQuery}"><fmt:message key="login.register.action"/> <svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></a>
         </p>
     </section>
 </div>

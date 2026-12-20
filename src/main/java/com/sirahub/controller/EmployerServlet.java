@@ -3,6 +3,7 @@ package com.sirahub.controller;
 import com.sirahub.model.Company;
 import com.sirahub.model.Job;
 import com.sirahub.model.SessionUser;
+import com.sirahub.service.ApplicationService;
 import com.sirahub.service.CompanyService;
 import com.sirahub.service.JobService;
 import com.sirahub.service.ValidationException;
@@ -35,6 +36,8 @@ import java.util.logging.Logger;
  * GET, POST /employer/vacancy/new      adds a vacancy
  * GET, POST /employer/vacancy/edit?id= changes a vacancy
  * POST      /employer/vacancy/close    closes a vacancy
+ *
+ * Applications are in EmployerApplicationServlet.
  */
 @WebServlet(name = "EmployerServlet", urlPatterns = {"/employer", "/employer/*"})
 public class EmployerServlet extends HttpServlet {
@@ -53,6 +56,7 @@ public class EmployerServlet extends HttpServlet {
     private final transient CompanyService companyService = new CompanyService();
     private final transient VacancyService vacancyService = new VacancyService();
     private final transient JobService jobService = new JobService();
+    private final transient ApplicationService applicationService = new ApplicationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -110,6 +114,7 @@ public class EmployerServlet extends HttpServlet {
             throws ServletException, IOException, SQLException {
         request.setAttribute("counts", vacancyService.countByState(company.getCompanyId()));
         request.setAttribute("vacancies", vacancyService.findPage(company.getCompanyId(), number(request, "page")));
+        request.setAttribute("applicationCounts", applicationService.countByVacancy(company.getCompanyId()));
         show(request, response, "home.jsp");
     }
 
@@ -144,8 +149,14 @@ public class EmployerServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
+        showVacancy(request, response, vacancy);
+    }
+
+    private void showVacancy(HttpServletRequest request, HttpServletResponse response, Job vacancy)
+            throws ServletException, IOException, SQLException {
         request.setAttribute("vacancy", vacancy);
         request.setAttribute("rejection", vacancyService.findRejection(vacancy));
+        request.setAttribute("applicationCounts", applicationService.countByVacancy(vacancy.getCompanyId()));
         show(request, response, "vacancy.jsp");
     }
 
@@ -232,9 +243,7 @@ public class EmployerServlet extends HttpServlet {
             return;
         }
         if (isFormExpired(request, response)) {
-            request.setAttribute("vacancy", vacancy);
-            request.setAttribute("rejection", vacancyService.findRejection(vacancy));
-            show(request, response, "vacancy.jsp");
+            showVacancy(request, response, vacancy);
             return;
         }
         boolean closed = vacancyService.close(company.getCompanyId(), vacancy.getJobId());

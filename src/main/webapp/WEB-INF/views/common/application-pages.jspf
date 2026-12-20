@@ -1,0 +1,9 @@
+<%-- Links to the other pages of "applications". Expects "pagesPath", which ends where the page number goes. --%>
+<c:if test="${applications.pageCount gt 1}">
+    <fmt:message key="jobs.pages" var="pagesLabel"/>
+    <nav class="pages" aria-label="${pagesLabel}">
+        <c:if test="${applications.page gt 1}"><a class="btn btn--line" href="${ctx}${pagesPath}${applications.page - 1}" rel="prev"><fmt:message key="jobs.previous"/></a></c:if>
+        <span><fmt:message key="jobs.page"><fmt:param value="${applications.page}"/><fmt:param value="${applications.pageCount}"/></fmt:message></span>
+        <c:if test="${applications.page lt applications.pageCount}"><a class="btn btn--line" href="${ctx}${pagesPath}${applications.page + 1}" rel="next"><fmt:message key="jobs.next"/></a></c:if>
+    </nav>
+</c:if>

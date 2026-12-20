@@ -1,4 +1,4 @@
-/* Employer pages, and the Admin's vacancy pages. Colors, buttons, fields, header and footer come from sirahub.css. */
+/* Employer and Job Seeker pages, and the Admin's vacancy pages. Colors, buttons, fields, header and footer come from sirahub.css. */
 
 .area {
     max-width: 1080px;
@@ -64,6 +64,14 @@
     overflow-wrap: anywhere;
 }
 
+.area__intro + .alert {
+    margin-top: 1.5rem;
+}
+
+.area__notice {
+    margin: 0;
+}
+
 .area__actions {
     display: flex;
     flex-wrap: wrap;
@@ -95,6 +103,14 @@
     font-weight: 600;
     color: var(--color-error);
     cursor: pointer;
+}
+
+.area__form .area__intro {
+    margin-bottom: 1rem;
+}
+
+details.area__close:not(.area__panel) {
+    margin-top: 1.25rem;
 }
 
 .area__close form,
@@ -201,12 +217,17 @@
     border-radius: 999px;
 }
 
-.state--OPEN {
+.state--OPEN,
+.state--SUBMITTED,
+.state--SHORTLISTED,
+.state--INTERVIEW_SCHEDULED,
+.state--SELECTED {
     color: var(--color-green-dark);
     background: var(--color-sage);
 }
 
-.state--PENDING_APPROVAL {
+.state--PENDING_APPROVAL,
+.state--ON_HOLD {
     color: #6b4300;
     background: #fdefcf;
 }

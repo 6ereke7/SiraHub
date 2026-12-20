@@ -87,7 +87,7 @@ Never commit the password or its hash, and do not share them.
 
 **Databases created before this change:** older versions of `schema.sql` contained a default admin password that is public in the Git history. Do this step on every such database to replace it.
 
-## 5. Password reset emails and "Remember me" (optional)
+## 5. Password reset emails, "Remember me" and the CV folder (optional)
 
 SiraHub runs without this step. Then the "Forgot password?" page says that it cannot send emails, and "Remember me" ends when Tomcat restarts.
 
@@ -103,6 +103,7 @@ copy src\main\resources\sirahub.properties.example src\main\resources\sirahub.pr
 | `mail.host`, `mail.port` | Mail server. For Gmail: `smtp.gmail.com` and `587`. |
 | `mail.user`, `mail.password` | Login at the mail server. Gmail needs an **app password**, not the normal password. |
 | `mail.from` | Sender of the emails, normally the same address as `mail.user`. |
+| `upload.dir` | Folder for uploaded CVs: see step 6. |
 | `site.url` | The address people open SiraHub with, for example `http://localhost:8081/SiraHub-1.0-SNAPSHOT`. The link in the email starts with it. |
 
 To create a Gmail app password, the owner of the mailbox turns on 2-Step Verification for the Google account, opens <https://myaccount.google.com/apppasswords>, creates a password for "SiraHub" and puts it in `mail.password`.
@@ -111,7 +112,32 @@ The connection to the mail server is always encrypted. Only for a test server wi
 
 Never commit `src/main/resources/sirahub.properties`. Commit changes to `sirahub.properties.example` only.
 
-## 6. Build and deploy
+## 6. Uploaded CVs and backups
+
+SiraHub stores the CVs of Job Seekers as files, outside the project and outside Tomcat's `webapps`. The database only contains their random file names.
+
+The folder is `upload.dir` in `sirahub.properties`. Write the path with `/`, because a backslash has a special meaning in that file:
+
+```properties
+upload.dir=C:/Users/your-name/sirahub-uploads
+```
+
+Without this setting, SiraHub uses the folder `sirahub-uploads` in the home folder of the user who runs Tomcat. If Tomcat runs as a Windows service, that is not your own home folder, so set `upload.dir`. SiraHub creates the folder with the first CV. The user who runs Tomcat must be allowed to write in it, and nobody else needs access.
+
+- Never put the folder inside the project, `webapps` or a shared folder. CVs are personal data and must not get into Git.
+- Do not rename, move or delete single files: an application would lose its CV.
+- To move the folder, stop Tomcat, move it with all its files, change `upload.dir`, then build and deploy again.
+
+**Backup.** The database and the folder belong together, so save both at the same time:
+
+1. Stop Tomcat, so nothing changes during the backup.
+2. Save the database. MySQL asks for the password: `mysqldump -u root -p --single-transaction --default-character-set=utf8mb4 --result-file=sirahub_db.sql sirahub_db`
+3. Copy the whole folder. On Windows: `robocopy "%USERPROFILE%\sirahub-uploads" "D:\backup\sirahub-uploads" /E`
+4. Start Tomcat. Keep the backup private, outside the project, and on another disk.
+
+**Restore.** Stop Tomcat, load the database file with `mysql -u root -p --default-character-set=utf8mb4 sirahub_db < sirahub_db.sql`, copy the saved files back into the folder, and start Tomcat. Restoring replaces the current data of the database.
+
+## 7. Build and deploy
 
 ```
 mvn clean package
@@ -119,7 +145,7 @@ mvn clean package
 
 Deploy `target/SiraHub.war` to Tomcat's `webapps` folder, or deploy it from your IDE. Rebuild after changing `db.properties` or `sirahub.properties`, because both files are copied into the WAR.
 
-## 7. Start Tomcat and check the log
+## 8. Start Tomcat and check the log
 
 When the connection works, the log shows:
 

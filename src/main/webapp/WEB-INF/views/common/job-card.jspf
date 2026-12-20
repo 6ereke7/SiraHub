@@ -39,7 +39,11 @@
                 <fmt:message key="category.${job.categoryName}" var="categoryLabel"/>
                 <p><strong><fmt:message key="job.category"/></strong> <c:out value="${fn:startsWith(categoryLabel, '???') ? job.categoryName : categoryLabel}"/></p>
             </c:if>
-            <p class="job-card__note"><fmt:message key="job.note"/> <c:if test="${empty currentUser}"><a href="${ctx}/register"><fmt:message key="job.note.link"/></a> <fmt:message key="job.note.after"/></c:if></p>
+            <%-- Only Job Seekers can apply (FR-14). A visitor logs in first and then comes back to this vacancy. --%>
+            <c:if test="${empty currentUser or currentUser.jobSeeker}">
+                <p><a class="btn btn--primary" href="${ctx}/seeker/apply?job=${job.jobId}"><fmt:message key="job.apply"/><span class="visually-hidden">: <c:out value="${job.title}"/></span></a></p>
+            </c:if>
+            <c:if test="${empty currentUser}"><p class="job-card__note"><fmt:message key="job.note"/> <a href="${ctx}/register?job=${job.jobId}"><fmt:message key="job.note.link"/></a> <fmt:message key="job.note.after"/></p></c:if>
         </div>
     </details>
 </li>

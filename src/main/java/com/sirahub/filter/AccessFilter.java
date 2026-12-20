@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Lets only the right roles open the protected parts of SiraHub (FR-08, NFR-05).
@@ -40,7 +42,11 @@ public class AccessFilter extends HttpFilter {
     /** Address of each protected area, and the roles that may open it. */
     private static final Map<String, Set<Role>> PROTECTED_AREAS = Map.of(
             "/admin", Set.of(Role.ADMIN),
-            "/employer", Set.of(Role.EMPLOYER));
+            "/employer", Set.of(Role.EMPLOYER),
+            "/seeker", Set.of(Role.JOB_SEEKER));
+
+    /** The vacancy in the address of the form to apply. Only digits, because it goes into another address. */
+    private static final Pattern JOB_PARAMETER = Pattern.compile("(?:^|&)job=([0-9]{1,9})(?:&|$)");
 
     private final transient AuthService authService = new AuthService();
 
@@ -77,7 +83,7 @@ public class AccessFilter extends HttpFilter {
         if (allowedRoles == null || user != null && allowedRoles.contains(user.getRole())) {
             chain.doFilter(request, response);
         } else if (user == null) {
-            response.sendRedirect(request.getContextPath() + "/login?notice=required");
+            response.sendRedirect(request.getContextPath() + "/login?notice=required" + chosenVacancy(request, path));
         } else {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             LanguageUtil.choose(request, response);
@@ -124,6 +130,19 @@ public class AccessFilter extends HttpFilter {
         } catch (SQLException e) {
             throw new ServletException("The account could not be checked because of a database error.", e);
         }
+    }
+
+    /**
+     * The vacancy that a visitor wants to apply for, so AuthServlet can bring
+     * them back to it. It is read from the address itself, not with
+     * getParameter, which would first receive a whole uploaded file.
+     */
+    private static String chosenVacancy(HttpServletRequest request, String path) {
+        if (!"/seeker/apply".equals(path) || request.getQueryString() == null) {
+            return "";
+        }
+        Matcher job = JOB_PARAMETER.matcher(request.getQueryString());
+        return job.find() ? "&job=" + job.group(1) : "";
     }
 
     /** Returns the roles for a protected address, or null when the page is public. */

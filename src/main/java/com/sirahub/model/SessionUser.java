@@ -43,6 +43,10 @@ public class SessionUser implements Serializable {
         return role == Role.ADMIN;
     }
 
+    public boolean isJobSeeker() {
+        return role == Role.JOB_SEEKER;
+    }
+
     public boolean isEmployer() {
         return role == Role.EMPLOYER;
     }
