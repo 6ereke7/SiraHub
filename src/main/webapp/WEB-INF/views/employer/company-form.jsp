@@ -7,9 +7,9 @@
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="${empty company ? 'company.create' : 'company.edit'}" var="pageTitle"/>
 <c:set var="pageCss" value="employer.css"/>
-<c:set var="activeNav" value="employer"/>
 <c:set var="languagePath" value="/employer/company/edit"/>
-<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<c:set var="workNav" value="company"/>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
 
 <div class="container area area--form">
     <c:if test="${not empty company}"><p class="area__back"><a href="${ctx}/employer/company"><fmt:message key="company.back"/></a></p></c:if>

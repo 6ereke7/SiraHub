@@ -17,6 +17,7 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
 <div class="container auth__inner">
+    <%@ include file="/WEB-INF/views/common/preview-banner.jspf" %>
     <div class="auth__intro">
         <h1><fmt:message key="register.heading.1"/> <span><fmt:message key="register.heading.2"/></span></h1>
         <p><fmt:message key="register.intro"/></p>

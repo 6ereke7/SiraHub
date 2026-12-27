@@ -1,6 +1,7 @@
 package com.sirahub.service;
 
 import com.sirahub.dao.ApplicationDAO;
+import com.sirahub.dao.CompanyDAO;
 import com.sirahub.dao.JobDAO;
 import com.sirahub.dao.NotificationDAO;
 import com.sirahub.dao.SeekerProfileDAO;
@@ -30,6 +31,7 @@ public class ApplicationService {
 
     private final ApplicationDAO applicationDAO = new ApplicationDAO();
     private final JobDAO jobDAO = new JobDAO();
+    private final CompanyDAO companyDAO = new CompanyDAO();
     private final SeekerProfileDAO profileDAO = new SeekerProfileDAO();
     private final UserDAO userDAO = new UserDAO();
     private final NotificationDAO notificationDAO = new NotificationDAO();
@@ -104,7 +106,7 @@ public class ApplicationService {
         }
         int id = applicationDAO.insert(con, jobId, seekerId, cvFile, letter);
         String name = userDAO.findById(con, seekerId).getFullName();
-        notificationDAO.insertApplicationNews(con, vacancy.getPostedBy(), id, "New application",
+        notificationDAO.insertApplicationNews(con, vacancy.getPostedBy(), seekerId, id, "New application",
                 name + " applied for: " + vacancy.getTitle());
         return id;
     }
@@ -136,7 +138,7 @@ public class ApplicationService {
                 boolean withdrawn = applicationDAO.withdraw(con, seekerId, applicationId);
                 if (withdrawn) {
                     Application application = applicationDAO.findOwn(con, seekerId, applicationId);
-                    notificationDAO.insertApplicationNews(con, application.getEmployerId(), applicationId,
+                    notificationDAO.insertApplicationNews(con, application.getEmployerId(), seekerId, applicationId,
                             "Application withdrawn", application.getSeekerName()
                             + " withdrew the application for: " + application.getJobTitle());
                 }
@@ -182,7 +184,9 @@ public class ApplicationService {
 
     private Job findOpenVacancy(Connection con, int jobId) throws SQLException {
         Job vacancy = jobDAO.findById(con, jobId);
-        return vacancy != null && vacancy.getStatus() == JobStatus.OPEN && !vacancy.isExpired() ? vacancy : null;
+        // A suspended company's vacancies take no applications (FR-41).
+        return vacancy != null && vacancy.getStatus() == JobStatus.OPEN && !vacancy.isExpired()
+                && !companyDAO.findById(con, vacancy.getCompanyId()).isSuspended() ? vacancy : null;
     }
 
     private static int pageCount(int total) {

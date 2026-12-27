@@ -20,6 +20,9 @@ public class DatabaseStartupCheck implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
+        // A preview copy with made-up test data says so on its pages (common/preview-banner.jspf).
+        event.getServletContext().setAttribute("previewMode",
+                "true".equalsIgnoreCase(com.sirahub.util.AppSettings.get("site.preview")));
         try (Connection con = DBConnection.getConnection()) {
             DatabaseMetaData meta = con.getMetaData();
             String server = meta.getDatabaseProductName() + " " + meta.getDatabaseProductVersion();

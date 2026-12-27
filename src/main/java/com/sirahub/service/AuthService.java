@@ -6,6 +6,7 @@ import com.sirahub.dao.UserDAO;
 import com.sirahub.model.AccountStatus;
 import com.sirahub.model.Registration;
 import com.sirahub.model.Role;
+import com.sirahub.model.SavedAccount;
 import com.sirahub.model.User;
 import com.sirahub.util.DBConnection;
 import com.sirahub.util.PasswordUtil;
@@ -173,6 +174,13 @@ public class AuthService {
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
         }
+        if (user.isHibernated()) {
+            // Signing in with the password ends the hibernation (Settings > Hibernate account).
+            // The returned user still says "hibernated", so the page can welcome the member back.
+            try (Connection con = DBConnection.getConnection()) {
+                userDAO.reactivate(con, user.getUserId());
+            }
+        }
         return user;
     }
 
@@ -187,21 +195,48 @@ public class AuthService {
         }
         try (Connection con = DBConnection.getConnection()) {
             User user = userDAO.findById(con, userId);
+            // A hibernated member signs in with the password again, which reactivates the account.
             boolean valid = RememberMe.isValid(cookieValue, user)
-                    && user.getAccountStatus() == AccountStatus.ACTIVE;
+                    && user.getAccountStatus() == AccountStatus.ACTIVE && !user.isHibernated();
             return valid ? user : null;
         }
     }
 
-    /** Returns the user, or null if the account is gone, deactivated or blocked (FR-09). */
+    /** Returns the user, or null if the account is gone, deactivated, blocked or hibernated (FR-09). */
     public User findActiveUser(int userId) throws SQLException {
         try (Connection con = DBConnection.getConnection()) {
             User user = userDAO.findById(con, userId);
-            if (user == null || user.getAccountStatus() != AccountStatus.ACTIVE) {
+            if (user == null || user.getAccountStatus() != AccountStatus.ACTIVE || user.isHibernated()) {
                 return null;
             }
             user.setPasswordHash(null);
             return user;
+        }
+    }
+
+    /**
+     * Returns the user of an account signed into earlier in this browser
+     * session, with its password hash, or null if the account may no longer
+     * log in or its password changed since: then it needs the password again.
+     */
+    public User findSwitchable(SavedAccount saved) throws SQLException {
+        if (saved == null) {
+            return null;
+        }
+        try (Connection con = DBConnection.getConnection()) {
+            User user = userDAO.findById(con, saved.getUserId());
+            boolean valid = user != null && user.getAccountStatus() == AccountStatus.ACTIVE
+                    && !user.isHibernated() && saved.matches(user.getPasswordHash());
+            return valid ? user : null;
+        }
+    }
+
+    /** Returns the user with the password hash, or null if the account may no longer log in. */
+    public User findWithPassword(int userId) throws SQLException {
+        try (Connection con = DBConnection.getConnection()) {
+            User user = userDAO.findById(con, userId);
+            return user != null && user.getAccountStatus() == AccountStatus.ACTIVE && !user.isHibernated()
+                    ? user : null;
         }
     }
 

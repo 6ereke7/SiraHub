@@ -1,0 +1,7 @@
+<%-- My network, Messaging and Notifications for the Employer and HR Manager start pages (Phase 4),
+     with what waits. Needs "memberCounts" (MemberNav.links). --%>
+<nav class="area__panel member-links" aria-label="<fmt:message key='dash.menu'/>">
+    <a href="${ctx}/network"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.4 4.6 1.1 5 4.3"/></svg><fmt:message key="dash.network"/><c:if test="${memberCounts.invitations gt 0}"><span class="member-links__badge">${memberCounts.invitations}<span class="visually-hidden"> <fmt:message key="dash.waiting.invitations"/></span></span></c:if></a>
+    <a href="${ctx}/messages"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><fmt:message key="dash.messages"/><c:if test="${memberCounts.messages gt 0}"><span class="member-links__badge">${memberCounts.messages}<span class="visually-hidden"> <fmt:message key="dash.waiting.messages"/></span></span></c:if></a>
+    <a href="${ctx}/notifications"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><fmt:message key="dash.notifications"/><c:if test="${memberCounts.notifications gt 0}"><span class="member-links__badge">${memberCounts.notifications}<span class="visually-hidden"> <fmt:message key="dash.waiting.notifications"/></span></span></c:if></a>
+</nav>

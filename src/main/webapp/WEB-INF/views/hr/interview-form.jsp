@@ -7,10 +7,10 @@
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="${empty interview ? 'interview.new' : 'interview.edit'}" var="pageTitle"/>
 <c:set var="pageCss" value="employer.css"/>
-<c:set var="activeNav" value="hr"/>
 <c:set var="formPath" value="${empty interview ? '/hr/interview/new?application='.concat(application.applicationId) : '/hr/interview/edit?id='.concat(interview.interviewId)}"/>
 <c:set var="languagePath" value="${formPath}"/>
-<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<c:set var="workNav" value="interviews"/>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
 
 <div class="container area area--form">
     <p class="area__back"><a href="${ctx}/hr/application?id=${application.applicationId}"><fmt:message key="hr.back.application"/></a></p>

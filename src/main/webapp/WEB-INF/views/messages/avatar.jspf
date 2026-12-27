@@ -1,0 +1,9 @@
+<%-- The small picture of a member: their photo (Job Seekers who added one) or their first letter,
+     with a green dot while they are online. Set before including: who (NetworkMember). --%>
+<span class="chat__avatar">
+    <c:choose>
+        <c:when test="${who.photo and who.hasProfile}"><img class="net__avatar" src="${ctx}/member/photo?id=${who.userId}" alt="" width="56" height="56" loading="lazy"></c:when>
+        <c:otherwise><span class="net__avatar net__avatar--initials" aria-hidden="true"><c:out value="${who.initial}"/></span></c:otherwise>
+    </c:choose>
+    <c:if test="${who.online}"><span class="chat__dot" aria-hidden="true"></span></c:if>
+</span>

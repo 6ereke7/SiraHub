@@ -3,9 +3,12 @@ package com.sirahub.filter;
 import com.sirahub.model.Role;
 import com.sirahub.model.SessionUser;
 import com.sirahub.model.User;
+import com.sirahub.model.UserSettings;
 import com.sirahub.service.AuthService;
+import com.sirahub.service.SettingsService;
 import com.sirahub.util.CsrfUtil;
 import com.sirahub.util.LanguageUtil;
+import com.sirahub.util.Presence;
 import com.sirahub.util.RememberMe;
 import com.sirahub.util.SessionUtil;
 import jakarta.servlet.FilterChain;
@@ -40,17 +43,27 @@ public class AccessFilter extends HttpFilter {
     private static final String DENIED_VIEW = "/WEB-INF/views/auth/denied.jsp";
 
     /** Address of each protected area, and the roles that may open it. */
-    private static final Map<String, Set<Role>> PROTECTED_AREAS = Map.of(
-            "/admin", Set.of(Role.ADMIN),
-            "/employer", Set.of(Role.EMPLOYER),
-            "/seeker", Set.of(Role.JOB_SEEKER),
-            "/hr", Set.of(Role.HR_MANAGER),
-            "/account", Set.of(Role.values()));
+    private static final Map<String, Set<Role>> PROTECTED_AREAS = Map.ofEntries(
+            Map.entry("/admin", Set.of(Role.ADMIN)),
+            Map.entry("/employer", Set.of(Role.EMPLOYER)),
+            Map.entry("/seeker", Set.of(Role.JOB_SEEKER)),
+            Map.entry("/hr", Set.of(Role.HR_MANAGER)),
+            Map.entry("/account", Set.of(Role.values())),
+            Map.entry("/member", Set.of(Role.values())),
+            Map.entry("/network", Set.of(Role.JOB_SEEKER, Role.EMPLOYER, Role.HR_MANAGER)),
+            Map.entry("/messages", Set.of(Role.JOB_SEEKER, Role.EMPLOYER, Role.HR_MANAGER)),
+            Map.entry("/notifications", Set.of(Role.values())),
+            Map.entry("/posts", Set.of(Role.JOB_SEEKER, Role.EMPLOYER, Role.HR_MANAGER)),
+            Map.entry("/groups", Set.of(Role.JOB_SEEKER, Role.EMPLOYER, Role.HR_MANAGER)),
+            Map.entry("/events", Set.of(Role.JOB_SEEKER, Role.EMPLOYER, Role.HR_MANAGER)),
+            Map.entry("/help", Set.of(Role.values())),
+            Map.entry("/settings", Set.of(Role.values())));
 
     /** The vacancy in the address of the form to apply. Only digits, because it goes into another address. */
     private static final Pattern JOB_PARAMETER = Pattern.compile("(?:^|&)job=([0-9]{1,9})(?:&|$)");
 
     private final transient AuthService authService = new AuthService();
+    private final transient SettingsService settingsService = new SettingsService();
 
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -75,7 +88,17 @@ public class AccessFilter extends HttpFilter {
         if (user != null) {
             // The header shows the name and the logout form on every page.
             request.setAttribute("currentUser", user);
+            // The other accounts of this browser session, for the account menu.
+            request.setAttribute("sessionAccounts", SessionUtil.accounts(request));
             CsrfUtil.prepareToken(request);
+            UserSettings settings = settingsOf(request, user);
+            request.setAttribute("userSettings", settings);
+            // Settings > Visibility > Active status: others see the member online only if allowed.
+            if (settings.isShowOnline()) {
+                Presence.touch(user.getUserId());
+            } else {
+                Presence.leave(user.getUserId());
+            }
         }
         if (user != null || allowedRoles != null) {
             // After logout, the Back button must not show these pages again.
@@ -90,6 +113,33 @@ public class AccessFilter extends HttpFilter {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             LanguageUtil.choose(request, response);
             request.getRequestDispatcher(DENIED_VIEW).forward(request, response);
+        }
+    }
+
+    /**
+     * The account's Settings, kept in the session. On the first page after
+     * signing in, the language chosen in Settings is used; a language picked
+     * later in the menu becomes the account's language, if it has one.
+     */
+    private UserSettings settingsOf(HttpServletRequest request, SessionUser user) throws ServletException {
+        try {
+            UserSettings settings = SessionUtil.settings(request);
+            String picked = LanguageUtil.picked(request);
+            if (settings == null || settings.getUserId() != user.getUserId()) {
+                settings = settingsService.load(user.getUserId());
+                SessionUtil.storeSettings(request, settings);
+                if (picked == null) {
+                    LanguageUtil.prefer(request, settings.getLanguage());
+                }
+            }
+            if (picked != null && settings.getLanguage() != null && !picked.equals(settings.getLanguage())) {
+                settings.setLanguage(picked);
+                settingsService.save(settings);
+                SessionUtil.storeSettings(request, settings);
+            }
+            return settings;
+        } catch (SQLException e) {
+            throw new ServletException("The settings could not be loaded because of a database error.", e);
         }
     }
 

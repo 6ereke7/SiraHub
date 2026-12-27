@@ -7,9 +7,9 @@ import com.sirahub.service.ApplicationService;
 import com.sirahub.service.CompanyService;
 import com.sirahub.service.JobService;
 import com.sirahub.service.ValidationException;
+import com.sirahub.service.WorkDashboardService;
 import com.sirahub.service.VacancyService;
 import com.sirahub.util.CsrfUtil;
-import com.sirahub.util.LanguageUtil;
 import com.sirahub.util.SessionUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -57,6 +57,7 @@ public class EmployerServlet extends HttpServlet {
     private final transient VacancyService vacancyService = new VacancyService();
     private final transient JobService jobService = new JobService();
     private final transient ApplicationService applicationService = new ApplicationService();
+    private final transient WorkDashboardService dashboardService = new WorkDashboardService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -73,6 +74,8 @@ public class EmployerServlet extends HttpServlet {
             }
             switch (path) {
                 case "" -> showHome(request, response, company);
+                case "/jobs" -> showJobs(request, response, company);
+                case "/search" -> showSearch(request, response, company);
                 case "/company" -> show(request, response, "company.jsp");
                 case "/company/edit" -> showCompanyForm(request, response,
                         company == null ? new LinkedHashMap<>() : companyService.toForm(company));
@@ -110,12 +113,34 @@ public class EmployerServlet extends HttpServlet {
         }
     }
 
+    /** The dashboard: summary cards, the newest applications and the applications per day. */
     private void showHome(HttpServletRequest request, HttpServletResponse response, Company company)
             throws ServletException, IOException, SQLException {
-        request.setAttribute("counts", vacancyService.countByState(company.getCompanyId()));
+        int range = number(request, "range");
+        request.setAttribute("dashboard", dashboardService.employer(company.getCompanyId(), range));
+        request.setAttribute("range", WorkDashboardService.RANGES.contains(range) ? range
+                : WorkDashboardService.DEFAULT_RANGE);
+        show(request, response, "home.jsp");
+    }
+
+    /** My Jobs: the vacancies of the company and how many are in each state (FR-23 to FR-25). */
+    private void showJobs(HttpServletRequest request, HttpServletResponse response, Company company)
+            throws ServletException, IOException, SQLException {
+        request.setAttribute("stateCounts", vacancyService.countByState(company.getCompanyId()));
         request.setAttribute("vacancies", vacancyService.findPage(company.getCompanyId(), number(request, "page")));
         request.setAttribute("applicationCounts", applicationService.countByVacancy(company.getCompanyId()));
-        show(request, response, "home.jsp");
+        show(request, response, "jobs.jsp");
+    }
+
+    /** The search box of the top bar: the company's vacancies and applications. */
+    private void showSearch(HttpServletRequest request, HttpServletResponse response, Company company)
+            throws ServletException, IOException, SQLException {
+        String query = WebSupport.query(request, "q");
+        request.setAttribute("query", query);
+        if (!query.isEmpty()) {
+            request.setAttribute("found", dashboardService.search(company.getCompanyId(), query));
+        }
+        show(request, response, "search.jsp");
     }
 
     private void saveCompany(HttpServletRequest request, HttpServletResponse response)
@@ -265,8 +290,7 @@ public class EmployerServlet extends HttpServlet {
 
     private static void show(HttpServletRequest request, HttpServletResponse response, String view)
             throws ServletException, IOException {
-        LanguageUtil.choose(request, response);
-        request.getRequestDispatcher(VIEWS + view).forward(request, response);
+        WebSupport.show(request, response, VIEWS + view);
     }
 
     private static void refuse(HttpServletRequest request, HttpServletResponse response, ValidationException e) {

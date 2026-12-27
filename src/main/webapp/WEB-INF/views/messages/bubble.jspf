@@ -1,0 +1,34 @@
+<%-- One message of a conversation: set "m" (Message) and "other" (NetworkMember). Texts are escaped and
+     kept as typed, with their line breaks. Pictures are shown; other files are offered as a download. --%>
+<li class="msg__item ${m.mine ? 'msg__item--mine' : ''}" data-id="${m.messageId}">
+    <c:if test="${not m.mine}"><c:set var="who" value="${other}"/><%@ include file="/WEB-INF/views/messages/avatar.jspf" %></c:if>
+    <div class="msg__content">
+        <p class="msg__sender visually-hidden"><c:choose><c:when test="${m.mine}"><fmt:message key="msg.you"/></c:when><c:otherwise><c:out value="${other.fullName}"/>:</c:otherwise></c:choose></p>
+        <c:if test="${m.image}">
+            <a class="msg__picture" href="${ctx}/messages/file?id=${m.messageId}" target="_blank" rel="noopener">
+                <img src="${ctx}/messages/file?id=${m.messageId}" alt="<fmt:message key='msg.picture'><fmt:param><c:out value='${m.attachmentName}'/></fmt:param></fmt:message>" loading="lazy">
+            </a>
+        </c:if>
+        <c:if test="${m.file}">
+            <a class="msg__file" href="${ctx}/messages/file?id=${m.messageId}" download>
+                <span class="msg__file-icon msg__file-icon--${fn:toLowerCase(m.attachmentKind)}" aria-hidden="true"><c:out value="${m.attachmentKind}"/></span>
+                <span class="msg__file-text"><strong><c:out value="${m.attachmentName}"/></strong><span>${m.attachmentSizeText}</span></span>
+                <svg class="msg__file-down" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
+                <span class="visually-hidden"><fmt:message key="msg.file.download"/></span>
+            </a>
+        </c:if>
+        <c:if test="${not empty m.body}"><p class="msg__body"><c:out value="${m.body}"/></p></c:if>
+        <p class="msg__meta">
+            <c:choose>
+                <c:when test="${m.sentToday}"><fmt:formatDate value="${m.sentAt}" type="time" timeStyle="short"/></c:when>
+                <c:otherwise><fmt:formatDate value="${m.sentAt}" type="both" dateStyle="medium" timeStyle="short"/></c:otherwise>
+            </c:choose>
+            <c:if test="${m.mine}">
+                <span class="msg__tick${m.read ? ' is-read' : ''}" data-tick>
+                    <svg aria-hidden="true" viewBox="0 0 24 16"><path d="M1.5 8.5 5.5 12.5 13 4"/><path class="msg__tick-two" d="M9.5 12.5 17 4"/></svg>
+                    <span class="visually-hidden" data-read="<fmt:message key='msg.read'/>"><fmt:message key="${m.read ? 'msg.read' : 'msg.sent'}"/></span>
+                </span>
+            </c:if>
+        </p>
+    </div>
+</li>

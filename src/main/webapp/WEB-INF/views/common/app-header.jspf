@@ -1,0 +1,139 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%-- The top bar of the signed-in member pages (dashboard, network, messages, notifications, updates, help).
+     The public pages keep common/header.jspf. Close the page with common/footer.jspf.
+     Set before including: pageTitle and sideActive (dashboard, network, messages, notifications, posts or help).
+     Optional: pageCss, pageJs, languagePath. Needs "counts" (MemberNav); for a Job Seeker, "member" adds the photo. --%>
+<c:set var="lang" value="${empty lang ? 'en' : lang}"/>
+<fmt:setLocale value="${lang}"/>
+<fmt:setBundle basename="i18n.messages"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="icons" value="${ctx}/assets/img/icons.svg"/>
+<%-- Change this whenever a CSS or JavaScript file of the member pages changes. --%>
+<c:set var="assetVersion" value="20261224-2"/>
+<c:set var="settingsPath" value="/settings"/>
+<c:choose>
+    <c:when test="${currentUser.jobSeeker}"><c:set var="homePath" value="/seeker"/></c:when>
+    <c:when test="${currentUser.employer}"><c:set var="homePath" value="/employer"/></c:when>
+    <c:when test="${currentUser.hrManager}"><c:set var="homePath" value="/hr"/></c:when>
+    <c:otherwise><c:set var="homePath" value="/admin"/></c:otherwise>
+</c:choose>
+<c:choose>
+    <%-- On someone else's profile "member" is that person: the page sets navPhoto for the reader. --%>
+    <c:when test="${not empty navPhoto}"><c:set var="hasPhoto" value="${navPhoto}"/></c:when>
+    <c:otherwise><c:set var="hasPhoto" value="${not empty member and member.userId eq currentUser.userId and not empty member.profile.photoFile}"/></c:otherwise>
+</c:choose>
+<%-- Employers and HR Managers get the menu on the left and a top bar with search (common/work-shell.jspf). --%>
+<c:set var="workArea" value="${currentUser.employer or currentUser.hrManager}"/>
+<c:set var="userInitial" value="${fn:toUpperCase(fn:substring(fn:trim(currentUser.fullName), 0, 1))}"/>
+<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title><c:out value="${pageTitle}"/> | SiraHub</title>
+    <link rel="preload" href="${ctx}/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <c:if test="${lang eq 'am'}"><link rel="preload" href="${ctx}/assets/fonts/noto-sans-ethiopic.woff2" as="font" type="font/woff2" crossorigin></c:if>
+    <link rel="stylesheet" href="${ctx}/assets/css/sirahub.css?v=${assetVersion}">
+    <%-- Employer and HR Manager pages: the account menu and member page styles first, so the page styles can refine them. --%>
+    <c:if test="${workArea}"><link rel="stylesheet" href="${ctx}/assets/css/dashboard.css?v=${assetVersion}"></c:if>
+    <c:if test="${not empty pageCss}"><link rel="stylesheet" href="${ctx}/assets/css/${pageCss}?v=${assetVersion}"></c:if>
+    <c:if test="${workArea}"><link rel="stylesheet" href="${ctx}/assets/css/work.css?v=${assetVersion}"></c:if>
+    <%-- Dark mode (Settings & Privacy): always, or when the device asks for it. --%>
+    <c:choose>
+        <c:when test="${userSettings.theme eq 'Dark'}"><link rel="stylesheet" href="${ctx}/assets/css/dark.css?v=${assetVersion}"><meta name="color-scheme" content="dark"></c:when>
+        <c:when test="${userSettings.theme eq 'System'}"><link rel="stylesheet" href="${ctx}/assets/css/dark.css?v=${assetVersion}" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"></c:when>
+    </c:choose>
+    <link rel="icon" href="${ctx}/assets/img/favicon.svg" type="image/svg+xml">
+    <script src="${ctx}/assets/js/dashboard.js?v=${assetVersion}" defer></script>
+    <c:if test="${workArea}"><script src="${ctx}/assets/js/work.js?v=${assetVersion}" defer></script></c:if>
+    <c:if test="${not empty pageJs and pageJs ne 'dashboard.js'}"><script src="${ctx}/assets/js/${pageJs}?v=${assetVersion}" defer></script></c:if>
+</head>
+<body class="is-app${workArea ? ' is-work' : ''}" data-ctx="${ctx}">
+<%@ include file="/WEB-INF/views/common/preview-banner.jspf" %>
+<a class="skip-link" href="#main"><fmt:message key="nav.skip"/></a>
+<c:choose>
+<c:when test="${workArea}">
+<%@ include file="/WEB-INF/views/common/work-shell.jspf" %>
+</c:when>
+<c:otherwise>
+<header class="app-bar">
+    <div class="app-bar__inner">
+        <a class="app-brand" href="${ctx}${homePath}">
+            <svg class="app-brand__mark" aria-hidden="true" viewBox="0 0 48 48"><path d="M36.5 12.5C33 7.5 25.5 6 19.5 8.2 13 10.6 11 17.6 15.5 22c2.6 2.5 6.6 3.4 10.3 4.4" fill="none" stroke="#0e5b3d" stroke-width="7.5" stroke-linecap="round"/><path d="M25.8 26.4c4.2 1.1 8 2.4 8.4 6.3.6 5.2-5.2 8.6-11.5 8.1-4.6-.4-8.3-2.5-10.7-5.6" fill="none" stroke="#34a865" stroke-width="7.5" stroke-linecap="round"/><path d="M8 31.5l4.3 3.9 1.6-5.6" fill="none" stroke="#34a865" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40.5 16.8l-4-4.3-1.9 5.4" fill="none" stroke="#0e5b3d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="app-brand__text">
+                <span class="app-brand__name">Sira<span>Hub</span></span>
+                <span class="app-brand__tag"><fmt:message key="app.tagline"/></span>
+            </span>
+        </a>
+        <nav class="app-nav" aria-label="<fmt:message key='app.nav'/>">
+            <ul>
+                <li><a href="${ctx}${homePath}" <c:if test="${sideActive eq 'dashboard'}">aria-current="page"</c:if>>
+                    <svg class="app-nav__icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2M5.5 9.6V20h5v-5.5h3V20h5V9.6"/></svg>
+                    <span class="app-nav__label"><fmt:message key="dash.home"/></span></a></li>
+                <c:if test="${not currentUser.admin}">
+                <li><a href="${ctx}/network" <c:if test="${sideActive eq 'network'}">aria-current="page"</c:if>>
+                    <svg class="app-nav__icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.6-3.6 3-5.6 6.2-5.6s5.6 2 6.2 5.6"/><path d="M15.2 4.9a3.2 3.2 0 0 1 0 6.2M17.6 14.3c2 .6 3.3 2.4 3.6 5.2"/></svg>
+                    <span class="app-nav__label"><fmt:message key="dash.network"/></span>
+                    <c:if test="${counts.invitations gt 0}"><span class="app-nav__badge">${counts.invitations gt 99 ? '99+' : counts.invitations}<span class="visually-hidden"> <fmt:message key="dash.waiting.invitations"/></span></span></c:if></a></li>
+                <li><a href="${ctx}/?q=">
+                    <svg class="app-nav__icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.2"/><path d="M8.5 7V5.2c0-.7.5-1.2 1.2-1.2h4.6c.7 0 1.2.5 1.2 1.2V7M3 12.5h18M11 12.5v1.8h2v-1.8"/></svg>
+                    <span class="app-nav__label"><fmt:message key="dash.jobs"/></span></a></li>
+                <li><a href="${ctx}/messages" <c:if test="${sideActive eq 'messages'}">aria-current="page"</c:if>>
+                    <svg class="app-nav__icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3.8c-4.8 0-8.5 3.3-8.5 7.6 0 2.2 1 4.1 2.6 5.5L5.3 20.5l4.2-1.7c.8.2 1.6.3 2.5.3 4.8 0 8.5-3.4 8.5-7.7S16.8 3.8 12 3.8z"/></svg>
+                    <span class="app-nav__label"><fmt:message key="app.messaging"/></span>
+                    <c:if test="${counts.messages gt 0}"><span class="app-nav__badge">${counts.messages gt 99 ? '99+' : counts.messages}<span class="visually-hidden"> <fmt:message key="dash.waiting.messages"/></span></span></c:if></a></li>
+                </c:if>
+                <li><a href="${ctx}/notifications" <c:if test="${sideActive eq 'notifications'}">aria-current="page"</c:if>>
+                    <svg class="app-nav__icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM9.8 20.6a2.4 2.4 0 0 0 4.4 0"/></svg>
+                    <span class="app-nav__label"><fmt:message key="dash.notifications"/></span>
+                    <c:if test="${counts.notifications gt 0}"><span class="app-nav__badge">${counts.notifications gt 99 ? '99+' : counts.notifications}<span class="visually-hidden"> <fmt:message key="dash.waiting.notifications"/></span></span></c:if></a></li>
+            </ul>
+        </nav>
+        <details class="app-user">
+            <summary>
+                <c:choose>
+                    <c:when test="${hasPhoto}"><img class="app-user__photo" src="${ctx}/member/photo?id=${currentUser.userId}" alt="" width="52" height="52"></c:when>
+                    <c:otherwise><span class="app-user__photo app-user__photo--initial" aria-hidden="true"><c:out value="${userInitial}"/></span></c:otherwise>
+                </c:choose>
+                <svg class="app-user__arrow" aria-hidden="true"><use href="${icons}#chevron"/></svg>
+                <span class="visually-hidden"><fmt:message key="app.account"/>: <c:out value="${currentUser.fullName}"/></span>
+            </summary>
+            <div class="app-user__menu">
+                <p class="app-user__who"><strong><c:out value="${currentUser.fullName}"/></strong>
+                    <span><fmt:message key="dash.role.${currentUser.role}"/></span></p>
+                <c:set var="accountListId" value="app-accounts"/>
+                <%@ include file="/WEB-INF/views/common/account-list.jspf" %>
+                <ul>
+                    <c:if test="${currentUser.jobSeeker}"><li><a href="${ctx}/seeker/me"><fmt:message key="app.profile.view"/></a></li></c:if>
+                    <c:if test="${not currentUser.admin}"><li><a href="${ctx}/posts"><fmt:message key="post.page.title"/></a></li>
+                    <li><a href="${ctx}/posts/mine"><fmt:message key="mypost.title"/></a></li></c:if>
+                    <c:if test="${not currentUser.admin}"><li><a href="${ctx}/groups"><fmt:message key="groups.title"/></a></li>
+                        <li><a href="${ctx}/events"><fmt:message key="events.title"/></a></li></c:if>
+                    <li><a href="${ctx}${settingsPath}"><fmt:message key="dash.settings"/></a></li>
+                    <li><a href="${ctx}/help"><fmt:message key="app.help"/></a></li>
+                </ul>
+                <p class="app-user__label" id="app-language"><fmt:message key="language.label"/></p>
+                <ul class="app-user__langs" aria-labelledby="app-language">
+                    <c:forEach var="code" items="en,am">
+                        <c:url var="languageUrl" value="${empty languagePath ? homePath : languagePath}"><c:param name="lang" value="${code}"/></c:url>
+                        <li><a href="<c:out value='${languageUrl}'/>" lang="${code}" hreflang="${code}" <c:if test="${code eq lang}">aria-current="true"</c:if>>${code eq 'en' ? 'English' : 'አማርኛ'}</a></li>
+                    </c:forEach>
+                </ul>
+                <form method="post" action="${ctx}/logout">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                    <button type="submit"><fmt:message key="${fn:length(sessionAccounts) gt 1 ? 'account.logout.all' : 'dash.logout'}"/></button>
+                </form>
+            </div>
+        </details>
+    </div>
+</header>
+</c:otherwise>
+</c:choose>
+<main id="main" class="app-main">
+<c:if test="${not empty sessionScope['sirahub.flash']}">
+    <div class="app-flash alert alert--success" role="status"><fmt:message key="flash.${sessionScope['sirahub.flash']}"/></div>
+    <c:remove var="sirahub.flash" scope="session"/>
+</c:if>

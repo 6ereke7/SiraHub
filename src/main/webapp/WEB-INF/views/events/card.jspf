@@ -1,0 +1,40 @@
+<%-- One event in a list. Set before including: ev (Event), evStyle ('row': small picture beside the text,
+     as "Recommended for you"; 'card': the banner above). Interested and Attend are real forms. --%>
+<c:set var="evWhen"><fmt:formatDate value="${ev.startsDate}" pattern="${lang eq 'am' ? 'MMM d, yyyy, h:mm a' : 'EEE, MMM d, yyyy, h:mm a'}"/></c:set>
+<li class="ev ev--${evStyle}${ev.cancelled ? ' is-cancelled' : ''}" id="event-${ev.eventId}">
+    <a class="ev__picture" href="${ctx}/events/view?id=${ev.eventId}" tabindex="-1" aria-hidden="true">
+        <c:choose>
+            <c:when test="${ev.banner}"><img src="${ctx}/events/banner?id=${ev.eventId}" alt="" loading="lazy"></c:when>
+            <c:otherwise><span class="ev__plain"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span></c:otherwise>
+        </c:choose>
+    </a>
+    <div class="ev__text">
+        <p class="ev__when"><c:if test="${ev.cancelled}"><span class="ev__cancelled"><fmt:message key="events.cancelled"/></span> &middot; </c:if><c:out value="${evWhen}"/></p>
+        <h3 class="ev__title"><a href="${ctx}/events/view?id=${ev.eventId}"><c:out value="${ev.title}"/></a></h3>
+        <p class="ev__format">
+            <c:choose>
+                <c:when test="${ev.online}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg><fmt:message key="events.format.Online"/></c:when>
+                <c:otherwise><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><c:out value="${ev.location}"/></c:otherwise>
+            </c:choose>
+            <c:if test="${evStyle eq 'card'}"> &middot; <fmt:message key="events.by"><fmt:param><c:out value="${ev.organizer.fullName}"/></fmt:param></fmt:message></c:if>
+        </p>
+        <p class="ev__count">
+            <fmt:message key="events.count.interested"><fmt:param value="${ev.interested}"/></fmt:message>
+            <c:if test="${ev.attending gt 0}"> &middot; <fmt:message key="events.count.attending"><fmt:param value="${ev.attending}"/></fmt:message></c:if>
+            <c:if test="${ev.connectionsGoing gt 0}"> &middot; <fmt:message key="events.count.connections"><fmt:param value="${ev.connectionsGoing}"/></fmt:message></c:if>
+        </p>
+        <c:if test="${evStyle eq 'card' and not ev.mine and not ev.cancelled and not ev.past}">
+            <div class="ev__act">
+                <c:forEach var="answer" items="Interested,Attending">
+                    <c:set var="isOn" value="${ev.myResponse eq answer}"/>
+                    <form method="post" action="${ctx}/events/respond">
+                        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="id" value="${ev.eventId}"><input type="hidden" name="back" value="list">
+                        <input type="hidden" name="response" value="${isOn ? 'none' : answer}">
+                        <button type="submit" class="cm__pill${isOn ? ' is-on' : ''}" aria-pressed="${isOn}"><fmt:message key="${isOn and answer eq 'Attending' ? 'events.attending' : 'events.answer.'.concat(answer)}"/><span class="visually-hidden">: <c:out value="${ev.title}"/></span></button>
+                    </form>
+                </c:forEach>
+            </div>
+        </c:if>
+        <c:if test="${evStyle eq 'card' and ev.mine}"><p class="ev__mine"><fmt:message key="events.yours"/></p></c:if>
+    </div>
+</li>

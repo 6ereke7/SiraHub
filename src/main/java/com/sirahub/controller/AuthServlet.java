@@ -8,6 +8,7 @@ import com.sirahub.service.AuthService;
 import com.sirahub.service.ValidationException;
 import com.sirahub.util.CsrfUtil;
 import com.sirahub.util.LanguageUtil;
+import com.sirahub.util.Presence;
 import com.sirahub.util.RememberMe;
 import com.sirahub.util.SessionUtil;
 import jakarta.servlet.ServletException;
@@ -61,6 +62,12 @@ public class AuthServlet extends HttpServlet {
         String path = request.getServletPath();
         if ("/register/success".equals(path)) {
             showSuccess(request, response);
+        } else if ("/login".equals(path) && isAddMode(request)) {
+            if (isFull(request)) {
+                response.sendRedirect(request.getContextPath() + "/account/accounts?notice=full");
+            } else {
+                showLogin(request, response);
+            }
         } else if ("/logout".equals(path) || SessionUtil.currentUser(request) != null) {
             // Logout needs the button, so a link on another site cannot sign anyone out.
             response.sendRedirect(pageAfterLogin(request));
@@ -89,7 +96,8 @@ public class AuthServlet extends HttpServlet {
     private void login(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        boolean remember = request.getParameter("remember") != null;
+        boolean adding = isAddMode(request);
+        boolean remember = !adding && request.getParameter("remember") != null;
         request.setAttribute("email", request.getParameter("email"));
         request.setAttribute("remember", remember);
 
@@ -102,7 +110,12 @@ public class AuthServlet extends HttpServlet {
 
         try {
             User user = authService.login(request.getParameter("email"), request.getParameter("password"));
+            if (adding) {
+                addAccount(request, response, user);
+                return;
+            }
             SessionUtil.signIn(request, user);
+            welcomeBack(request, user);
             if (remember) {
                 RememberMe.remember(request, response, user);
             } else {
@@ -122,6 +135,44 @@ public class AuthServlet extends HttpServlet {
         }
     }
 
+    /**
+     * Adds another account to this browser session and makes it the active
+     * one. The accounts before stay in the list, and "Remember me" stays as it
+     * was. A new session is started all the same (SessionUtil.signInKeeping).
+     */
+    private void addAccount(HttpServletRequest request, HttpServletResponse response, User user)
+            throws ServletException, IOException {
+        if (isFull(request) && SessionUtil.account(request, user.getUserId()) == null) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            request.setAttribute("formError", "account.error.full");
+            showLogin(request, response);
+            return;
+        }
+        SessionUtil.signInKeeping(request, user);
+        welcomeBack(request, user);
+        LOG.info("Account added to the session, user_id=" + user.getUserId());
+        response.sendRedirect(startPage(request));
+    }
+
+    /** After a hibernated account signed in (and so came back), the next member page says so once. */
+    private static void welcomeBack(HttpServletRequest request, User user) {
+        if (user.isHibernated()) {
+            request.getSession().setAttribute("sirahub.flash", "reactivated");
+            LOG.info("Hibernated account reactivated by signing in, user_id=" + user.getUserId());
+        }
+    }
+
+    /** "Add account": a signed-in user signs into one more account. Without a session it is a normal login. */
+    private static boolean isAddMode(HttpServletRequest request) {
+        boolean adding = "1".equals(request.getParameter("add")) && SessionUtil.currentUser(request) != null;
+        request.setAttribute("addMode", adding);
+        return adding;
+    }
+
+    private static boolean isFull(HttpServletRequest request) {
+        return SessionUtil.accounts(request).size() >= SessionUtil.MAX_ACCOUNTS;
+    }
+
     private void logout(HttpServletRequest request, HttpServletResponse response) throws IOException {
         SessionUser user = SessionUtil.currentUser(request);
         if (user != null && !CsrfUtil.isValid(request)) {
@@ -130,10 +181,12 @@ public class AuthServlet extends HttpServlet {
         }
         if (user != null) {
             LOG.info("Logout, user_id=" + user.getUserId());
+            Presence.leave(user.getUserId());
         }
         RememberMe.forget(request, response);
         SessionUtil.signOut(request);
-        response.sendRedirect(request.getContextPath() + "/login?notice=out");
+        // Back to the public homepage.
+        response.sendRedirect(request.getContextPath() + "/");
     }
 
     private void register(HttpServletRequest request, HttpServletResponse response)
@@ -196,8 +249,8 @@ public class AuthServlet extends HttpServlet {
         return WebSupport.number(request, "job");
     }
 
-    /** The first page of a user. Job Seekers start on the home page, where the vacancies are. */
-    private static String startPage(HttpServletRequest request) {
+    /** The first page of a user: their own dashboard. Visitors who are not logged in get the public homepage. */
+    static String startPage(HttpServletRequest request) {
         SessionUser user = SessionUtil.currentUser(request);
         String page = "/";
         if (user != null && user.isAdmin()) {
@@ -206,6 +259,8 @@ public class AuthServlet extends HttpServlet {
             page = "/employer";
         } else if (user != null && user.isHrManager()) {
             page = "/hr";
+        } else if (user != null && user.isJobSeeker()) {
+            page = "/seeker";
         }
         return request.getContextPath() + page;
     }

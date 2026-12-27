@@ -17,6 +17,12 @@ public class User {
     private String phone;
     private Role role;
     private AccountStatus accountStatus;
+    private boolean emailVerified;
+    private boolean hibernated;
+    /** HR Manager added by the Employer who has not chosen a password yet (set only by findHrManagers). */
+    private boolean invited;
+    /** Their invitation link still works (set only by findHrManagers). */
+    private boolean inviteOpen;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -84,6 +90,23 @@ public class User {
         this.accountStatus = accountStatus;
     }
 
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+
+    /** Hidden from others by the member until the next sign-in (Settings). */
+    public boolean isHibernated() {
+        return hibernated;
+    }
+
+    public void setHibernated(boolean hibernated) {
+        this.hibernated = hibernated;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -104,5 +127,21 @@ public class User {
     @Override
     public String toString() {
         return "User{userId=" + userId + ", role=" + role + ", accountStatus=" + accountStatus + "}";
+    }
+
+    public boolean isInvited() {
+        return invited;
+    }
+
+    public void setInvited(boolean invited) {
+        this.invited = invited;
+    }
+
+    public boolean isInviteOpen() {
+        return inviteOpen;
+    }
+
+    public void setInviteOpen(boolean inviteOpen) {
+        this.inviteOpen = inviteOpen;
     }
 }

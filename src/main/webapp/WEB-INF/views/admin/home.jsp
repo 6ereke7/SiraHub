@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<%-- First page for Admins. Add a link here when an Admin feature is built (FR-38 to FR-43). --%>
+<%-- First page for Admins: figures from the database and links to the Admin tools (FR-38, FR-39, FR-41 to FR-43). --%>
 <fmt:setLocale value="${lang}"/>
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="admin.title" var="pageTitle"/>
@@ -39,14 +39,18 @@
             <h2 id="vacancies-heading"><fmt:message key="jobs.title"/></h2>
             <p class="admin__number"><fmt:formatNumber value="${openJobs}"/></p>
         </div>
-        <a class="btn btn--line" href="${ctx}/?q="><fmt:message key="closing.browse"/></a>
+        <a class="btn btn--line" href="${ctx}/admin/vacancies/open"><fmt:message key="closing.browse"/></a>
     </section>
 
-    <section class="admin__panel" aria-labelledby="development-heading">
-        <h2 id="development-heading"><fmt:message key="development"/></h2>
-        <p class="admin__intro"><fmt:message key="admin.development"/></p>
+    <section class="admin__panel" aria-labelledby="tools-heading">
+        <h2 id="tools-heading"><fmt:message key="admin.tools"/></h2>
         <ul class="admin__list">
-            <c:forEach var="n" begin="1" end="4"><li><fmt:message key="admin.development.${n}"/></li></c:forEach>
+            <li><a href="${ctx}/admin/users"><fmt:message key="admin.users.title"/></a>: <fmt:message key="admin.tools.users"/></li>
+            <li><a href="${ctx}/admin/companies"><fmt:message key="admin.companies.title"/></a>: <fmt:message key="admin.tools.companies"/></li>
+            <li><a href="${ctx}/admin/vacancies/open"><fmt:message key="admin.open.title"/></a>: <fmt:message key="admin.tools.open"/></li>
+            <li><a href="${ctx}/admin/categories"><fmt:message key="admin.categories.title"/></a>: <fmt:message key="admin.tools.categories"/></li>
+            <li><a href="${ctx}/admin/vacancies/history"><fmt:message key="admin.history.title"/></a>: <fmt:message key="admin.tools.history"/></li>
+            <li><a href="${ctx}/admin/activity"><fmt:message key="admin.activity.title"/></a>: <fmt:message key="admin.tools.activity"/></li>
         </ul>
     </section>
 </div>

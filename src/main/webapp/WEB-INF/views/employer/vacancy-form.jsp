@@ -7,11 +7,14 @@
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="${empty vacancy ? 'vacancy.new' : 'vacancy.edit'}" var="pageTitle"/>
 <c:set var="pageCss" value="employer.css"/>
-<c:set var="activeNav" value="employer"/>
-<c:set var="formPath" value="${empty vacancy ? '/employer/vacancy/new' : '/employer/vacancy/edit?id='.concat(vacancy.jobId)}"/>
+<%-- HRJobServlet shows this form to HR Managers with their own links (jobBase, jobsPath). --%>
+<c:set var="jobBase" value="${empty jobBase ? '/employer/vacancy' : jobBase}"/>
+<c:set var="jobsPath" value="${empty jobsPath ? '/employer/jobs' : jobsPath}"/>
+<c:set var="formPath" value="${empty vacancy ? jobBase.concat('/new') : jobBase.concat('/edit?id=').concat(vacancy.jobId)}"/>
 <c:set var="languagePath" value="${formPath}"/>
-<%@ include file="/WEB-INF/views/common/header.jspf" %>
-<c:set var="backPath" value="${empty vacancy ? '/employer' : '/employer/vacancy?id='.concat(vacancy.jobId)}"/>
+<c:set var="workNav" value="${empty vacancy and not currentUser.hrManager ? 'post' : 'jobs'}"/>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
+<c:set var="backPath" value="${empty vacancy ? jobsPath : jobBase.concat('?id=').concat(vacancy.jobId)}"/>
 
 <div class="container area area--form">
     <p class="area__back"><a href="${ctx}${backPath}"><fmt:message key="${empty vacancy ? 'employer.back' : 'vacancy.back'}"/></a></p>

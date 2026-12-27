@@ -39,6 +39,7 @@ public class PasswordResetService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final UserDAO userDAO = new UserDAO();
+    private final com.sirahub.dao.SettingsDAO settingsDAO = new com.sirahub.dao.SettingsDAO();
     private final MailService mailService = new MailService();
 
     /** True if SiraHub can send the email: the mail server and the site's own address are set. */
@@ -65,11 +66,17 @@ public class PasswordResetService {
         MailService.Connection mail = mailService.connect();
         String token = newToken();
         User user = null;
+        String mailLanguage = lang;
         try (Connection con = DBConnection.getConnection()) {
             User found = userDAO.findByEmail(con, cleanEmail);
             if (found != null && found.getAccountStatus() == AccountStatus.ACTIVE
                     && userDAO.startReset(con, found.getUserId(), hash(token), LINK_MINUTES, MINUTES_BETWEEN_EMAILS)) {
                 user = found;
+                // Settings > Email language, if the member chose one.
+                String chosen = settingsDAO.find(con, found.getUserId()).getEmailLanguage();
+                if (chosen != null) {
+                    mailLanguage = chosen;
+                }
             }
         } finally {
             if (user == null) {
@@ -81,7 +88,8 @@ public class PasswordResetService {
             // The address comes from the settings, because the request's own Host header can be forged.
             User account = user;
             String link = AppSettings.get("site.url").replaceAll("/+$", "") + "/reset-password?token=" + token;
-            Thread.startVirtualThread(() -> send(mail, account, link, lang));
+            String sendLanguage = mailLanguage;
+            Thread.startVirtualThread(() -> send(mail, account, link, sendLanguage));
         }
     }
 
@@ -139,14 +147,15 @@ public class PasswordResetService {
         }
     }
 
-    private static String newToken() {
+    /** A random link token (also used by HR Manager invitations). */
+    static String newToken() {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     /** SHA-256 is enough here: unlike a password, the token is random and long. */
-    private static String hash(String token) {
+    static String hash(String token) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(token.getBytes(StandardCharsets.UTF_8)));

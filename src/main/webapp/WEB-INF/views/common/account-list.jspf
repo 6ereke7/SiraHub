@@ -1,0 +1,39 @@
+<%-- The accounts signed into in this browser session: the active one first, with a check mark,
+     then the others, each a button that switches to it (POST /account/switch, see AccountServlet).
+     Include after common/app-header.jspf. Set before including: accountListId, a unique id for the heading. --%>
+<div class="acct">
+    <p class="acct__label" id="${accountListId}"><fmt:message key="account.yours"/></p>
+    <ul class="acct__list" aria-labelledby="${accountListId}">
+        <li class="acct__item is-active">
+            <span class="acct__row">
+                <c:choose>
+                    <c:when test="${hasPhoto}"><img class="acct__photo" src="${ctx}/member/photo?id=${currentUser.userId}" alt="" width="36" height="36"></c:when>
+                    <c:otherwise><span class="acct__photo acct__photo--initial" aria-hidden="true"><c:out value="${userInitial}"/></span></c:otherwise>
+                </c:choose>
+                <span class="acct__who"><strong><c:out value="${currentUser.fullName}"/></strong>
+                    <span><fmt:message key="dash.role.${currentUser.role}"/></span></span>
+                <svg class="acct__check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <span class="visually-hidden"><fmt:message key="account.active"/></span>
+            </span>
+        </li>
+        <c:forEach var="savedAccount" items="${sessionAccounts}">
+            <c:if test="${savedAccount.userId ne currentUser.userId}">
+                <li class="acct__item">
+                    <form method="post" action="${ctx}/account/switch">
+                        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                        <input type="hidden" name="id" value="${savedAccount.userId}">
+                        <button type="submit" class="acct__row acct__switch">
+                            <span class="acct__photo acct__photo--initial" aria-hidden="true"><c:out value="${savedAccount.initial}"/></span>
+                            <span class="acct__who"><strong><span class="visually-hidden"><fmt:message key="account.switch.to"/> </span><c:out value="${savedAccount.fullName}"/></strong>
+                                <span><fmt:message key="dash.role.${savedAccount.role}"/></span></span>
+                        </button>
+                    </form>
+                </li>
+            </c:if>
+        </c:forEach>
+    </ul>
+    <ul class="acct__links">
+        <li><a class="acct__link" href="${ctx}/login?add=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><fmt:message key="account.add"/></a></li>
+        <li><a class="acct__link" href="${ctx}/account/accounts"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.6-3.6 3-5.6 6.2-5.6s5.6 2 6.2 5.6M16 8h5M16 12h5"/></svg><fmt:message key="account.manage"/></a></li>
+    </ul>
+</div>

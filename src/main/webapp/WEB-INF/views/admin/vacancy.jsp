@@ -2,16 +2,20 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="s" tagdir="/WEB-INF/tags" %>
-<%-- One vacancy with its company and Employer. While it waits for approval, the Admin approves or rejects it here (FR-42). --%>
+<%-- One vacancy with its company and Employer. While it waits for approval, the Admin approves or rejects it here;
+     once approved, the Admin closes, reopens or deletes it (FR-42). Below: its approval history and the actions recorded on it. --%>
 <fmt:setLocale value="${lang}"/>
 <fmt:setBundle basename="i18n.messages"/>
 <c:set var="pageTitle" value="${vacancy.title}"/>
-<c:set var="pageCss" value="employer.css"/>
+<c:set var="pageCss" value="admin-tools.css"/>
 <c:set var="languagePath" value="/admin/vacancy?id=${vacancy.jobId}"/>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
 <div class="container area">
-    <p class="area__back"><a href="${ctx}/admin/vacancies"><fmt:message key="approval.back"/></a></p>
+    <p class="area__back"><c:choose>
+        <c:when test="${vacancy.pending}"><a href="${ctx}/admin/vacancies"><fmt:message key="approval.back"/></a></c:when>
+        <c:otherwise><a href="${ctx}/admin/vacancies/open"><fmt:message key="admin.open.back"/></a></c:otherwise>
+    </c:choose></p>
     <div class="area__head">
         <div>
             <h1><c:out value="${vacancy.title}"/></h1>
@@ -25,6 +29,8 @@
         <%-- The state comes from the database, so the message always says what is true now. --%>
         <c:when test="${param.notice eq 'done' and vacancy.state eq 'OPEN'}"><div class="alert alert--success" role="status"><fmt:message key="approval.approved"/></div></c:when>
         <c:when test="${param.notice eq 'done' and vacancy.state eq 'REJECTED'}"><div class="alert alert--success" role="status"><fmt:message key="approval.rejected"/></div></c:when>
+        <c:when test="${param.notice eq 'closed' and vacancy.state eq 'CLOSED'}"><div class="alert alert--success" role="status"><fmt:message key="admin.close.done"/></div></c:when>
+        <c:when test="${param.notice eq 'reopened' and vacancy.state eq 'OPEN'}"><div class="alert alert--success" role="status"><fmt:message key="admin.reopen.done"/></div></c:when>
     </c:choose>
 
     <c:if test="${not empty rejection}"><%@ include file="/WEB-INF/views/common/rejection.jspf" %></c:if>
@@ -41,6 +47,32 @@
             <div><dt><fmt:message key="company.phone"/></dt><dd><c:out value="${employer.phone}" default="${nothing}"/></dd></div>
         </dl>
     </section>
+
+    <c:if test="${vacancy.status eq 'OPEN'}">
+        <section class="area__panel" aria-labelledby="close-heading">
+            <h2 id="close-heading"><fmt:message key="admin.close"/></h2>
+            <p class="area__intro"><fmt:message key="admin.close.text"/></p>
+            <form method="post" action="${ctx}/admin/vacancy/close" class="area__form">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                <input type="hidden" name="id" value="${vacancy.jobId}">
+                <button type="submit" class="btn btn--danger"><fmt:message key="admin.close"/></button>
+            </form>
+        </section>
+    </c:if>
+
+    <c:if test="${vacancy.status eq 'CLOSED'}">
+        <section class="area__panel" aria-labelledby="reopen-heading">
+            <h2 id="reopen-heading"><fmt:message key="admin.reopen"/></h2>
+            <p class="area__intro"><fmt:message key="${vacancy.expired ? 'admin.reopen.expired' : 'admin.reopen.text'}"/></p>
+            <c:if test="${not vacancy.expired}">
+                <form method="post" action="${ctx}/admin/vacancy/reopen" class="area__form">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                    <input type="hidden" name="id" value="${vacancy.jobId}">
+                    <button type="submit" class="btn btn--primary"><fmt:message key="admin.reopen"/></button>
+                </form>
+            </c:if>
+        </section>
+    </c:if>
 
     <c:if test="${vacancy.pending}">
         <section class="area__panel" aria-labelledby="approve-heading">
@@ -64,6 +96,44 @@
             </form>
         </section>
     </c:if>
+
+    <c:if test="${not vacancy.pending}">
+        <section class="area__panel" aria-labelledby="delete-heading">
+            <h2 id="delete-heading"><fmt:message key="admin.delete"/></h2>
+            <p class="area__intro"><fmt:message key="${applicationCount gt 0 ? 'admin.delete.blocked' : 'admin.delete.text'}"><fmt:param value="${applicationCount}"/></fmt:message></p>
+            <c:if test="${applicationCount eq 0}"><p class="area__actions"><a class="btn btn--danger" href="${ctx}/admin/vacancy/delete?id=${vacancy.jobId}"><fmt:message key="admin.delete"/></a></p></c:if>
+        </section>
+    </c:if>
+
+    <section class="area__panel" aria-labelledby="reviews-heading">
+        <h2 id="reviews-heading"><fmt:message key="admin.history.ofVacancy"/></h2>
+        <c:choose>
+            <c:when test="${empty reviews}"><p class="area__intro"><fmt:message key="admin.history.noneVacancy"/></p></c:when>
+            <c:otherwise>
+                <ul class="vacancies admin-log">
+                    <c:forEach var="r" items="${reviews}">
+                        <li>
+                            <p class="admin-log__what"><strong><fmt:message key="admin.history.decision.${r.approved ? 'APPROVED' : 'REJECTED'}"/></strong></p>
+                            <c:if test="${not empty r.note}"><p class="area__intro admin-log__detail"><c:out value="${r.note}"/></p></c:if>
+                            <p class="vacancies__dates">
+                                <span><fmt:message key="admin.activity.by"><fmt:param><c:out value="${empty r.adminName ? '—' : r.adminName}"/></fmt:param></fmt:message></span>
+                                <span><fmt:message key="admin.history.submitted"/> <s:date value="${r.submittedAt}" time="true"/></span>
+                                <span><fmt:message key="admin.history.reviewed"/> <s:date value="${r.reviewedAt}" time="true"/></span>
+                            </p>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </section>
+
+    <section class="area__panel" aria-labelledby="actions-heading">
+        <h2 id="actions-heading"><fmt:message key="admin.activity.ofVacancy"/></h2>
+        <c:set var="actionsLinked" value="${false}"/>
+        <c:set var="actionsPath" value="/admin/vacancy?id=${vacancy.jobId}"/>
+        <c:set var="actionsType" value="VACANCY"/><c:set var="actionsId" value="${vacancy.jobId}"/>
+        <%@ include file="/WEB-INF/views/admin/actions.jspf" %>
+    </section>
 </div>
 
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

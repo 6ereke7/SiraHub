@@ -1,0 +1,40 @@
+<%-- The recorded Admin actions (admin_actions), newest first, 20 to a page. Set before including: actions (a page of
+     AuditDAO.Action) and actionsLinked (true on the activity log, to link each target to its page). On an account,
+     company or vacancy page also set actionsPath (that page, e.g. /admin/user?id=5) and actionsType (USER, COMPANY
+     or VACANCY) and actionsId: the list then pages there, and links to the same records in the full activity log. --%>
+<c:choose>
+    <c:when test="${actions.total eq 0}"><p class="area__intro"><fmt:message key="admin.activity.none"/></p></c:when>
+    <c:otherwise>
+        <c:if test="${not empty actionsPath}">
+            <p class="area__intro"><fmt:message key="admin.activity.count"><fmt:param value="${actions.total}"/></fmt:message>
+                &middot; <a href="${ctx}/admin/activity?type=${actionsType}&amp;id=${actionsId}"><fmt:message key="admin.activity.viewAll"/></a></p>
+        </c:if>
+        <ul class="vacancies admin-log">
+            <c:forEach var="act" items="${actions.items}">
+                <li>
+                    <p class="admin-log__what"><strong><fmt:message key="audit.${act.action}"/></strong>
+                        <c:choose>
+                            <c:when test="${actionsLinked and act.targetExists and act.target eq 'USER'}">: <a href="${ctx}/admin/user?id=${act.targetId}"><c:out value="${act.targetLabel}"/></a></c:when>
+                            <c:when test="${actionsLinked and act.targetExists and act.target eq 'COMPANY'}">: <a href="${ctx}/admin/company?id=${act.targetId}"><c:out value="${act.targetLabel}"/></a></c:when>
+                            <c:when test="${actionsLinked and act.targetExists and act.target eq 'VACANCY'}">: <a href="${ctx}/admin/vacancy?id=${act.targetId}"><c:out value="${act.targetLabel}"/></a></c:when>
+                            <c:when test="${actionsLinked}">: <c:out value="${act.targetLabel}"/></c:when>
+                        </c:choose>
+                    </p>
+                    <c:if test="${not empty act.detail}"><p class="area__intro admin-log__detail"><c:out value="${act.detail}"/></p></c:if>
+                    <p class="vacancies__dates">
+                        <span><fmt:message key="admin.activity.by"><fmt:param><c:out value="${empty act.adminName ? '—' : act.adminName}"/></fmt:param></fmt:message></span>
+                        <span><s:date value="${act.at}" time="true"/></span>
+                    </p>
+                </li>
+            </c:forEach>
+        </ul>
+        <c:if test="${not empty actionsPath and actions.pageCount gt 1}">
+            <fmt:message key="admin.activity.pages" var="actionPagesLabel"/>
+            <nav class="pages" aria-label="${actionPagesLabel}">
+                <c:if test="${actions.page gt 1}"><a class="btn btn--line" href="${ctx}${actionsPath}&amp;page=${actions.page - 1}#actions-heading" rel="prev"><fmt:message key="jobs.previous"/></a></c:if>
+                <span><fmt:message key="jobs.page"><fmt:param value="${actions.page}"/><fmt:param value="${actions.pageCount}"/></fmt:message></span>
+                <c:if test="${actions.page lt actions.pageCount}"><a class="btn btn--line" href="${ctx}${actionsPath}&amp;page=${actions.page + 1}#actions-heading" rel="next"><fmt:message key="jobs.next"/></a></c:if>
+            </nav>
+        </c:if>
+    </c:otherwise>
+</c:choose>

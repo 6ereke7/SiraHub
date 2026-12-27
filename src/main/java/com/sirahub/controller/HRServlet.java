@@ -4,11 +4,11 @@ import com.sirahub.model.Application;
 import com.sirahub.model.ApplicationFilter;
 import com.sirahub.model.ApplicationStatus;
 import com.sirahub.model.Interview;
-import com.sirahub.model.InterviewStatus;
 import com.sirahub.service.ApplicationService;
 import com.sirahub.service.InterviewService;
 import com.sirahub.service.RecruitmentService;
 import com.sirahub.service.RecruitmentService.Outcome;
+import com.sirahub.service.WorkDashboardService;
 import com.sirahub.util.SessionUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -28,7 +28,7 @@ import java.util.logging.Logger;
  * AccessFilter lets only HR Managers in, and every query uses the company of
  * their account. Interviews are in InterviewServlet.
  *
- * GET  /hr                     figures and the latest applications
+ * GET  /hr                     dashboard: figures, applications that wait, overview
  * GET  /hr/applications        all applications, with filters
  * GET  /hr/application?id=     one application with the applicant's profile
  * GET  /hr/application/cv?id=  the CV it was sent with
@@ -45,12 +45,12 @@ public class HRServlet extends HttpServlet {
     private static final String LIST_VIEW = "/WEB-INF/views/hr/applications.jsp";
     private static final String APPLICATION_VIEW = "/WEB-INF/views/hr/application.jsp";
 
-    private static final int LATEST = 5;
     private static final int MAX_NAME_LENGTH = 100;
 
     private final transient RecruitmentService recruitmentService = new RecruitmentService();
     private final transient InterviewService interviewService = new InterviewService();
     private final transient ApplicationService applicationService = new ApplicationService();
+    private final transient WorkDashboardService dashboardService = new WorkDashboardService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -111,12 +111,12 @@ public class HRServlet extends HttpServlet {
         response.sendRedirect(request.getContextPath() + "/hr/application?id=" + applicationId + "&notice=" + notice);
     }
 
+    /** The dashboard: summary cards, applications that wait for a first decision and the overview ring. */
     private void showHome(HttpServletRequest request, HttpServletResponse response, int companyId)
             throws ServletException, IOException, SQLException {
         request.setAttribute("company", recruitmentService.findCompany(companyId));
-        request.setAttribute("counts", recruitmentService.countByStatus(companyId));
-        request.setAttribute("plannedInterviews", interviewService.count(companyId, InterviewStatus.SCHEDULED));
-        request.setAttribute("latest", recruitmentService.findLatest(companyId, LATEST));
+        request.setAttribute("dashboard", dashboardService.hr(companyId, request.getParameter("period")));
+        request.setAttribute("periods", WorkDashboardService.PERIODS);
         WebSupport.show(request, response, HOME_VIEW);
     }
 

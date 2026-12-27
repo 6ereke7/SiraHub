@@ -6,12 +6,12 @@
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="company.title" var="pageTitle"/>
 <c:set var="pageCss" value="employer.css"/>
-<c:set var="activeNav" value="employer"/>
 <c:set var="languagePath" value="/employer/company"/>
-<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<c:set var="workNav" value="company"/>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
 
 <div class="container area">
-    <p class="area__back"><a href="${ctx}/employer"><fmt:message key="employer.back"/></a></p>
+    <p class="area__back"><a href="${ctx}/employer/jobs"><fmt:message key="employer.back"/></a></p>
     <div class="area__head">
         <h1><fmt:message key="company.title"/></h1>
         <div class="area__actions"><a class="btn btn--primary" href="${ctx}/employer/company/edit"><fmt:message key="company.edit"/></a></div>

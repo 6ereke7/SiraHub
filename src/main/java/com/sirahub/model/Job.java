@@ -32,6 +32,8 @@ public class Job {
     private LocalDate postedOn;
     private int companyId;
     private int postedBy;
+    /** Minutes since the vacancy was published, when a page needs it. */
+    private long minutesAgo;
 
     public int getJobId() {
         return jobId;
@@ -229,5 +231,13 @@ public class Job {
         }
         String name = companyName.strip();
         return name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT);
+    }
+
+    public long getMinutesAgo() {
+        return minutesAgo;
+    }
+
+    public void setMinutesAgo(long minutesAgo) {
+        this.minutesAgo = minutesAgo;
     }
 }

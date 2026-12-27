@@ -33,7 +33,29 @@ final class WebSupport {
     static void show(HttpServletRequest request, HttpServletResponse response, String view)
             throws ServletException, IOException {
         LanguageUtil.choose(request, response);
+        try {
+            MemberNav.page(request);
+        } catch (java.sql.SQLException e) {
+            throw new ServletException("The menu of the page could not be loaded because of a database error.", e);
+        }
         request.getRequestDispatcher(view).forward(request, response);
+    }
+
+    /** A search text from the request: trimmed, at most 100 characters, "" when missing. */
+    static String query(HttpServletRequest request, String name) {
+        String value = request.getParameter(name);
+        if (value == null) {
+            return "";
+        }
+        String text = value.strip();
+        return text.length() > 100 ? text.substring(0, 100) : text;
+    }
+
+    /** One text of the messages files in the reader's language, for answers that are not pages. */
+    static String text(HttpServletRequest request, String key) {
+        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("i18n.messages",
+                java.util.Locale.forLanguageTag(LanguageUtil.current(request)));
+        return bundle.containsKey(key) ? bundle.getString(key) : key;
     }
 
     static Map<String, String> read(HttpServletRequest request, List<String> fields) {

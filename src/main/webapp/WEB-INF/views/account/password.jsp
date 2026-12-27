@@ -8,7 +8,7 @@
 <fmt:message key="password.change" var="pageTitle"/>
 <c:set var="pageCss" value="employer.css"/>
 <c:set var="languagePath" value="/account/password"/>
-<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
 
 <div class="container area area--form">
     <h1><fmt:message key="password.change"/></h1>

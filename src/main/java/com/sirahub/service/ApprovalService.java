@@ -48,6 +48,7 @@ public class ApprovalService {
     private final CompanyDAO companyDAO = new CompanyDAO();
     private final UserDAO userDAO = new UserDAO();
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final com.sirahub.dao.AuditDAO auditDAO = new com.sirahub.dao.AuditDAO();
 
     public int countPending() throws SQLException {
         try (Connection con = DBConnection.getConnection()) {
@@ -134,11 +135,25 @@ public class ApprovalService {
                 Job vacancy = jobDAO.findById(con, jobId);
                 Result result = check(con, vacancy, version, decision);
                 if (result == Result.DONE) {
+                    // The permanent history (FR-42), before the status changes: it keeps the title,
+                    // company and submission time as the Admin saw them.
+                    boolean approved = decision == JobStatus.OPEN;
+                    auditDAO.recordReview(con, adminId, jobId, approved, reason);
+                    auditDAO.record(con, adminId, approved ? "vacancy.approve" : "vacancy.reject",
+                            com.sirahub.dao.AuditDAO.Target.VACANCY, jobId, vacancy.getTitle(), reason);
                     if (!jobDAO.decide(con, jobId, decision)) {
                         throw new SQLException("The locked vacancy could not be changed, job_id=" + jobId);
                     }
                     if (decision == JobStatus.REJECTED) {
-                        notificationDAO.insertRejection(con, vacancy.getPostedBy(), jobId, reason);
+                        notificationDAO.insertRejection(con, vacancy, reason);
+                    } else {
+                        notificationDAO.insertApproved(con, vacancy);
+                        // Settings > Notifications > Pages: Job Seekers who follow the company.
+                        String company = companyDAO.findById(con, vacancy.getCompanyId()).getName();
+                        for (int follower : new com.sirahub.dao.FollowDAO().findFollowerIds(con, vacancy.getCompanyId())) {
+                            notificationDAO.insertMemberNews(con, follower, 0, "notify.company.job", company,
+                                    vacancy.getTitle(), "/seeker/apply?job=" + jobId);
+                        }
                     }
                 }
                 con.commit();

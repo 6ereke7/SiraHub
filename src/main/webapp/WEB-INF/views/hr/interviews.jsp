@@ -6,9 +6,9 @@
 <fmt:setBundle basename="i18n.messages"/>
 <fmt:message key="interviews.title" var="pageTitle"/>
 <c:set var="pageCss" value="employer.css"/>
-<c:set var="activeNav" value="hr"/>
 <c:set var="languagePath" value="/hr/interviews?status=${status}&page=${interviews.page}"/>
-<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<c:set var="workNav" value="interviews"/>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
 
 <div class="container area">
     <p class="area__back"><a href="${ctx}/hr"><fmt:message key="hr.back"/></a></p>

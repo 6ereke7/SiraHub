@@ -6,9 +6,9 @@
 <fmt:setBundle basename="i18n.messages"/>
 <c:set var="pageTitle" value="${application.seekerName}"/>
 <c:set var="pageCss" value="employer.css"/>
-<c:set var="activeNav" value="employer"/>
 <c:set var="languagePath" value="/employer/application?id=${application.applicationId}"/>
-<%@ include file="/WEB-INF/views/common/header.jspf" %>
+<c:set var="workNav" value="applications"/>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
 
 <div class="container area">
     <p class="area__back"><a href="${ctx}/employer/applications?job=${application.jobId}"><fmt:message key="applications.back"/></a></p>
@@ -35,6 +35,7 @@
         </dl>
         <h3><fmt:message key="seeker.skills"/></h3>
         <p class="area__text"><c:out value="${applicant.skills}" default="${nothing}"/></p>
+        <p><a class="btn btn--line" href="${ctx}/member?id=${application.seekerId}"><fmt:message key="member.view"/></a></p>
     </section>
 </div>
 

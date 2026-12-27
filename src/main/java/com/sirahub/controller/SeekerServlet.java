@@ -1,7 +1,11 @@
 package com.sirahub.controller;
 
+import com.sirahub.model.MemberProfile;
 import com.sirahub.model.SeekerProfile;
 import com.sirahub.service.ApplicationService;
+import com.sirahub.service.DashboardService;
+import com.sirahub.service.PostService;
+import com.sirahub.service.MemberProfileService;
 import com.sirahub.service.SeekerService;
 import com.sirahub.service.ValidationException;
 import com.sirahub.util.SessionUtil;
@@ -24,7 +28,7 @@ import java.util.logging.Logger;
  * AccessFilter lets only Job Seekers in. Everything here belongs to the
  * signed-in user: no address contains the id of a person.
  *
- * GET       /seeker            the seeker's applications
+ * GET       /seeker            the dashboard: profile, recommended vacancies, activity, applications, updates
  * GET, POST /seeker/profile    shows and changes the profile
  * GET       /seeker/cv         downloads the current CV
  * POST      /seeker/cv         uploads a CV, which replaces the current one
@@ -47,6 +51,13 @@ public class SeekerServlet extends HttpServlet {
 
     private final transient SeekerService seekerService = new SeekerService();
     private final transient ApplicationService applicationService = new ApplicationService();
+    private final transient MemberProfileService memberService = new MemberProfileService();
+    private final transient DashboardService dashboardService = new DashboardService();
+    private final transient PostService postService = new PostService();
+
+    private static final int RECOMMENDATIONS = 4;
+    private static final int ACTIVITY = 6;
+    private static final int UPDATES = 3;
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -59,6 +70,19 @@ public class SeekerServlet extends HttpServlet {
                     request.setAttribute("profile", profile);
                     request.setAttribute("applications",
                             applicationService.findPageOfSeeker(userId, WebSupport.number(request, "page")));
+                    // The dashboard: the professional profile, suitable vacancies and recent activity.
+                    MemberProfile member = memberService.find(userId, SessionUtil.currentUser(request));
+                    request.setAttribute("member", member);
+                    request.setAttribute("recommendations",
+                            dashboardService.recommend(userId, member, RECOMMENDATIONS));
+                    request.setAttribute("activity", dashboardService.activity(userId, ACTIVITY));
+                    // The newest updates of the member and their connections, and what just happened to one.
+                    request.setAttribute("updates", postService.latest(userId, UPDATES));
+                    String notice = request.getParameter("notice");
+                    if ("posted".equals(notice) || "deleted".equals(notice)) {
+                        request.setAttribute("postNotice", notice);
+                    }
+                    MemberNav.prepare(request);
                     WebSupport.show(request, response, HOME_VIEW);
                 }
                 case "/seeker/profile" -> showProfile(request, response, seekerService.toForm(profile));

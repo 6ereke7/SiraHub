@@ -20,7 +20,9 @@ import java.util.Map;
 public class JobDAO {
 
     /** A vacancy is visible when it is Open and its deadline has not passed (FR-26). */
-    static final String IS_OPEN = "j.status = 'Open' AND j.deadline >= CURRENT_DATE";
+    /** Public vacancies: approved, before the deadline, of a company that is not suspended (FR-41). */
+    static final String IS_OPEN = "j.status = 'Open' AND j.deadline >= CURRENT_DATE"
+            + " AND EXISTS (SELECT 1 FROM companies oc WHERE oc.company_id = j.company_id AND oc.status = 'Active')";
 
     private static final String FROM_OPEN_JOBS =
             " FROM jobs j"
@@ -315,6 +317,40 @@ public class JobDAO {
         for (int i = 0; i < values.size(); i++) {
             ps.setObject(i + 1, values.get(i));
         }
+    }
+
+    /**
+     * Open vacancies that this Job Seeker has not applied for yet, newest
+     * first, with the minutes since publication. For the recommendations.
+     */
+    public List<Job> findOpenNotAppliedBy(Connection con, int seekerId, int limit) throws SQLException {
+        return findWithAge(con, SELECT_COLUMNS + ", TIMESTAMPDIFF(MINUTE, j.created_at, NOW()) AS minutes_ago"
+                + FROM_OPEN_JOBS
+                + " AND NOT EXISTS (SELECT 1 FROM applications a WHERE a.job_id = j.job_id AND a.seeker_id = ?)"
+                + " ORDER BY j.created_at DESC, j.job_id DESC LIMIT ?", seekerId, limit);
+    }
+
+    /** The newest open vacancies with the minutes since publication. For the activity of a member. */
+    public List<Job> findNewestWithAge(Connection con, int limit) throws SQLException {
+        return findWithAge(con, SELECT_COLUMNS + ", TIMESTAMPDIFF(MINUTE, j.created_at, NOW()) AS minutes_ago"
+                + FROM_OPEN_JOBS + " ORDER BY j.created_at DESC, j.job_id DESC LIMIT ?", limit);
+    }
+
+    private static List<Job> findWithAge(Connection con, String sql, int... values) throws SQLException {
+        List<Job> jobs = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            for (int i = 0; i < values.length; i++) {
+                ps.setInt(i + 1, values[i]);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Job job = map(rs);
+                    job.setMinutesAgo(Math.max(0, rs.getLong("minutes_ago")));
+                    jobs.add(job);
+                }
+            }
+        }
+        return jobs;
     }
 
     private static Job mapFull(ResultSet rs) throws SQLException {
