@@ -82,6 +82,52 @@ public class AdminDAO {
         }
     }
 
+    /** Locks one account for a role change and returns its role, company and whether it is still invited. */
+    public record RoleTarget(int userId, Role role, int companyId, boolean invited, String fullName, String email) {
+    }
+
+    public RoleTarget lockForRole(Connection con, int userId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("SELECT user_id, role, COALESCE(company_id, 0),"
+                + " password_hash LIKE 'invited:%', full_name, email FROM users WHERE user_id = ? FOR UPDATE")) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? new RoleTarget(rs.getInt(1), Role.fromDbValue(rs.getString(2)), rs.getInt(3),
+                        rs.getBoolean(4), rs.getString(5), rs.getString(6)) : null;
+            }
+        }
+    }
+
+    /**
+     * Counts the company's other active Employers who can sign in, locking their rows, so two Admins cannot
+     * each turn one of the last two Employers into an HR Manager at the same moment.
+     */
+    public int countOtherEmployers(Connection con, int companyId, int exceptUserId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("SELECT user_id FROM users WHERE company_id = ?"
+                + " AND role = 'Employer' AND account_status = 'Active' AND password_hash NOT LIKE 'invited:%'"
+                + " AND user_id <> ? FOR UPDATE")) {
+            ps.setInt(1, companyId);
+            ps.setInt(2, exceptUserId);
+            int count = 0;
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    count++;
+                }
+            }
+            return count;
+        }
+    }
+
+    /** Changes the role. The caller has checked the rules and holds the row lock. */
+    public boolean changeRole(Connection con, int userId, Role from, Role to) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(
+                "UPDATE users SET role = ? WHERE user_id = ? AND role = ? AND role <> 'Admin'")) {
+            ps.setString(1, to.getDbValue());
+            ps.setInt(2, userId);
+            ps.setString(3, from.getDbValue());
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     private static final String USER_DETAIL =
             USERS_SELECT + ", u.company_id, u.phone,"
             + " (SELECT COUNT(*) FROM applications a WHERE a.seeker_id = u.user_id) AS applications,"

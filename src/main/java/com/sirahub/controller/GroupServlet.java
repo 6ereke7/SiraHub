@@ -175,6 +175,11 @@ public class GroupServlet extends HttpServlet {
                         response.sendError(HttpServletResponse.SC_NOT_FOUND);
                         return;
                     }
+                    if ("1".equals(request.getHeader("X-SiraHub-Fetch"))) {
+                        // dashboard.js removes the post from the page: no reload.
+                        response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                        return;
+                    }
                     response.sendRedirect(base + "&notice=post-deleted");
                 }
                 default -> response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);

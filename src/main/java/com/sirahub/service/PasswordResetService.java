@@ -121,7 +121,27 @@ public class PasswordResetService {
         }
         String passwordHash = PasswordUtil.hash(password);
         try (Connection con = DBConnection.getConnection()) {
-            return userDAO.finishReset(con, hash(token), passwordHash);
+            con.setAutoCommit(false);
+            try {
+                int userId = 0;
+                try (java.sql.PreparedStatement ps = con.prepareStatement(
+                        "SELECT user_id FROM users WHERE reset_token_hash = ? FOR UPDATE")) {
+                    ps.setString(1, hash(token));
+                    try (java.sql.ResultSet rs = ps.executeQuery()) {
+                        userId = rs.next() ? rs.getInt(1) : 0;
+                    }
+                }
+                boolean done = userDAO.finishReset(con, hash(token), passwordHash);
+                if (done) {
+                    // Whoever knew the old password is signed out everywhere.
+                    new com.sirahub.dao.SecurityDAO().revokeOthers(con, userId, null);
+                }
+                con.commit();
+                return done;
+            } catch (SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
+            }
         }
     }
 

@@ -45,6 +45,7 @@ public class AccountServlet extends HttpServlet {
 
     private final transient AccountService accountService = new AccountService();
     private final transient AuthService authService = new AuthService();
+    private final transient com.sirahub.service.DeviceService deviceService = new com.sirahub.service.DeviceService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -79,6 +80,8 @@ public class AccountServlet extends HttpServlet {
             accountService.changePassword(userId, request.getParameter("currentPassword"),
                     request.getParameter("password"), request.getParameter("confirmPassword"));
             LOG.info("Password changed, user_id=" + userId);
+            // Other devices that knew the old password are signed out; this one stays.
+            deviceService.revokeOthers(request, userId);
             // Switching back to this account from another one keeps working.
             User changed = authService.findWithPassword(userId);
             if (changed != null) {
@@ -162,6 +165,11 @@ public class AccountServlet extends HttpServlet {
         if (cookie != null && RememberMe.userId(cookie) == id) {
             RememberMe.forget(request, response);
         }
+        try {
+            deviceService.signOutHere(request, id);
+        } catch (SQLException e) {
+            throw new ServletException("The device could not be signed out because of a database error.", e);
+        }
         SessionUtil.forget(request, id);
         LOG.info("Signed out of one account, user_id=" + id);
         if (id != current.getUserId()) {
@@ -180,7 +188,7 @@ public class AccountServlet extends HttpServlet {
      *
      * @return true if another account is active now
      */
-    static boolean switchToNext(HttpServletRequest request, AuthService authService) throws ServletException {
+    public static boolean switchToNext(HttpServletRequest request, AuthService authService) throws ServletException {
         SessionUser current = SessionUtil.currentUser(request);
         if (current != null) {
             Presence.leave(current.getUserId());

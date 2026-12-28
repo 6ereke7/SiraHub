@@ -14,7 +14,9 @@ From the project folder:
 mysql -u root -p < db/schema.sql
 ```
 
-This creates the `sirahub_db` database, its 8 tables and the starter data.
+This creates the `sirahub_db` database with all 32 tables and the starter data: the Admin account (without a usable password, see step 4) and the job categories. It adds no sample users, companies, vacancies or applications.
+
+A database created with the current `schema.sql` needs **no migrations**. They are only for a database made with an older version: see "Updating an older database" below.
 
 ## 2. Create a MySQL user for SiraHub (recommended)
 
@@ -106,6 +108,8 @@ copy src\main\resources\sirahub.properties.example src\main\resources\sirahub.pr
 | `upload.dir` | Folder for uploaded CVs: see step 6. |
 | `site.url` | The address people open SiraHub with, for example `http://localhost:8081/SiraHub-1.0-SNAPSHOT`. The link in the email starts with it. |
 
+Email is needed for password reset, email verification, changing the email address (Settings > Security) and HR Manager invitation emails. Without it, the HR Managers page shows the activation link so the Employer can pass it on, and the other pages say that email is not set up. Two-step login works without email: it uses an authenticator app.
+
 To create a Gmail app password, the owner of the mailbox turns on 2-Step Verification for the Google account, opens <https://myaccount.google.com/apppasswords>, creates a password for "SiraHub" and puts it in `mail.password`.
 
 The connection to the mail server is always encrypted. Only for a test server without encryption, add `mail.starttls=false`.
@@ -143,7 +147,7 @@ Without this setting, SiraHub uses the folder `sirahub-uploads` in the home fold
 mvn clean package
 ```
 
-Deploy `target/SiraHub.war` to Tomcat's `webapps` folder, or deploy it from your IDE. Rebuild after changing `db.properties` or `sirahub.properties`, because both files are copied into the WAR.
+Deploy `target/SiraHub-1.0-SNAPSHOT.war` to Tomcat's `webapps` folder (SiraHub then opens at `http://localhost:8080/SiraHub-1.0-SNAPSHOT/`), or deploy it from your IDE. Rebuild after changing `db.properties` or `sirahub.properties`, because both files are copied into the WAR.
 
 ## 8. Start Tomcat and check the log
 
@@ -154,3 +158,25 @@ SiraHub database connection OK: MySQL 8.x.x
 ```
 
 If it shows `SiraHub could not connect to the database`, check that MySQL is running, `db.properties` exists, its three values are correct, and the WAR was rebuilt after the change.
+
+## Updating an older database (migrations)
+
+`db/migrations` holds the changes made to the schema since the first version, one file each. Run them only on a database created with an older `schema.sql`, in order, each one once. A database created with the current `schema.sql` already has all of them.
+
+| Migration | What it adds |
+|---|---|
+| `001_professional_profiles.sql` | Profile education, experience and links |
+| `002_network_messages.sql` | Connections and messages |
+| `003_posts.sql` | Posts, likes and comments |
+| `004_profile_page.sql` | Profile page items, company follows, profile views, post impressions, search appearances |
+| `005_social_messaging.sql` | Reposts, message attachments and replies |
+| `006_settings.sql` | Settings, email verification, hibernate and close account |
+| `007_community.sql` | Member follows, notification preferences, groups and events |
+| `008_admin_history.sql` | Vacancy approval history, Admin activity log, edited posts |
+| `009_account_security.sql` | Email change, two-step login and signed-in devices |
+
+1. Stop Tomcat and **back up the database first**, with the scripts and steps in `db/backup/README.md`.
+2. Apply each file, for example: `mysql -u root -p sirahub_db < db/migrations/001_professional_profiles.sql`, then 002, and so on up to 009.
+3. Build, deploy and start Tomcat (steps 7 and 8).
+
+None of the migrations removes data or inserts sample data.

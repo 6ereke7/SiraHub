@@ -112,6 +112,38 @@ public class AdminToolsService {
         });
     }
 
+    /**
+     * Changes an account between Employer and HR Manager of its company (FR-40), records it and tells the
+     * member. The account row is locked, so a repeated click or another Admin's change finds the new role
+     * and changes nothing. The member's pages change at their next click (AccessFilter reads the role).
+     */
+    public RoleChangePolicy.Result changeUserRole(int adminId, int userId, Role seen, Role to) throws SQLException {
+        if (seen == null || to == null) {
+            return RoleChangePolicy.Result.NOT_ALLOWED;
+        }
+        return inTransaction(con -> {
+            AdminDAO.RoleTarget target = adminDAO.lockForRole(con, userId);
+            if (target == null) {
+                return RoleChangePolicy.Result.MISSING;
+            }
+            int others = target.companyId() > 0 && target.role() == Role.EMPLOYER
+                    ? adminDAO.countOtherEmployers(con, target.companyId(), userId) : 0;
+            RoleChangePolicy.Result result = RoleChangePolicy.check(seen, target.role(), to, target.companyId(),
+                    target.invited(), others);
+            if (result != RoleChangePolicy.Result.OK) {
+                return result;
+            }
+            if (!adminDAO.changeRole(con, userId, target.role(), to)) {
+                return RoleChangePolicy.Result.CHANGED_MEANWHILE;
+            }
+            auditDAO.record(con, adminId, "user.role", Target.USER, userId,
+                    target.fullName() + " (" + target.email() + ")",
+                    target.role().getDbValue() + " → " + to.getDbValue());
+            notificationDAO.insertRoleChanged(con, userId, to);
+            return RoleChangePolicy.Result.OK;
+        });
+    }
+
     // ---------- companies ----------
 
     public Page<CompanyRow> companies(String query, Boolean suspended, int page) throws SQLException {

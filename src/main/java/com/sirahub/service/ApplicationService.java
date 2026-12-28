@@ -106,7 +106,7 @@ public class ApplicationService {
         }
         int id = applicationDAO.insert(con, jobId, seekerId, cvFile, letter);
         String name = userDAO.findById(con, seekerId).getFullName();
-        notificationDAO.insertApplicationNews(con, vacancy.getPostedBy(), seekerId, id, "New application",
+        notificationDAO.insertApplicationNewsForCompany(con, vacancy, seekerId, id, "New application",
                 name + " applied for: " + vacancy.getTitle());
         return id;
     }
@@ -138,9 +138,17 @@ public class ApplicationService {
                 boolean withdrawn = applicationDAO.withdraw(con, seekerId, applicationId);
                 if (withdrawn) {
                     Application application = applicationDAO.findOwn(con, seekerId, applicationId);
-                    notificationDAO.insertApplicationNews(con, application.getEmployerId(), seekerId, applicationId,
-                            "Application withdrawn", application.getSeekerName()
-                            + " withdrew the application for: " + application.getJobTitle());
+                    Job vacancy = jobDAO.findById(con, application.getJobId());
+                    String title = "Application withdrawn";
+                    String message = application.getSeekerName() + " withdrew the application for: "
+                            + application.getJobTitle();
+                    if (vacancy == null) {
+                        notificationDAO.insertApplicationNews(con, application.getEmployerId(), seekerId,
+                                applicationId, title, message);
+                    } else {
+                        notificationDAO.insertApplicationNewsForCompany(con, vacancy, seekerId, applicationId,
+                                title, message);
+                    }
                 }
                 con.commit();
                 return withdrawn;

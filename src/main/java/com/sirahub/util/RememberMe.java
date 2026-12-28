@@ -18,8 +18,9 @@ import javax.crypto.spec.SecretKeySpec;
 /**
  * The "Remember me" cookie: signs a user in again after the session has ended.
  *
- * The cookie holds the user id, the end date and a signature over both and the
- * stored password hash. Nobody can change it or make one without the secret of
+ * The cookie holds the user id, the end date, the token of its signed-in device
+ * (DeviceService) and a signature over these and the stored password hash.
+ * Signing the device out in Settings makes the cookie worthless too. Nobody can change it or make one without the secret of
  * this server, and a new password makes every older cookie worthless. The
  * cookie never contains the password or its hash.
  *
@@ -38,10 +39,12 @@ public final class RememberMe {
     private RememberMe() {
     }
 
-    /** Remembers the user in this browser. The user must have its password hash. */
-    public static void remember(HttpServletRequest request, HttpServletResponse response, User user) {
+    /** Remembers the user in this browser, on the device of this sign-in. The user must have its password hash. */
+    public static void remember(HttpServletRequest request, HttpServletResponse response, User user,
+            String deviceToken) {
         long expires = Instant.now().plus(LIFETIME).getEpochSecond();
-        String value = user.getUserId() + "." + expires + "." + signature(user, expires);
+        String value = user.getUserId() + "." + expires + "." + deviceToken + "."
+                + signature(user, expires, deviceToken);
         response.addCookie(cookie(request, value, (int) LIFETIME.toSeconds()));
     }
 
@@ -68,7 +71,7 @@ public final class RememberMe {
     public static int userId(String value) {
         try {
             String[] parts = value.split("\\.", -1);
-            if (parts.length == 3 && Long.parseLong(parts[1]) > Instant.now().getEpochSecond()) {
+            if (parts.length == 4 && Long.parseLong(parts[1]) > Instant.now().getEpochSecond()) {
                 return Integer.parseInt(parts[0]);
             }
         } catch (NumberFormatException e) {
@@ -85,8 +88,13 @@ public final class RememberMe {
         String[] parts = value.split("\\.", -1);
         // Constant-time comparison, so timing reveals nothing about the signature.
         return MessageDigest.isEqual(
-                signature(user, Long.parseLong(parts[1])).getBytes(StandardCharsets.UTF_8),
-                parts[2].getBytes(StandardCharsets.UTF_8));
+                signature(user, Long.parseLong(parts[1]), parts[2]).getBytes(StandardCharsets.UTF_8),
+                parts[3].getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** The device token in a cookie that {@link #isValid} accepted. */
+    public static String deviceToken(String value) {
+        return value.split("\\.", -1)[2];
     }
 
     private static Cookie cookie(HttpServletRequest request, String value, int maxAge) {
@@ -98,11 +106,11 @@ public final class RememberMe {
         return cookie;
     }
 
-    private static String signature(User user, long expires) {
+    private static String signature(User user, long expires, String deviceToken) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(SECRET, "HmacSHA256"));
-            String text = user.getUserId() + "." + expires + "." + user.getPasswordHash();
+            String text = user.getUserId() + "." + expires + "." + deviceToken + "." + user.getPasswordHash();
             return Base64.getUrlEncoder().withoutPadding()
                     .encodeToString(mac.doFinal(text.getBytes(StandardCharsets.UTF_8)));
         } catch (GeneralSecurityException e) {

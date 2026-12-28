@@ -30,13 +30,14 @@ import java.util.logging.Logger;
  * GET  /register          shows the form
  * POST /register          creates the account, then redirects
  * GET  /register/success  shows the confirmation once
+ * GET, POST /login/two-step  the second step for an account with two-step login: a code from the app
  *
  * A visitor who chose "Apply now" arrives with "job", the id of the vacancy,
  * and comes back to it after login. Only this number is ever passed on, never
  * an address, so nobody can make SiraHub redirect to another site.
  */
 @WebServlet(name = "AuthServlet", 
-        urlPatterns = {"/login", "/logout", "/register", "/register/success"})
+        urlPatterns = {"/login", "/logout", "/register", "/register/success", "/login/two-step"})
 public class AuthServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -45,6 +46,21 @@ public class AuthServlet extends HttpServlet {
     private static final String LOGIN_VIEW = "/WEB-INF/views/auth/login.jsp";
     private static final String REGISTER_VIEW = "/WEB-INF/views/auth/register.jsp";
     private static final String SUCCESS_VIEW = "/WEB-INF/views/auth/register-success.jsp";
+    private static final String TWO_STEP_VIEW = "/WEB-INF/views/auth/two-step.jsp";
+
+    /** Session key of a login whose password was right and that waits for its code. */
+    private static final String PENDING = "sirahub.twoStep";
+    /** A waiting login ends after this many wrong codes, or after this long. */
+    private static final int MAX_CODE_ATTEMPTS = 5;
+    private static final long PENDING_SECONDS = 300;
+
+    /** The password was right; the code from the app is still needed. */
+    private record PendingLogin(int userId, boolean adding, boolean remember, int jobId, long since, int attempts)
+            implements java.io.Serializable {
+        PendingLogin tried() {
+            return new PendingLogin(userId, adding, remember, jobId, since, attempts + 1);
+        }
+    }
 
     /** Session keys for the one-time confirmation shown after registering. */
     private static final String FLASH_REGISTERED_NAME = "sirahub.flash.registeredName";
@@ -54,13 +70,23 @@ public class AuthServlet extends HttpServlet {
     private static final String CHOSEN_JOB = "sirahub.chosenJob";
 
     private final transient AuthService authService = new AuthService();
+    private final transient com.sirahub.service.TwoStepService twoStepService =
+            new com.sirahub.service.TwoStepService();
+    private final transient com.sirahub.service.DeviceService deviceService =
+            new com.sirahub.service.DeviceService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         String path = request.getServletPath();
-        if ("/register/success".equals(path)) {
+        if ("/login/two-step".equals(path)) {
+            if (pending(request) == null) {
+                response.sendRedirect(request.getContextPath() + "/login?notice=twostep");
+            } else {
+                showTwoStep(request, response);
+            }
+        } else if ("/register/success".equals(path)) {
             showSuccess(request, response);
         } else if ("/login".equals(path) && isAddMode(request)) {
             if (isFull(request)) {
@@ -87,6 +113,7 @@ public class AuthServlet extends HttpServlet {
 
         switch (request.getServletPath()) {
             case "/login" -> login(request, response);
+            case "/login/two-step" -> secondStep(request, response);
             case "/logout" -> logout(request, response);
             case "/register" -> register(request, response);
             default -> response.sendRedirect(request.getContextPath() + "/register");
@@ -110,19 +137,15 @@ public class AuthServlet extends HttpServlet {
 
         try {
             User user = authService.login(request.getParameter("email"), request.getParameter("password"));
-            if (adding) {
-                addAccount(request, response, user);
+            if (twoStepService.isOn(user.getUserId())) {
+                // Nobody is signed in yet: the code from the app comes first.
+                request.getSession().setAttribute(PENDING, new PendingLogin(user.getUserId(), adding, remember,
+                        chosenJob(request), java.time.Instant.now().getEpochSecond(), 0));
+                LOG.info("Password right, waiting for the two-step code, user_id=" + user.getUserId());
+                response.sendRedirect(request.getContextPath() + "/login/two-step");
                 return;
             }
-            SessionUtil.signIn(request, user);
-            welcomeBack(request, user);
-            if (remember) {
-                RememberMe.remember(request, response, user);
-            } else {
-                RememberMe.forget(request, response);
-            }
-            LOG.info("Login, user_id=" + user.getUserId());
-            response.sendRedirect(pageAfterLogin(request));
+            finishLogin(request, response, user, adding, remember, chosenJob(request));
 
         } catch (ValidationException e) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -135,13 +158,101 @@ public class AuthServlet extends HttpServlet {
         }
     }
 
+    /** Signs the user in after the password (and the code, if two-step login is on). */
+    private void finishLogin(HttpServletRequest request, HttpServletResponse response, User user, boolean adding,
+            boolean remember, int jobId) throws ServletException, IOException, SQLException {
+        if (adding) {
+            addAccount(request, response, user);
+            return;
+        }
+        SessionUtil.signIn(request, user);
+        welcomeBack(request, user);
+        String device = deviceService.start(request, user.getUserId(), remember);
+        if (remember) {
+            RememberMe.remember(request, response, user, device);
+        } else {
+            RememberMe.forget(request, response);
+        }
+        LOG.info("Login, user_id=" + user.getUserId());
+        if (jobId != 0 && SessionUtil.currentUser(request).isJobSeeker()) {
+            response.sendRedirect(request.getContextPath() + "/seeker/apply?job=" + jobId);
+        } else {
+            response.sendRedirect(startPage(request));
+        }
+    }
+
+    /** The waiting login of this browser, or null if there is none or it is too old. */
+    private static PendingLogin pending(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        Object value = session == null ? null : session.getAttribute(PENDING);
+        if (value instanceof PendingLogin login
+                && java.time.Instant.now().getEpochSecond() - login.since() <= PENDING_SECONDS) {
+            return login;
+        }
+        if (session != null) {
+            session.removeAttribute(PENDING);
+        }
+        return null;
+    }
+
+    /** The second step: the code from the authenticator app, or a recovery code. */
+    private void secondStep(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        PendingLogin login = pending(request);
+        if (login == null) {
+            response.sendRedirect(request.getContextPath() + "/login?notice=twostep");
+            return;
+        }
+        if (!CsrfUtil.isValid(request)) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            request.setAttribute("formError", "error.form.expired");
+            showTwoStep(request, response);
+            return;
+        }
+        try {
+            if (!twoStepService.verifyLogin(login.userId(), request.getParameter("code"))) {
+                PendingLogin tried = login.tried();
+                LOG.info("Wrong two-step code, user_id=" + login.userId());
+                if (tried.attempts() >= MAX_CODE_ATTEMPTS) {
+                    request.getSession().removeAttribute(PENDING);
+                    response.sendRedirect(request.getContextPath() + "/login?notice=twostep-tries");
+                    return;
+                }
+                request.getSession().setAttribute(PENDING, tried);
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                request.setAttribute("errors", java.util.Map.of("code", "error.twostep.code"));
+                showTwoStep(request, response);
+                return;
+            }
+            request.getSession().removeAttribute(PENDING);
+            // Read again: the account may have been blocked in the meantime, and the session needs the hash.
+            User user = authService.findWithPassword(login.userId());
+            if (user == null) {
+                response.sendRedirect(request.getContextPath() + "/login?notice=twostep");
+                return;
+            }
+            finishLogin(request, response, user, login.adding() && SessionUtil.currentUser(request) != null,
+                    login.remember(), login.jobId());
+        } catch (SQLException e) {
+            throw new ServletException("Login failed because of a database error.", e);
+        }
+    }
+
+    private void showTwoStep(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        CsrfUtil.prepareToken(request);
+        LanguageUtil.choose(request, response);
+        noStore(response);
+        request.getRequestDispatcher(TWO_STEP_VIEW).forward(request, response);
+    }
+
     /**
      * Adds another account to this browser session and makes it the active
      * one. The accounts before stay in the list, and "Remember me" stays as it
      * was. A new session is started all the same (SessionUtil.signInKeeping).
      */
     private void addAccount(HttpServletRequest request, HttpServletResponse response, User user)
-            throws ServletException, IOException {
+            throws ServletException, IOException, SQLException {
         if (isFull(request) && SessionUtil.account(request, user.getUserId()) == null) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             request.setAttribute("formError", "account.error.full");
@@ -150,6 +261,7 @@ public class AuthServlet extends HttpServlet {
         }
         SessionUtil.signInKeeping(request, user);
         welcomeBack(request, user);
+        deviceService.start(request, user.getUserId(), false);
         LOG.info("Account added to the session, user_id=" + user.getUserId());
         response.sendRedirect(startPage(request));
     }
@@ -173,7 +285,8 @@ public class AuthServlet extends HttpServlet {
         return SessionUtil.accounts(request).size() >= SessionUtil.MAX_ACCOUNTS;
     }
 
-    private void logout(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    private void logout(HttpServletRequest request, HttpServletResponse response)
+            throws IOException, ServletException {
         SessionUser user = SessionUtil.currentUser(request);
         if (user != null && !CsrfUtil.isValid(request)) {
             response.sendRedirect(startPage(request));
@@ -184,6 +297,12 @@ public class AuthServlet extends HttpServlet {
             Presence.leave(user.getUserId());
         }
         RememberMe.forget(request, response);
+        try {
+            // Every account of this browser is signed out, so none of its devices stays in the list.
+            deviceService.signOutHere(request);
+        } catch (SQLException e) {
+            throw new ServletException("Logout failed because of a database error.", e);
+        }
         SessionUtil.signOut(request);
         // Back to the public homepage.
         response.sendRedirect(request.getContextPath() + "/");

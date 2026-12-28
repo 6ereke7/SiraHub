@@ -1,12 +1,14 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="s" tagdir="/WEB-INF/tags" %>
 <%-- One account (FR-38, FR-39): its details, status buttons, and every status change the Admin recorded on it. --%>
 <fmt:setLocale value="${lang}"/>
 <fmt:setBundle basename="i18n.messages"/>
 <c:set var="pageTitle" value="${account.fullName}"/>
 <c:set var="pageCss" value="admin-tools.css"/>
+<c:set var="pageJs" value="admin.js"/>
 <c:set var="languagePath" value="/admin/user?id=${account.userId}"/>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 
@@ -22,6 +24,8 @@
     <c:choose>
         <c:when test="${param.notice eq 'changed'}"><div class="alert alert--success" role="status"><fmt:message key="admin.users.changed"/></div></c:when>
         <c:when test="${param.notice eq 'unchanged'}"><div class="alert alert--error" role="alert"><fmt:message key="admin.users.unchanged"/></div></c:when>
+        <c:when test="${param.role eq 'OK'}"><div class="alert alert--success" role="status"><fmt:message key="admin.user.role.OK"/></div></c:when>
+        <c:when test="${not empty param.role and fn:contains('SAME NOT_ALLOWED NO_COMPANY INVITED LAST_EMPLOYER CHANGED_MEANWHILE MISSING', param.role)}"><div class="alert alert--error" role="alert"><fmt:message key="admin.user.role.${param.role}"/></div></c:when>
     </c:choose>
 
     <section class="area__panel" aria-labelledby="details-heading">
@@ -59,6 +63,25 @@
                     </c:if>
                 </c:forEach>
             </div>
+        </section>
+    </c:if>
+
+    <c:if test="${not account.admin}">
+        <section class="area__panel" aria-labelledby="role-heading">
+            <h2 id="role-heading"><fmt:message key="admin.user.role.title"/></h2>
+            <c:choose>
+                <c:when test="${not empty otherRole}">
+                    <p class="area__intro"><fmt:message key="admin.user.role.text"/></p>
+                    <form method="post" action="${ctx}/admin/users/role" data-confirm="<fmt:message key='admin.user.role.confirm.${otherRole}'/>">
+                        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                        <input type="hidden" name="id" value="${account.userId}">
+                        <input type="hidden" name="from" value="${account.role}">
+                        <input type="hidden" name="to" value="${otherRole}">
+                        <button type="submit" class="btn btn--line"><fmt:message key="admin.user.role.to.${otherRole}"/></button>
+                    </form>
+                </c:when>
+                <c:otherwise><p class="area__intro"><fmt:message key="admin.user.role.fixed"/></p></c:otherwise>
+            </c:choose>
         </section>
     </c:if>
 

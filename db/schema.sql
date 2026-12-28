@@ -75,6 +75,12 @@ CREATE TABLE users (
     reset_expires     DATETIME      NULL,   -- optional, only for password reset (FR-04)
     verify_token_hash VARCHAR(64)   NULL,   -- open email verification link (SHA-256)
     verify_expires    DATETIME      NULL,
+    pending_email       VARCHAR(100)  NULL,   -- new address, until the link sent to it is opened
+    email_token_hash    VARCHAR(64)   NULL,   -- SHA-256 of that link's token
+    email_token_expires DATETIME      NULL,
+    totp_secret         VARCHAR(64)   NULL,   -- two-step login (authenticator app); NULL while off
+    totp_enabled_at     DATETIME      NULL,
+    totp_last_step      BIGINT        NULL,   -- the last code used, so a code works only once
     created_at        TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at        TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
                                     ON UPDATE CURRENT_TIMESTAMP,
@@ -84,6 +90,7 @@ CREATE TABLE users (
     KEY idx_users_company (company_id),
     KEY idx_users_reset_token (reset_token_hash),
     KEY idx_users_verify_token (verify_token_hash),
+    KEY idx_users_email_token (email_token_hash),
 
     CONSTRAINT fk_users_company
         FOREIGN KEY (company_id) REFERENCES companies (company_id)
@@ -932,3 +939,49 @@ ALTER TABLE posts
     ADD CONSTRAINT fk_posts_group
         FOREIGN KEY (group_id) REFERENCES member_groups (group_id)
         ON DELETE CASCADE ON UPDATE RESTRICT;
+
+-- =============================================================================
+-- Two-step login recovery codes and signed-in devices (migration 009)
+-- =============================================================================
+
+-- One-time recovery codes for two-step login, for when the phone is lost. Only hashes are stored.
+CREATE TABLE user_recovery_codes (
+    code_id     INT          NOT NULL AUTO_INCREMENT,
+    user_id     INT          NOT NULL,
+    code_hash   CHAR(64)     NOT NULL,   -- SHA-256 of the code
+    used_at     DATETIME     NULL,
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (code_id),
+    UNIQUE KEY uq_user_recovery_codes (user_id, code_hash),
+
+    CONSTRAINT fk_user_recovery_codes_user
+        FOREIGN KEY (user_id) REFERENCES users (user_id)
+        ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
+-- Each sign-in on a browser (Settings > Security > Signed-in devices). Signing a device out
+-- sets revoked_at: its session ends at the next click and its "Remember me" cookie stops working.
+CREATE TABLE user_sessions (
+    session_id    INT           NOT NULL AUTO_INCREMENT,
+    user_id       INT           NOT NULL,
+    token_hash    CHAR(64)      NOT NULL,   -- SHA-256 of the token kept in the session and cookie
+    user_agent    VARCHAR(255)  NULL,
+    ip_address    VARCHAR(45)   NULL,
+    remembered    TINYINT(1)    NOT NULL DEFAULT 0,   -- "Remember me" was ticked
+    created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_seen_at  DATETIME      NOT NULL,
+    revoked_at    DATETIME      NULL,
+
+    PRIMARY KEY (session_id),
+    UNIQUE KEY uq_user_sessions_token (token_hash),
+    KEY idx_user_sessions_user (user_id, revoked_at),
+
+    CONSTRAINT fk_user_sessions_user
+        FOREIGN KEY (user_id) REFERENCES users (user_id)
+        ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;

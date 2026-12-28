@@ -99,20 +99,37 @@ public class NotificationDAO {
      */
     private void notifyVacancy(Connection con, Job vacancy, String titleKey, String reason, String page)
             throws SQLException {
+        // The reason (up to 1,000 characters) goes in the TEXT column message, the title (up to 150) in detail.
+        for (int userId : vacancyRecipients(con, vacancy.getCompanyId(), vacancy.getPostedBy())) {
+            insertKeyedJobNews(con, userId, titleKey, reason == null ? "" : reason, vacancy.getTitle(), page);
+        }
+    }
+
+    /** Whoever posted the vacancy (Employer or HR Manager), then the other active Employers of its company. */
+    private java.util.List<Integer> vacancyRecipients(Connection con, int companyId, int postedBy) throws SQLException {
         java.util.List<Integer> recipients = new java.util.ArrayList<>();
-        recipients.add(vacancy.getPostedBy());
+        recipients.add(postedBy);
         try (PreparedStatement ps = con.prepareStatement(VACANCY_RECIPIENTS)) {
-            ps.setInt(1, vacancy.getCompanyId());
-            ps.setInt(2, vacancy.getPostedBy());
+            ps.setInt(1, companyId);
+            ps.setInt(2, postedBy);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     recipients.add(rs.getInt(1));
                 }
             }
         }
-        // The reason (up to 1,000 characters) goes in the TEXT column message, the title (up to 150) in detail.
-        for (int userId : recipients) {
-            insertKeyedJobNews(con, userId, titleKey, reason == null ? "" : reason, vacancy.getTitle(), page);
+        return recipients;
+    }
+
+    /**
+     * An application was sent or withdrawn: tells whoever posted the vacancy and the company's other active
+     * Employers, who can all see the company's applications. An HR Manager's link is changed to the HR page
+     * when they open it (NotificationServlet).
+     */
+    public void insertApplicationNewsForCompany(Connection con, Job vacancy, int seekerId, int applicationId,
+            String title, String message) throws SQLException {
+        for (int userId : vacancyRecipients(con, vacancy.getCompanyId(), vacancy.getPostedBy())) {
+            insertApplicationNews(con, userId, seekerId, applicationId, title, message);
         }
     }
 
@@ -244,6 +261,13 @@ public class NotificationDAO {
         if (preferences.find(con, userId, NotificationTypes.JOBS).email()) {
             com.sirahub.service.NotificationMailer.queue(userId, titleKey, message, detail, page);
         }
+    }
+
+    /** The Admin changed the member's role: the notification opens the new dashboard. */
+    public void insertRoleChanged(Connection con, int userId, com.sirahub.model.Role role) throws SQLException {
+        boolean employer = role == com.sirahub.model.Role.EMPLOYER;
+        insertKeyedJobNews(con, userId, employer ? NotificationTypes.ROLE_EMPLOYER : NotificationTypes.ROLE_HR_MANAGER,
+                "", "", employer ? "/employer" : "/hr");
     }
 
     /** Recruitment news is always shown in SiraHub; it is emailed too if the member chose so. */

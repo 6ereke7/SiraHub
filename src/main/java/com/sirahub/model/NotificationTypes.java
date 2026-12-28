@@ -63,7 +63,13 @@ public final class NotificationTypes {
         TYPE_OF_KEY.put("notify.vacancy.reopened", JOBS);
         TYPE_OF_KEY.put("notify.vacancy.deleted", JOBS);
         TYPE_OF_KEY.put("notify.vacancy.deleted.reason", JOBS);
+        TYPE_OF_KEY.put("notify.account.role.EMPLOYER", JOBS);
+        TYPE_OF_KEY.put("notify.account.role.HR_MANAGER", JOBS);
     }
+
+    /** The Admin changed the account's role (Employer and HR Manager of the same company). */
+    public static final String ROLE_EMPLOYER = "notify.account.role.EMPLOYER";
+    public static final String ROLE_HR_MANAGER = "notify.account.role.HR_MANAGER";
 
     /** Title keys of the "My posts" filter of the notification list. */
     public static final List<String> MY_POST_KEYS = List.of("notify.like", "notify.comment", "notify.reply",

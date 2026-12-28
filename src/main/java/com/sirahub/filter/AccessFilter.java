@@ -64,6 +64,7 @@ public class AccessFilter extends HttpFilter {
 
     private final transient AuthService authService = new AuthService();
     private final transient SettingsService settingsService = new SettingsService();
+    private final transient com.sirahub.service.DeviceService deviceService = new com.sirahub.service.DeviceService();
 
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -82,6 +83,10 @@ public class AccessFilter extends HttpFilter {
         Set<Role> allowedRoles = allowedRoles(path);
         if (allowedRoles != null) {
             checkAccount(request);
+        }
+        if (!checkDevice(request) && allowedRoles != null && SessionUtil.currentUser(request) == null) {
+            response.sendRedirect(request.getContextPath() + "/login?notice=device");
+            return;
         }
 
         SessionUser user = SessionUtil.currentUser(request);
@@ -153,13 +158,44 @@ public class AccessFilter extends HttpFilter {
             User user = authService.findRememberedUser(cookie);
             if (user == null) {
                 RememberMe.forget(request, response);
-            } else {
-                SessionUtil.signIn(request, user);
+                return;
+            }
+            SessionUtil.signIn(request, user);
+            // The cookie's device must not have been signed out in Settings.
+            if (deviceService.resume(request, user.getUserId(), RememberMe.deviceToken(cookie))) {
                 LOG.info("Login with Remember me, user_id=" + user.getUserId());
+            } else {
+                SessionUtil.signOut(request);
+                RememberMe.forget(request, response);
             }
         } catch (SQLException e) {
             // The page can still be shown to a visitor who is not signed in.
             LOG.log(Level.WARNING, "The Remember me cookie could not be checked.", e);
+        }
+    }
+
+    /**
+     * Checks that the active account's device on this browser was not signed out
+     * from another device (Settings > Security > Signed-in devices). If it was,
+     * that account leaves this session; another account of the session may take over.
+     *
+     * @return false if the active account was signed out here
+     */
+    private boolean checkDevice(HttpServletRequest request) throws ServletException {
+        SessionUser user = SessionUtil.currentUser(request);
+        if (user == null) {
+            return true;
+        }
+        try {
+            if (deviceService.check(request, user.getUserId())) {
+                return true;
+            }
+            LOG.info("Device signed out from another device, user_id=" + user.getUserId());
+            SessionUtil.forget(request, user.getUserId());
+            com.sirahub.controller.AccountServlet.switchToNext(request, authService);
+            return false;
+        } catch (SQLException e) {
+            throw new ServletException("The device could not be checked because of a database error.", e);
         }
     }
 

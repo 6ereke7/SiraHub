@@ -5,6 +5,7 @@ import com.sirahub.dao.AuditDAO;
 import com.sirahub.model.AccountStatus;
 import com.sirahub.model.Role;
 import com.sirahub.service.AdminToolsService;
+import com.sirahub.service.RoleChangePolicy;
 import com.sirahub.util.CsrfUtil;
 import com.sirahub.util.LanguageUtil;
 import com.sirahub.util.SessionUtil;
@@ -26,8 +27,10 @@ import java.util.List;
  * GET  /admin/users?q=&role=&status=&page=
  * GET  /admin/user?id=          one account with its details and the Admin actions recorded for it
  * POST /admin/users/status   id, from (the status the Admin saw), to, and the list filters
+ * POST /admin/users/role     id, from (the role the Admin saw), to: Employer and HR Manager only (FR-40)
  */
-@WebServlet(name = "AdminUserServlet", urlPatterns = {"/admin/users", "/admin/user", "/admin/users/status"})
+@WebServlet(name = "AdminUserServlet",
+        urlPatterns = {"/admin/users", "/admin/user", "/admin/users/status", "/admin/users/role"})
 public class AdminUserServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -69,12 +72,17 @@ public class AdminUserServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!"/admin/users/status".equals(request.getServletPath())) {
+        String path = request.getServletPath();
+        if (!"/admin/users/status".equals(path) && !"/admin/users/role".equals(path)) {
             response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
             return;
         }
         if (!CsrfUtil.isValid(request)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        if ("/admin/users/role".equals(path)) {
+            changeRole(request, response);
             return;
         }
         boolean changed;
@@ -96,6 +104,19 @@ public class AdminUserServlet extends HttpServlet {
                 + "notice=" + (changed ? "changed" : "unchanged"));
     }
 
+    private void changeRole(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        int id = AdminTools.number(request, "id");
+        RoleChangePolicy.Result result;
+        try {
+            result = adminTools.changeUserRole(SessionUtil.currentUser(request).getUserId(), id,
+                    role(request.getParameter("from")), role(request.getParameter("to")));
+        } catch (SQLException e) {
+            throw new ServletException("The role could not be changed because of a database error.", e);
+        }
+        response.sendRedirect(request.getContextPath() + "/admin/user?id=" + id + "&role=" + result.name());
+    }
+
     private void showDetail(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         int id = AdminTools.number(request, "id");
@@ -106,6 +127,8 @@ public class AdminUserServlet extends HttpServlet {
                 return;
             }
             request.setAttribute("account", user);
+            // Employer and HR Manager can swap roles; other accounts keep theirs (RoleChangePolicy).
+            request.setAttribute("otherRole", RoleChangePolicy.otherRole(user.getRole()));
             request.setAttribute("actions",
                     adminTools.actions(AuditDAO.Target.USER, id, AdminTools.number(request, "page")));
         } catch (SQLException e) {

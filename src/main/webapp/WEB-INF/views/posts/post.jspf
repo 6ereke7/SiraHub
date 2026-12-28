@@ -66,7 +66,7 @@
             </c:choose> &middot; <a class="post__when" href="${ctx}/posts/view?id=${t.postId}"><s:ago minutes="${t.minutesAgo}"/></a></p>
         </div>
         <c:if test="${p.mine or (t.inGroup and groupManager)}">
-            <form class="post__delete" method="post" action="${ctx}${t.inGroup ? '/groups/post/delete' : '/posts/delete'}" data-confirm="<fmt:message key='${p.repost ? "post.repost.undo.confirm" : "post.delete.confirm"}'/>">
+            <form class="post__delete" method="post" action="${ctx}${t.inGroup ? '/groups/post/delete' : '/posts/delete'}"<c:if test="${t.inGroup}"> data-post-action data-toast="<fmt:message key='groups.notice.post-deleted'/>"</c:if> data-confirm="<fmt:message key='${p.repost ? "post.repost.undo.confirm" : "post.delete.confirm"}'/>">
                 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <c:choose>
                     <c:when test="${t.inGroup}"><input type="hidden" name="id" value="${t.groupId}"><input type="hidden" name="post" value="${p.postId}"></c:when>

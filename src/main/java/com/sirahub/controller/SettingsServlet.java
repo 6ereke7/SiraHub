@@ -6,6 +6,7 @@ import com.sirahub.model.User;
 import com.sirahub.model.UserSettings;
 import com.sirahub.service.AccountClosureService;
 import com.sirahub.service.AuthService;
+import com.sirahub.service.EmailChangeService;
 import com.sirahub.service.EmailVerificationService;
 import com.sirahub.service.MailException;
 import com.sirahub.service.SettingsService;
@@ -45,6 +46,9 @@ import java.util.logging.Logger;
  * GET, POST /settings/data          a copy of the member's data (the POST downloads it)
  * GET, POST /settings/hibernate     hides the account until the next sign-in
  * GET, POST /settings/close         closes a Job Seeker's account
+ * GET, POST /settings/email         changes the email address (a link to the new address confirms it)
+ * GET, POST /settings/two-step      turns two-step login on or off, makes new recovery codes
+ * GET, POST /settings/devices       the devices signed in to the account; signs one or all others out
  */
 @WebServlet(name = "SettingsServlet", urlPatterns = {"/settings", "/settings/*"})
 public class SettingsServlet extends HttpServlet {
@@ -74,6 +78,10 @@ public class SettingsServlet extends HttpServlet {
     private final transient EmailVerificationService verificationService = new EmailVerificationService();
     private final transient AccountClosureService closureService = new AccountClosureService();
     private final transient AuthService authService = new AuthService();
+    private final transient com.sirahub.service.DeviceService deviceService = new com.sirahub.service.DeviceService();
+    private final transient com.sirahub.service.TwoStepService twoStepService = new com.sirahub.service.TwoStepService();
+    private final transient com.sirahub.service.EmailChangeService emailChangeService =
+            new com.sirahub.service.EmailChangeService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -108,6 +116,9 @@ public class SettingsServlet extends HttpServlet {
                 }
                 case "hibernate" -> show(request, response, "hibernate", "hibernate.jsp");
                 case "close" -> show(request, response, "close", "close.jsp");
+                case "email" -> showEmail(request, response, user);
+                case "two-step" -> showTwoStep(request, response, user);
+                case "devices" -> showDevices(request, response, user);
                 default -> {
                     if (SECTIONS.contains(page)) {
                         show(request, response, page, "home.jsp");
@@ -143,7 +154,16 @@ public class SettingsServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/settings/" + page + "?notice=expired");
                 return;
             }
-            show(request, response, page, CHOICES.containsKey(page) ? "choice.jsp" : page + ".jsp");
+            try {
+                switch (page) {
+                    case "email" -> showEmail(request, response, user);
+                    case "two-step" -> showTwoStep(request, response, user);
+                    case "devices" -> showDevices(request, response, user);
+                    default -> show(request, response, page, CHOICES.containsKey(page) ? "choice.jsp" : page + ".jsp");
+                }
+            } catch (SQLException e) {
+                throw new ServletException("The settings could not be loaded because of a database error.", e);
+            }
             return;
         }
         String base = request.getContextPath() + "/settings/" + page;
@@ -170,6 +190,9 @@ public class SettingsServlet extends HttpServlet {
                 case "data" -> download(response, user);
                 case "hibernate" -> hibernate(request, response, user);
                 case "close" -> close(request, response, user);
+                case "email" -> changeEmail(request, response, user, base);
+                case "two-step" -> changeTwoStep(request, response, user, base);
+                case "devices" -> signOutDevices(request, response, user, base);
                 default -> saveChoice(request, response, page, base);
             }
         } catch (SQLException e) {
@@ -190,7 +213,7 @@ public class SettingsServlet extends HttpServlet {
         boolean member = !user.isAdmin();
         return switch (page) {
             case "", "account", "security", "privacy", "name", "verification", "dark-mode", "language",
-                    "email-language", "data" -> true;
+                    "email-language", "data", "email", "two-step", "devices" -> true;
             case "visibility", "notifications", "feed", "active-status", "read-receipts", "hibernate", "close" -> member;
             case "profile-visibility" -> user.isJobSeeker();
             default -> {
@@ -308,6 +331,152 @@ public class SettingsServlet extends HttpServlet {
         }
     }
 
+    // ----- Security: email address, two-step login, signed-in devices --------------------------------
+
+    /** Session key of the secret shown while two-step login is being turned on; saved only once a code matches. */
+    private static final String NEW_SECRET = "sirahub.newTotpSecret";
+
+    private void showEmail(HttpServletRequest request, HttpServletResponse response, SessionUser user)
+            throws ServletException, IOException, SQLException {
+        request.setAttribute("pendingEmail", emailChangeService.pending(user.getUserId()));
+        request.setAttribute("mailAvailable", emailChangeService.isAvailable());
+        show(request, response, "email", "email.jsp");
+    }
+
+    private void changeEmail(HttpServletRequest request, HttpServletResponse response, SessionUser user, String base)
+            throws ServletException, IOException, SQLException {
+        if ("cancel".equals(request.getParameter("action"))) {
+            emailChangeService.cancel(user.getUserId());
+            response.sendRedirect(base + "?notice=cancelled");
+            return;
+        }
+        if (!emailChangeService.isAvailable()) {
+            response.sendRedirect(base + "?notice=unavailable");
+            return;
+        }
+        try {
+            EmailChangeService.Outcome outcome = emailChangeService.request(user.getUserId(),
+                    request.getParameter("email"), request.getParameter("password"), LanguageUtil.current(request));
+            response.sendRedirect(base + "?notice=" + (outcome == EmailChangeService.Outcome.SENT ? "sent" : "wait"));
+        } catch (ValidationException e) {
+            WebSupport.refuse(request, response, e);
+            request.setAttribute("form", Map.of("email", nullToEmpty(request.getParameter("email"))));
+            prepare(request, user, "email");
+            showEmail(request, response, user);
+        } catch (MailException e) {
+            LOG.log(Level.SEVERE, "Email change link not sent, user_id=" + user.getUserId(), e);
+            response.sendRedirect(base + "?notice=failed");
+        }
+    }
+
+    private void showTwoStep(HttpServletRequest request, HttpServletResponse response, SessionUser user)
+            throws ServletException, IOException, SQLException {
+        boolean on = twoStepService.isOn(user.getUserId());
+        request.setAttribute("twoStepOn", on);
+        if (on) {
+            request.setAttribute("codesLeft", twoStepService.codesLeft(user.getUserId()));
+        }
+        Object secret = request.getSession().getAttribute(NEW_SECRET);
+        if (!on && secret instanceof String s && request.getAttribute("recoveryCodes") == null) {
+            request.setAttribute("newSecret", com.sirahub.util.Totp.grouped(s));
+            request.setAttribute("newSecretUri", com.sirahub.util.Totp.uri(s,
+                    settingsService.account(user.getUserId()).getEmail()));
+        }
+        show(request, response, "two-step", "two-step.jsp");
+    }
+
+    private void changeTwoStep(HttpServletRequest request, HttpServletResponse response, SessionUser user,
+            String base) throws ServletException, IOException, SQLException {
+        String action = String.valueOf(request.getParameter("action"));
+        int userId = user.getUserId();
+        try {
+            switch (action) {
+                case "start" -> {
+                    twoStepService.checkPassword(userId, request.getParameter("password"));
+                    request.getSession().setAttribute(NEW_SECRET, com.sirahub.util.Totp.newSecret());
+                    response.sendRedirect(base);
+                }
+                case "confirm" -> {
+                    Object secret = request.getSession().getAttribute(NEW_SECRET);
+                    if (!(secret instanceof String s)) {
+                        response.sendRedirect(base);
+                        return;
+                    }
+                    List<String> codes = twoStepService.enable(userId, s, request.getParameter("code"));
+                    request.getSession().removeAttribute(NEW_SECRET);
+                    LOG.info("Two-step login turned on, user_id=" + userId);
+                    // The codes are shown on this answer only, never stored in plain text.
+                    showCodes(request, response, user, codes, "on");
+                }
+                case "codes" -> {
+                    List<String> codes = twoStepService.replaceCodes(userId, request.getParameter("password"));
+                    LOG.info("New two-step recovery codes, user_id=" + userId);
+                    showCodes(request, response, user, codes, "codes");
+                }
+                case "off" -> {
+                    try {
+                        twoStepService.disable(userId, request.getParameter("offPassword"), request.getParameter("code"));
+                    } catch (ValidationException e) {
+                        // The page has two password fields; this form's is called offPassword.
+                        java.util.Map<String, String> errors = new java.util.HashMap<>(e.getFieldErrors());
+                        if (errors.containsKey("password")) {
+                            errors.put("offPassword", errors.remove("password"));
+                        }
+                        throw new ValidationException(errors);
+                    }
+                    LOG.info("Two-step login turned off, user_id=" + userId);
+                    response.sendRedirect(base + "?notice=off");
+                }
+                case "cancel" -> {
+                    request.getSession().removeAttribute(NEW_SECRET);
+                    response.sendRedirect(base);
+                }
+                default -> response.sendRedirect(base);
+            }
+        } catch (ValidationException e) {
+            WebSupport.refuse(request, response, e);
+            request.setAttribute("failedAction", action);
+            prepare(request, user, "two-step");
+            showTwoStep(request, response, user);
+        }
+    }
+
+    private void showCodes(HttpServletRequest request, HttpServletResponse response, SessionUser user,
+            List<String> codes, String notice) throws ServletException, IOException, SQLException {
+        request.setAttribute("recoveryCodes", codes);
+        request.setAttribute("codesNotice", notice);
+        response.setHeader("Cache-Control", "no-store");
+        prepare(request, user, "two-step");
+        showTwoStep(request, response, user);
+    }
+
+    private void showDevices(HttpServletRequest request, HttpServletResponse response, SessionUser user)
+            throws ServletException, IOException, SQLException {
+        request.setAttribute("devices", deviceService.list(user.getUserId()));
+        request.setAttribute("currentDevice", deviceService.currentId(request, user.getUserId()));
+        show(request, response, "devices", "devices.jsp");
+    }
+
+    private void signOutDevices(HttpServletRequest request, HttpServletResponse response, SessionUser user,
+            String base) throws IOException, SQLException {
+        int userId = user.getUserId();
+        if ("others".equals(request.getParameter("action"))) {
+            int count = deviceService.revokeOthers(request, userId);
+            LOG.info("Signed out of " + count + " other devices, user_id=" + userId);
+            response.sendRedirect(base + "?notice=others");
+            return;
+        }
+        int id = WebSupport.number(request, "id");
+        if (id == deviceService.currentId(request, userId)) {
+            // This browser signs out with the usual Log out button.
+            response.sendRedirect(base);
+            return;
+        }
+        boolean done = deviceService.revoke(userId, id);
+        LOG.info("Device signed out from Settings, user_id=" + userId + ", done=" + done);
+        response.sendRedirect(base + "?notice=" + (done ? "revoked" : "gone"));
+    }
+
     /** The member's data as a JSON file. */
     private void download(HttpServletResponse response, SessionUser user) throws IOException, SQLException {
         response.setContentType("application/json;charset=UTF-8");
@@ -364,6 +533,11 @@ public class SettingsServlet extends HttpServlet {
         String cookie = RememberMe.read(request);
         if (cookie != null && RememberMe.userId(cookie) == user.getUserId()) {
             RememberMe.forget(request, response);
+        }
+        try {
+            deviceService.signOutHere(request, user.getUserId());
+        } catch (SQLException e) {
+            throw new ServletException("The device could not be signed out because of a database error.", e);
         }
         SessionUtil.forget(request, user.getUserId());
         boolean switched = AccountServlet.switchToNext(request, authService);

@@ -68,15 +68,18 @@
         <section class="set__group" aria-labelledby="set-signin">
             <${groupTag} id="set-signin"><fmt:message key="settings.group.signin"/></${groupTag}>
             <ul class="set__rows">
-                <li class="set__row set__row--static"><span class="set__row-text"><span><fmt:message key="settings.row.email"/></span>
-                    <span class="set__value"><c:out value="${account.email}"/> · <fmt:message key="${account.emailVerified ? 'settings.verified' : 'settings.notVerified'}"/></span>
-                    <span class="set__note"><fmt:message key="settings.row.email.note"/></span></span></li>
+                <li><a class="set__row" href="${ctx}/settings/email"><span class="set__row-text"><span><fmt:message key="settings.row.email"/></span>
+                    <span class="set__value"><c:out value="${account.email}"/> · <fmt:message key="${account.emailVerified ? 'settings.verified' : 'settings.notVerified'}"/></span></span>${chevron}</a></li>
                 <c:if test="${not account.emailVerified}">
                     <li><a class="set__row" href="${ctx}/settings/verification"><span class="set__row-text"><span><fmt:message key="settings.row.verification"/></span>
                         <span class="set__value"><fmt:message key="settings.verification.send"/></span></span>${chevron}</a></li>
                 </c:if>
                 <li><a class="set__row" href="${ctx}/account/password"><span class="set__row-text"><span><fmt:message key="settings.row.password"/></span>
                     <span class="set__value"><fmt:message key="settings.row.password.hint"/></span></span>${chevron}</a></li>
+                <li><a class="set__row" href="${ctx}/settings/two-step"><span class="set__row-text"><span><fmt:message key="settings.twostep.title"/></span>
+                    <span class="set__value"><fmt:message key="settings.twostep.hint"/></span></span>${chevron}</a></li>
+                <li><a class="set__row" href="${ctx}/settings/devices"><span class="set__row-text"><span><fmt:message key="settings.devices.title"/></span>
+                    <span class="set__value"><fmt:message key="settings.devices.hint"/></span></span>${chevron}</a></li>
                 <li><a class="set__row" href="${ctx}/account/accounts"><span class="set__row-text"><span><fmt:message key="settings.row.sessions"/></span>
                     <span class="set__value"><fmt:message key="settings.row.accounts.count"><fmt:param value="${fn:length(sessionAccounts)}"/></fmt:message></span></span>${chevron}</a></li>
             </ul>

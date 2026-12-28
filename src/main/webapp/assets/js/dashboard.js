@@ -213,9 +213,18 @@
             credentials: "same-origin"
         }).then(function (response) {
             if (response.status === 204) {
+                // A deleted group post: the next post (or the page heading) takes the focus.
+                var next = card.nextElementSibling || card.previousElementSibling;
                 card.remove();
                 if (repost) {
                     afterRepost(repost, null, null);
+                } else if (action.hasAttribute("data-toast")) {
+                    say(action.getAttribute("data-toast"));
+                    var target = next && next.matches("[data-post]") ? next : document.querySelector("main h1");
+                    if (target) {
+                        target.setAttribute("tabindex", "-1");
+                        target.focus();
+                    }
                 }
                 return null;
             }

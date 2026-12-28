@@ -20,6 +20,7 @@ public final class SessionUtil {
     private static final String SESSION_KEY = "sirahub.user";
     private static final String ACCOUNTS_KEY = "sirahub.accounts";
     private static final String SETTINGS_KEY = "sirahub.settings";
+    private static final String DEVICES_KEY = "sirahub.devices";
 
     /** The most accounts one browser session can hold, the active one included. */
     public static final int MAX_ACCOUNTS = 5;
@@ -46,6 +47,7 @@ public final class SessionUtil {
      */
     public static void signInKeeping(HttpServletRequest request, User user) {
         List<SavedAccount> kept = new ArrayList<>(accounts(request));
+        java.util.Map<Integer, String> devices = deviceMap(request);
         SavedAccount account = SavedAccount.of(user);
         int index = indexOf(kept, user.getUserId());
         if (index >= 0) {
@@ -56,6 +58,8 @@ public final class SessionUtil {
         signOut(request);
         refresh(request, user);
         store(request, kept);
+        // Each account keeps the device token of its own sign-in.
+        request.getSession(true).setAttribute(DEVICES_KEY, devices);
     }
 
     /** Stores the latest name and role of the user in the session. */
@@ -88,6 +92,38 @@ public final class SessionUtil {
             accounts.remove(index);
             store(request, accounts);
         }
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            java.util.Map<Integer, String> devices = deviceMap(request);
+            devices.remove(userId);
+            session.setAttribute(DEVICES_KEY, devices);
+        }
+    }
+
+    /** Keeps the token of the account's sign-in on this browser (DeviceService). */
+    public static void storeDevice(HttpServletRequest request, int userId, String token) {
+        java.util.Map<Integer, String> devices = deviceMap(request);
+        devices.put(userId, token);
+        request.getSession(true).setAttribute(DEVICES_KEY, devices);
+    }
+
+    /** The token of the account's sign-in on this browser, or null. */
+    public static String device(HttpServletRequest request, int userId) {
+        return deviceMap(request).get(userId);
+    }
+
+    /** The tokens of every account signed into in this session. */
+    public static java.util.Collection<String> devices(HttpServletRequest request) {
+        return deviceMap(request).values();
+    }
+
+    /** A copy of the session's map from account to device token; changes need setAttribute. */
+    @SuppressWarnings("unchecked")
+    private static java.util.Map<Integer, String> deviceMap(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        Object devices = session == null ? null : session.getAttribute(DEVICES_KEY);
+        return devices instanceof java.util.Map<?, ?> map ? new java.util.HashMap<>((java.util.Map<Integer, String>) map)
+                : new java.util.HashMap<>();
     }
 
     /** Ends the session and everything stored in it, every account included. */

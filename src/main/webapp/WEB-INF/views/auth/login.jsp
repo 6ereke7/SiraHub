@@ -57,6 +57,9 @@
             <c:when test="${addMode and param.notice eq 'again'}">
                 <div class="alert alert--error" role="alert"><fmt:message key="account.notice.again"/></div>
             </c:when>
+            <c:when test="${param.notice eq 'device' or param.notice eq 'twostep' or param.notice eq 'twostep-tries'}">
+                <div class="alert alert--error" role="alert"><fmt:message key="login.notice.${param.notice}"/></div>
+            </c:when>
             <c:when test="${param.notice eq 'required'}">
                 <div class="alert alert--error" role="alert"><fmt:message key="${chosenJob gt 0 ? 'login.notice.apply' : 'login.notice.required'}"/></div>
             </c:when>
