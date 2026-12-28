@@ -151,7 +151,19 @@ public class HRManagerService {
         }
         String passwordHash = PasswordUtil.hash(password);
         try (Connection con = DBConnection.getConnection()) {
-            return userDAO.finishInvite(con, PasswordResetService.hash(token), passwordHash);
+            int userId = 0;
+            try (java.sql.PreparedStatement ps = con.prepareStatement(
+                    "SELECT user_id FROM users WHERE reset_token_hash = ?")) {
+                ps.setString(1, PasswordResetService.hash(token));
+                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                    userId = rs.next() ? rs.getInt(1) : 0;
+                }
+            }
+            boolean done = userDAO.finishInvite(con, PasswordResetService.hash(token), passwordHash);
+            if (done) {
+                AccountEvents.record(con, userId, "activated");
+            }
+            return done;
         }
     }
 

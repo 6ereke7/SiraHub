@@ -405,6 +405,7 @@ public class SettingsServlet extends HttpServlet {
                     List<String> codes = twoStepService.enable(userId, s, request.getParameter("code"));
                     request.getSession().removeAttribute(NEW_SECRET);
                     LOG.info("Two-step login turned on, user_id=" + userId);
+                    com.sirahub.service.AccountEvents.record(userId, "twostep.on");
                     // The codes are shown on this answer only, never stored in plain text.
                     showCodes(request, response, user, codes, "on");
                 }
@@ -425,6 +426,7 @@ public class SettingsServlet extends HttpServlet {
                         throw new ValidationException(errors);
                     }
                     LOG.info("Two-step login turned off, user_id=" + userId);
+                    com.sirahub.service.AccountEvents.record(userId, "twostep.off");
                     response.sendRedirect(base + "?notice=off");
                 }
                 case "cancel" -> {
@@ -463,6 +465,9 @@ public class SettingsServlet extends HttpServlet {
         if ("others".equals(request.getParameter("action"))) {
             int count = deviceService.revokeOthers(request, userId);
             LOG.info("Signed out of " + count + " other devices, user_id=" + userId);
+            if (count > 0) {
+                com.sirahub.service.AccountEvents.record(userId, "device.signout");
+            }
             response.sendRedirect(base + "?notice=others");
             return;
         }
@@ -474,6 +479,9 @@ public class SettingsServlet extends HttpServlet {
         }
         boolean done = deviceService.revoke(userId, id);
         LOG.info("Device signed out from Settings, user_id=" + userId + ", done=" + done);
+        if (done) {
+            com.sirahub.service.AccountEvents.record(userId, "device.signout");
+        }
         response.sendRedirect(base + "?notice=" + (done ? "revoked" : "gone"));
     }
 
@@ -501,6 +509,7 @@ public class SettingsServlet extends HttpServlet {
             return;
         }
         LOG.info("Account hibernated, user_id=" + user.getUserId());
+        com.sirahub.service.AccountEvents.record(user.getUserId(), "account.hibernated");
         leave(request, response, user, "hibernated");
     }
 
@@ -524,6 +533,7 @@ public class SettingsServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_CONFLICT);
             return;
         }
+        com.sirahub.service.AccountEvents.record(user.getUserId(), "account.closed");
         leave(request, response, user, "closed");
     }
 

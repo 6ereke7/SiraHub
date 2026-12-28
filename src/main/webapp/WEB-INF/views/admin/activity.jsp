@@ -14,6 +14,7 @@
     <p class="area__back"><a href="${ctx}/admin"><fmt:message key="approval.back.admin"/></a></p>
     <h1><fmt:message key="admin.activity.title"/></h1>
     <p class="area__intro"><fmt:message key="admin.activity.intro"/></p>
+    <p class="area__intro"><a href="${ctx}/admin/users/activity"><fmt:message key="admin.events.link"/></a></p>
     <c:if test="${idFilter gt 0}">
         <div class="alert alert--success" role="status"><fmt:message key="admin.activity.one.${typeFilter}"><fmt:param value="${idFilter}"/></fmt:message>
             <a href="${ctx}/admin/activity"><fmt:message key="admin.activity.showAll"/></a></div>

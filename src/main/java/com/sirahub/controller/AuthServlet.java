@@ -174,6 +174,7 @@ public class AuthServlet extends HttpServlet {
             RememberMe.forget(request, response);
         }
         LOG.info("Login, user_id=" + user.getUserId());
+        com.sirahub.service.AccountEvents.record(user.getUserId(), "login");
         if (jobId != 0 && SessionUtil.currentUser(request).isJobSeeker()) {
             response.sendRedirect(request.getContextPath() + "/seeker/apply?job=" + jobId);
         } else {
@@ -213,6 +214,7 @@ public class AuthServlet extends HttpServlet {
             if (!twoStepService.verifyLogin(login.userId(), request.getParameter("code"))) {
                 PendingLogin tried = login.tried();
                 LOG.info("Wrong two-step code, user_id=" + login.userId());
+                com.sirahub.service.AccountEvents.record(login.userId(), "twostep.failed");
                 if (tried.attempts() >= MAX_CODE_ATTEMPTS) {
                     request.getSession().removeAttribute(PENDING);
                     response.sendRedirect(request.getContextPath() + "/login?notice=twostep-tries");
@@ -263,6 +265,7 @@ public class AuthServlet extends HttpServlet {
         welcomeBack(request, user);
         deviceService.start(request, user.getUserId(), false);
         LOG.info("Account added to the session, user_id=" + user.getUserId());
+        com.sirahub.service.AccountEvents.record(user.getUserId(), "login");
         response.sendRedirect(startPage(request));
     }
 
@@ -294,6 +297,7 @@ public class AuthServlet extends HttpServlet {
         }
         if (user != null) {
             LOG.info("Logout, user_id=" + user.getUserId());
+            com.sirahub.service.AccountEvents.record(user.getUserId(), "logout");
             Presence.leave(user.getUserId());
         }
         RememberMe.forget(request, response);
@@ -337,6 +341,7 @@ public class AuthServlet extends HttpServlet {
                     request.getParameter("terms") != null));
 
             LOG.info("New " + user.getRole().getDbValue() + " registered, user_id=" + user.getUserId());
+            com.sirahub.service.AccountEvents.record(user.getUserId(), "registered");
 
             // Post/Redirect/Get: refreshing the next page cannot submit the form again.
             request.getSession().setAttribute(FLASH_REGISTERED_NAME, user.getFullName());

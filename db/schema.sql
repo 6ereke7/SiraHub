@@ -1,6 +1,6 @@
 -- =============================================================================
--- SireHub - Online Job Recruitment and Employment Management System
--- schema.sql : creates the database, all 21 tables and the starter data
+-- SiraHub - Online Job Recruitment and Employment Management System
+-- schema.sql : creates the database, all 34 tables and the starter data
 --
 --
 -- Full description of every table and column: DOC/dbschema.md
@@ -982,6 +982,49 @@ CREATE TABLE user_sessions (
     CONSTRAINT fk_user_sessions_user
         FOREIGN KEY (user_id) REFERENCES users (user_id)
         ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
+-- Sign-ins and account changes of every member, for the Admin's account activity log (FR-44).
+-- Rows are only added, never changed. Passwords, codes and tokens are never stored here.
+CREATE TABLE account_events (
+    event_id    INT           NOT NULL AUTO_INCREMENT,
+    user_id     INT           NOT NULL,
+    event       VARCHAR(40)   NOT NULL,   -- for example login, login.failed, password.changed
+    ip_address  VARCHAR(45)   NULL,
+    user_agent  VARCHAR(255)  NULL,
+    created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (event_id),
+    KEY idx_account_events_user (user_id, created_at),
+    KEY idx_account_events_time (event, created_at),
+
+    CONSTRAINT fk_account_events_user
+        FOREIGN KEY (user_id) REFERENCES users (user_id)
+        ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
+-- Announcements the Admin sends to all members or to one role (FR-45). Each member it reaches
+-- also gets a notification; this row keeps the announcement itself and who sent it.
+CREATE TABLE announcements (
+    announcement_id  INT                                                 NOT NULL AUTO_INCREMENT,
+    admin_id         INT                                                 NULL,
+    admin_name       VARCHAR(100)                                        NOT NULL,   -- kept if the account goes
+    audience         ENUM('All', 'Job Seeker', 'Employer', 'HR Manager') NOT NULL,
+    subject          VARCHAR(150)                                        NOT NULL,
+    message          TEXT                                                NOT NULL,
+    recipients       INT                                                 NOT NULL DEFAULT 0,
+    created_at       TIMESTAMP                                           NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (announcement_id),
+    KEY idx_announcements_audience (audience, created_at),
+
+    CONSTRAINT fk_announcements_admin
+        FOREIGN KEY (admin_id) REFERENCES users (user_id)
+        ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci;

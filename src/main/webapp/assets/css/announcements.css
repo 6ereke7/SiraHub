@@ -1,0 +1,8 @@
+/* Announcements pages (FR-45): the Employer area design unchanged, plus line breaks kept in the text. */
+@import url("admin-tools.css");
+
+.announcement__text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    margin: 0.5rem 0 0;
+}

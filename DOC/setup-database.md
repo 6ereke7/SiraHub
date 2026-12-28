@@ -14,7 +14,7 @@ From the project folder:
 mysql -u root -p < db/schema.sql
 ```
 
-This creates the `sirahub_db` database with all 32 tables and the starter data: the Admin account (without a usable password, see step 4) and the job categories. It adds no sample users, companies, vacancies or applications.
+This creates the `sirahub_db` database with all 34 tables and the starter data: the Admin account (without a usable password, see step 4) and the job categories. It adds no sample users, companies, vacancies or applications.
 
 A database created with the current `schema.sql` needs **no migrations**. They are only for a database made with an older version: see "Updating an older database" below.
 
@@ -174,9 +174,10 @@ If it shows `SiraHub could not connect to the database`, check that MySQL is run
 | `007_community.sql` | Member follows, notification preferences, groups and events |
 | `008_admin_history.sql` | Vacancy approval history, Admin activity log, edited posts |
 | `009_account_security.sql` | Email change, two-step login and signed-in devices |
+| `010_activity_announcements.sql` | Account activity log and Admin announcements |
 
 1. Stop Tomcat and **back up the database first**, with the scripts and steps in `db/backup/README.md`.
-2. Apply each file, for example: `mysql -u root -p sirahub_db < db/migrations/001_professional_profiles.sql`, then 002, and so on up to 009.
+2. Apply each file, for example: `mysql -u root -p sirahub_db < db/migrations/001_professional_profiles.sql`, then 002, and so on up to 010.
 3. Build, deploy and start Tomcat (steps 7 and 8).
 
 None of the migrations removes data or inserts sample data.

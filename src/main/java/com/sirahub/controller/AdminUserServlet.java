@@ -28,15 +28,18 @@ import java.util.List;
  * GET  /admin/user?id=          one account with its details and the Admin actions recorded for it
  * POST /admin/users/status   id, from (the status the Admin saw), to, and the list filters
  * POST /admin/users/role     id, from (the role the Admin saw), to: Employer and HR Manager only (FR-40)
+ * GET  /admin/users/activity?q=&event=&user=&page=   sign-ins and account changes of members (FR-44)
  */
 @WebServlet(name = "AdminUserServlet",
-        urlPatterns = {"/admin/users", "/admin/user", "/admin/users/status", "/admin/users/role"})
+        urlPatterns = {"/admin/users", "/admin/user", "/admin/users/status", "/admin/users/role",
+                "/admin/users/activity"})
 public class AdminUserServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
     private static final String VIEW = "/WEB-INF/views/admin/users.jsp";
     private static final String DETAIL_VIEW = "/WEB-INF/views/admin/user.jsp";
+    private static final String EVENTS_VIEW = "/WEB-INF/views/admin/account-activity.jsp";
 
     private final transient AdminToolsService adminTools = new AdminToolsService();
 
@@ -45,6 +48,10 @@ public class AdminUserServlet extends HttpServlet {
             throws ServletException, IOException {
         if ("/admin/user".equals(request.getServletPath())) {
             showDetail(request, response);
+            return;
+        }
+        if ("/admin/users/activity".equals(request.getServletPath())) {
+            showEvents(request, response);
             return;
         }
         if (!"/admin/users".equals(request.getServletPath())) {
@@ -115,6 +122,37 @@ public class AdminUserServlet extends HttpServlet {
             throw new ServletException("The role could not be changed because of a database error.", e);
         }
         response.sendRedirect(request.getContextPath() + "/admin/user?id=" + id + "&role=" + result.name());
+    }
+
+    /** The account activity log: newest first, by member, kind of event or one account. */
+    private void showEvents(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String query = AdminTools.text(request, "q");
+        String event = request.getParameter("event");
+        if (event == null || !com.sirahub.dao.AccountEventDAO.EVENTS.contains(event)) {
+            event = null;
+        }
+        int userId = Math.max(0, AdminTools.number(request, "user"));
+        try {
+            if (userId > 0) {
+                AdminDAO.UserRow account = adminTools.user(userId);
+                if (account == null) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                    return;
+                }
+                request.setAttribute("account", account);
+            }
+            request.setAttribute("events", com.sirahub.service.AccountEvents.find(query, event, userId,
+                    AdminTools.number(request, "page")));
+        } catch (SQLException e) {
+            throw new ServletException("The account activity could not be loaded because of a database error.", e);
+        }
+        request.setAttribute("q", query);
+        request.setAttribute("eventFilter", event == null ? "" : event);
+        request.setAttribute("userFilter", userId);
+        request.setAttribute("eventTypes", com.sirahub.dao.AccountEventDAO.EVENTS);
+        LanguageUtil.choose(request, response);
+        request.getRequestDispatcher(EVENTS_VIEW).forward(request, response);
     }
 
     private void showDetail(HttpServletRequest request, HttpServletResponse response)

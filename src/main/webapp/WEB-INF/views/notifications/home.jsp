@@ -63,7 +63,8 @@
             <div class="ntf__head">
                 <div>
                     <h1 id="note-heading"><fmt:message key="note.title"/></h1>
-                    <p class="ntf__count"><fmt:message key="note.count"><fmt:param value="${counts.notifications}"/></fmt:message></p>
+                    <p class="ntf__count"><fmt:message key="note.count"><fmt:param value="${counts.notifications}"/></fmt:message>
+                        · <a href="${ctx}${currentUser.admin ? '/admin/announcements' : '/announcements'}"><fmt:message key="announcements.title"/></a></p>
                 </div>
                 <c:if test="${counts.notifications gt 0}">
                     <form method="post" action="${ctx}/notifications/read-all">

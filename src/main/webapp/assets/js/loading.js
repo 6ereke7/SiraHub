@@ -2,7 +2,7 @@
 (function () {
     "use strict";
 
-    var VISIBLE = 5000;   // From the moment the screen appears. If the page is slower, it loads on behind.
+    var VISIBLE = 4000;   // From the moment the screen appears. If the page is slower, it loads on behind.
     var FILLED = 4700;    // The ring is full a moment before the screen goes.
 
     var page = document.documentElement;

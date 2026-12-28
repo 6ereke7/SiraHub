@@ -57,7 +57,8 @@ public class AccessFilter extends HttpFilter {
             Map.entry("/groups", Set.of(Role.JOB_SEEKER, Role.EMPLOYER, Role.HR_MANAGER)),
             Map.entry("/events", Set.of(Role.JOB_SEEKER, Role.EMPLOYER, Role.HR_MANAGER)),
             Map.entry("/help", Set.of(Role.values())),
-            Map.entry("/settings", Set.of(Role.values())));
+            Map.entry("/settings", Set.of(Role.values())),
+            Map.entry("/announcements", Set.of(Role.values())));
 
     /** The vacancy in the address of the form to apply. Only digits, because it goes into another address. */
     private static final Pattern JOB_PARAMETER = Pattern.compile("(?:^|&)job=([0-9]{1,9})(?:&|$)");
@@ -68,6 +69,17 @@ public class AccessFilter extends HttpFilter {
 
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
+        // The address and browser of this request, for the account activity log (FR-44).
+        com.sirahub.service.AccountEvents.begin(request);
+        try {
+            filter(request, response, chain);
+        } finally {
+            com.sirahub.service.AccountEvents.end();
+        }
+    }
+
+    private void filter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
 
         String path = path(request);
@@ -164,6 +176,7 @@ public class AccessFilter extends HttpFilter {
             // The cookie's device must not have been signed out in Settings.
             if (deviceService.resume(request, user.getUserId(), RememberMe.deviceToken(cookie))) {
                 LOG.info("Login with Remember me, user_id=" + user.getUserId());
+                com.sirahub.service.AccountEvents.record(user.getUserId(), "login.remembered");
             } else {
                 SessionUtil.signOut(request);
                 RememberMe.forget(request, response);

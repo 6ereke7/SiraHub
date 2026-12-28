@@ -166,6 +166,10 @@ public class AuthService {
 
         if (user == null || !passwordMatches) {
             errors.put(FORM, "error.login.wrong");
+            if (user != null) {
+                // A wrong password for a real account goes into the account activity log (FR-44).
+                AccountEvents.record(user.getUserId(), "login.failed");
+            }
         } else if (user.getAccountStatus() == AccountStatus.BLOCKED) {
             errors.put(FORM, "error.login.blocked");
         } else if (user.getAccountStatus() != AccountStatus.ACTIVE) {

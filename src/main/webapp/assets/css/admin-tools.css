@@ -67,3 +67,33 @@
     z-index: 1;
     grid-column: 1 / -1;
 }
+
+/* The Admin's report table (FR-48): scrolls sideways on small screens instead of the page. */
+.report-table {
+    margin-top: 1rem;
+    overflow-x: auto;
+}
+
+.report-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.report-table th,
+.report-table td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid #e3e6ea;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.report-table th:first-child,
+.report-table td:nth-child(2) {
+    text-align: left;
+}
+
+.report-table tbody th {
+    font-weight: 600;
+    white-space: normal;
+}

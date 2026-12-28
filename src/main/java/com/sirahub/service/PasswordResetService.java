@@ -135,6 +135,7 @@ public class PasswordResetService {
                 if (done) {
                     // Whoever knew the old password is signed out everywhere.
                     new com.sirahub.dao.SecurityDAO().revokeOthers(con, userId, null);
+                    AccountEvents.record(con, userId, "password.reset");
                 }
                 con.commit();
                 return done;

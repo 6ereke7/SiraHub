@@ -141,6 +141,7 @@ public class EmailChangeService {
                 con.commit();
                 if (result == EmailChange.CHANGED) {
                     LOG.info("Email address changed, user_id=" + target.userId());
+                    AccountEvents.record(target.userId(), "email.changed");
                 }
                 return result;
             } catch (SQLException | RuntimeException e) {

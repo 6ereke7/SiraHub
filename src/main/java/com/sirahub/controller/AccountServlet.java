@@ -80,6 +80,7 @@ public class AccountServlet extends HttpServlet {
             accountService.changePassword(userId, request.getParameter("currentPassword"),
                     request.getParameter("password"), request.getParameter("confirmPassword"));
             LOG.info("Password changed, user_id=" + userId);
+            com.sirahub.service.AccountEvents.record(userId, "password.changed");
             // Other devices that knew the old password are signed out; this one stays.
             deviceService.revokeOthers(request, userId);
             // Switching back to this account from another one keeps working.

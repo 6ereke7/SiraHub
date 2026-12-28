@@ -3,7 +3,7 @@
 **Project:** Online Job Recruitment and Employment Management System
 **Database:** MySQL 8.0.16 or later (character set `utf8mb4`, collation `utf8mb4_unicode_ci`)
 
-> **Note:** this document describes the 8 core tables of the first version. The current `db/schema.sql` has 32 tables: these 8 and 24 more added by migrations 001 to 009 (profiles, network and messages, posts, settings, groups and events, Admin history, and account security). `db/schema.sql` and the comments in `db/migrations` describe them; `DOC/setup-database.md` lists the migrations.
+> **Note:** this document describes the 8 core tables of the first version. The current `db/schema.sql` has 34 tables: these 8 and 26 more added by migrations 001 to 010 (profiles, network and messages, posts, settings, groups and events, Admin history, account security, the account activity log and Admin announcements). `db/schema.sql` and the comments in `db/migrations` describe them; `DOC/setup-database.md` lists the migrations.
 
 The first version had 8 tables. All four roles (Admin, Job Seeker, Employer, HR Manager) share one `users` table for accounts. Job Seekers have an extra row in `seeker_profiles`. Each user belongs to at most one company.
 

@@ -92,6 +92,12 @@
         <c:set var="actionsType" value="USER"/><c:set var="actionsId" value="${account.userId}"/>
         <%@ include file="/WEB-INF/views/admin/actions.jspf" %>
     </section>
+
+    <section class="area__panel" aria-labelledby="events-heading">
+        <h2 id="events-heading"><fmt:message key="admin.events.ofUser"/></h2>
+        <p class="area__intro"><fmt:message key="admin.events.ofUser.intro"/></p>
+        <a class="btn btn--line" href="${ctx}/admin/users/activity?user=${account.userId}"><fmt:message key="admin.events.open"/></a>
+    </section>
 </div>
 
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>
