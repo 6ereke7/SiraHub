@@ -4,7 +4,9 @@ SiraHub reads database settings from `src/main/resources/db.properties`. That fi
 
 For a new checkout: copy `src/main/resources/db.properties.example` to `src/main/resources/db.properties`, then change the values for your MySQL server. The MySQL driver is packaged inside the WAR, so there is no Tomcat `setenv` file and no driver jar to copy into Tomcat.
 
-**Requirements:** JDK 21, Apache Tomcat 10.1, MySQL 8 (8.0 or 8.4), Maven.
+**Requirements:** JDK 21, Apache Tomcat 10.1, MySQL 8 (8.0 or 8.4), Maven 3.9 or newer.
+
+A shorter Windows walk-through for a first installation is [`INSTALL.md`](INSTALL.md).
 
 ## 1. Create the database
 
@@ -12,6 +14,12 @@ From the project folder:
 
 ```
 mysql -u root -p < db/schema.sql
+```
+
+In Windows PowerShell, `<` does not work and `mysql.exe` is usually not on the PATH. Use:
+
+```powershell
+& 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe' -u root -p --default-character-set=utf8mb4 -e "source db/schema.sql"
 ```
 
 This creates the `sirahub_db` database with all 34 tables and the starter data: the Admin account (without a usable password, see step 4) and the job categories. It adds no sample users, companies, vacancies or applications.
@@ -175,6 +183,8 @@ If it shows `SiraHub could not connect to the database`, check that MySQL is run
 | `008_admin_history.sql` | Vacancy approval history, Admin activity log, edited posts |
 | `009_account_security.sql` | Email change, two-step login and signed-in devices |
 | `010_activity_announcements.sql` | Account activity log and Admin announcements |
+
+To see whether a database needs them, count its tables: `SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'sirahub_db';`. The current version has 34. A database from the first version has 8 and needs all ten migrations; the current code does not run on it until they are applied.
 
 1. Stop Tomcat and **back up the database first**, with the scripts and steps in `db/backup/README.md`.
 2. Apply each file, for example: `mysql -u root -p sirahub_db < db/migrations/001_professional_profiles.sql`, then 002, and so on up to 010.

@@ -10,7 +10,7 @@ The full project documents are in [`DOC/`](DOC/). Start with [`DOC/about.md`](DO
 
 | Role | How the account is made | What they can do |
 |---|---|---|
-| **Job Seeker** | Registers on the public registration page | Builds a profile (education, experience, links, photo), uploads a CV, searches and filters open vacancies, applies with the CV and a cover letter, follows the status of each application, withdraws an application, sees interviews, posts and reposts (with a **My Posts** collection), connects and messages other members, joins groups and events. |
+| **Job Seeker** | Registers on the public registration page | Builds a profile (education, experience, links, photo), uploads a CV, searches open vacancies and filters them by category, location, employment type and salary range, applies with the CV and a cover letter, follows the status of each application, withdraws an application, sees interviews, posts and reposts (with a **My Posts** collection), connects and messages other members, joins groups and events. |
 | **Employer** | Registers on the public registration page and creates the company profile | Edits the company profile, posts vacancies (each one waits for Admin approval), edits and closes them, reads the applications to the company's vacancies (read-only), sees reports by date range, and adds HR Managers to the company by email invitation. |
 | **HR Manager** | Cannot register. The Employer invites them. They open the activation link and choose their own password. | Reviews applications, CVs and cover letters of their own company only, shortlists or rejects them, schedules, reschedules and cancels interviews, records evaluations and final decisions (Selected, Rejected, On Hold), sends announcements to applicants, and sees reports by date range. |
 | **Admin** | Created by `db/schema.sql`. The password is set privately for each installation (see the setup guide). | Sees the dashboard figures, approves or rejects vacancies, closes, reopens and deletes vacancies (the approval history is kept), manages user accounts (search, activate, deactivate, block, and change between Employer and HR Manager), suspends and reactivates companies, manages job categories, sends announcements to all members or to one role, reads the Admin activity log and the account activity log (sign-ins and account changes), and sees reports on all companies by date range. |
@@ -26,12 +26,16 @@ Every member can also manage **Settings**: language, dark mode, notification cho
 
 ## Quick start (new database)
 
+**Installing on Windows for the first time, or evaluating the project?** Follow the step-by-step [`DOC/INSTALL.md`](DOC/INSTALL.md), then [`DOC/evaluation-checklist.md`](DOC/evaluation-checklist.md). The short version for experienced users:
+
 ```sh
 git clone https://github.com/6ereke7/SiraHub.git
 cd SiraHub
 git checkout feature/member-profiles
 mysql -u root -p < db/schema.sql
 ```
+
+In PowerShell, where `<` does not work, use `& 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe' -u root -p -e "source db/schema.sql"`.
 
 `db/schema.sql` creates the database `sirahub_db` with all **34 tables**, the Admin account (with no usable password yet) and the job categories. It inserts no sample people, companies, vacancies or applications. A new database needs **no migrations**.
 
@@ -70,7 +74,7 @@ Without email, the HR Managers page shows the activation link once, so the Emplo
 
 ## Testing
 
-- **Unit tests:** `mvn clean test` runs the JUnit 5 tests in `src/test/java` (two-step login codes, tokens, password hashing, device names, role change rules, notification types).
+- **Unit tests:** `mvn clean test` runs the JUnit 5 tests in `src/test/java` (two-step login codes, tokens, password hashing, device names, role change rules, notification types, salary search input).
 - **By hand:** use a separate database for testing, never the real one. Follow the full workflow:
   1. An Employer registers and creates the company.
   2. The Employer posts a vacancy.

@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="s" tagdir="/WEB-INF/tags" %>
-<%-- One post alone, after a like, repost or comment sent by posts.js: the script puts it in place of the old one.
+<%-- One post alone, after a like, repost or comment sent by dashboard.js: the script puts it in place of the old one.
      Set: p, postReturn (the page it is on), postFull. --%>
 <fmt:setLocale value="${lang}"/>
 <fmt:setBundle basename="i18n.messages"/>

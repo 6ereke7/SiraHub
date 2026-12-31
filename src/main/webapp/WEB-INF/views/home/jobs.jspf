@@ -26,13 +26,27 @@
         <c:if test="${not jobsUnavailable and (searching or not empty featuredJobs)}">
             <%-- Job type filter (FR-11) --%>
             <fmt:message key="jobs.type.label" var="typeLabel"/>
-            <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if></c:url>
+            <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty salaryFrom}"><c:param name="salaryMin" value="${salaryFrom}"/></c:if><c:if test="${not empty salaryTo}"><c:param name="salaryMax" value="${salaryTo}"/></c:if></c:url>
             <nav class="types" aria-label="${typeLabel}">
                 <a href="<c:out value='${keep}'/>" <c:if test="${searching and empty type}">aria-current="true"</c:if>><fmt:message key="jobs.type.all"/></a>
                 <c:forEach var="option" items="${employmentTypes}">
                     <a href="<c:out value='${keep}'/>&amp;type=${option}" <c:if test="${option eq type}">aria-current="true"</c:if>><fmt:message key="type.${option}"/></a>
                 </c:forEach>
             </nav>
+            <%-- Salary range filter (FR-11). A normal form, so it also works without JavaScript. --%>
+            <fmt:message key="jobs.salary.label" var="salaryLabel"/>
+            <form class="salary-filter" action="${ctx}/" method="get" aria-label="${salaryLabel}">
+                <input type="hidden" name="q" value="<c:out value='${q}'/>">
+                <c:if test="${not empty location}"><input type="hidden" name="location" value="<c:out value='${location}'/>"></c:if>
+                <c:if test="${not empty selectedCategory}"><input type="hidden" name="category" value="${selectedCategory.categoryId}"></c:if>
+                <c:if test="${not empty type}"><input type="hidden" name="type" value="${type}"></c:if>
+                <span class="salary-filter__title">${salaryLabel}</span>
+                <label><span><fmt:message key="jobs.salary.from"/></span>
+                    <input type="text" name="salaryMin" inputmode="numeric" pattern="[0-9, ]*" maxlength="11" autocomplete="off" value="${salaryFrom}"></label>
+                <label><span><fmt:message key="jobs.salary.to"/></span>
+                    <input type="text" name="salaryMax" inputmode="numeric" pattern="[0-9, ]*" maxlength="11" autocomplete="off" value="${salaryTo}"></label>
+                <button class="btn btn--line" type="submit"><fmt:message key="jobs.salary.apply"/></button>
+            </form>
         </c:if>
 
         <c:choose>
@@ -44,17 +58,27 @@
                     <p role="status"><strong>${results.total}</strong> <fmt:message key="${results.total eq 1 ? 'jobs.count.one' : 'jobs.count.many'}"/></p>
                     <fmt:message key="jobs.filter.remove" var="removeLabel"/>
                     <c:if test="${not empty q}">
-                        <c:url var="keep" value="/"><c:param name="q" value=""/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
+                        <c:url var="keep" value="/"><c:param name="q" value=""/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if><c:if test="${not empty salaryFrom}"><c:param name="salaryMin" value="${salaryFrom}"/></c:if><c:if test="${not empty salaryTo}"><c:param name="salaryMax" value="${salaryTo}"/></c:if></c:url>
                         <a class="filter" href="<c:out value='${keep}'/>"><span class="visually-hidden">${removeLabel}</span> <c:out value="${q}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
                     </c:if>
                     <c:if test="${not empty location}">
-                        <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
+                        <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if><c:if test="${not empty salaryFrom}"><c:param name="salaryMin" value="${salaryFrom}"/></c:if><c:if test="${not empty salaryTo}"><c:param name="salaryMax" value="${salaryTo}"/></c:if></c:url>
                         <a class="filter" href="<c:out value='${keep}'/>"><span class="visually-hidden">${removeLabel}</span> <c:out value="${location}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
                     </c:if>
                     <c:if test="${not empty selectedCategory}">
                         <fmt:message key="category.${selectedCategory.name}" var="categoryLabel"/>
-                        <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
+                        <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if><c:if test="${not empty salaryFrom}"><c:param name="salaryMin" value="${salaryFrom}"/></c:if><c:if test="${not empty salaryTo}"><c:param name="salaryMax" value="${salaryTo}"/></c:if></c:url>
                         <a class="filter" href="<c:out value='${keep}'/>"><span class="visually-hidden">${removeLabel}</span> <c:out value="${fn:startsWith(categoryLabel, '???') ? selectedCategory.name : categoryLabel}"/> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
+                    </c:if>
+                    <c:if test="${not empty salaryFrom or not empty salaryTo}">
+                        <fmt:formatNumber value="${salaryFrom}" pattern="#,##0" var="salaryMinText"/>
+                        <fmt:formatNumber value="${salaryTo}" pattern="#,##0" var="salaryMaxText"/>
+                        <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
+                        <a class="filter" href="<c:out value='${keep}'/>"><span class="visually-hidden">${removeLabel}</span> <c:choose>
+                            <c:when test="${empty salaryTo}"><fmt:message key="job.salary.from"><fmt:param value="${salaryMinText}"/></fmt:message></c:when>
+                            <c:when test="${empty salaryFrom}"><fmt:message key="job.salary.upTo"><fmt:param value="${salaryMaxText}"/></fmt:message></c:when>
+                            <c:otherwise><fmt:message key="job.salary.range"><fmt:param value="${salaryMinText}"/><fmt:param value="${salaryMaxText}"/></fmt:message></c:otherwise>
+                        </c:choose> <svg class="icon" aria-hidden="true"><use href="${icons}#close"/></svg></a>
                     </c:if>
                 </div>
                 <c:choose>
@@ -78,7 +102,7 @@
                 </c:choose>
                 <c:if test="${results.pageCount gt 1}">
                     <fmt:message key="jobs.pages" var="pagesLabel"/>
-                    <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if></c:url>
+                    <c:url var="keep" value="/"><c:param name="q" value="${q}"/><c:if test="${not empty location}"><c:param name="location" value="${location}"/></c:if><c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory.categoryId}"/></c:if><c:if test="${not empty type}"><c:param name="type" value="${type}"/></c:if><c:if test="${not empty salaryFrom}"><c:param name="salaryMin" value="${salaryFrom}"/></c:if><c:if test="${not empty salaryTo}"><c:param name="salaryMax" value="${salaryTo}"/></c:if></c:url>
                     <nav class="pager" aria-label="${pagesLabel}">
                         <c:if test="${results.page gt 1}"><a class="btn btn--line" href="<c:out value='${keep}'/>&amp;page=${results.page - 1}" rel="prev"><fmt:message key="jobs.previous"/></a></c:if>
                         <span><fmt:message key="jobs.page"><fmt:param value="${results.page}"/><fmt:param value="${results.pageCount}"/></fmt:message></span>

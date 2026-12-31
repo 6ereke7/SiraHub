@@ -47,7 +47,7 @@ import java.util.regex.Pattern;
  * POST /posts/comment/delete      id: the reader's comment, or a comment on the reader's post
  *
  * The four actions return to "back" (a page of SiraHub) at the post. When
- * posts.js sends them (header X-SiraHub-Fetch), the answer is the updated post
+ * dashboard.js sends them (header X-SiraHub-Fetch), the answer is the updated post
  * itself, which the script puts in place.
  */
 @WebServlet(name = "PostServlet", urlPatterns = {"/posts", "/posts/create", "/posts/delete", "/posts/media",
@@ -212,7 +212,7 @@ public class PostServlet extends HttpServlet {
         }
     }
 
-    /** A comment that cannot be saved: the reason in plain text for posts.js, or the post's page. */
+    /** A comment that cannot be saved: the reason in plain text for dashboard.js, or the post's page. */
     private void refuse(HttpServletRequest request, HttpServletResponse response, String errorKey)
             throws IOException, ServletException, SQLException {
         response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

@@ -81,12 +81,14 @@ public class JobDAO {
      * @param location part of the location (FR-11)
      * @param categoryId category to show (FR-11)
      * @param employmentType for example "Internship" (FR-11)
+     * @param salaryMin lowest wanted salary in ETB (FR-11)
+     * @param salaryMax highest wanted salary in ETB (FR-11)
      */
     public List<Job> findOpen(Connection con, String keyword, String location, Integer categoryId,
-            String employmentType, int limit, int offset) throws SQLException {
+            String employmentType, Integer salaryMin, Integer salaryMax, int limit, int offset) throws SQLException {
         List<Object> values = new ArrayList<>();
         String sql = SELECT_COLUMNS + FROM_OPEN_JOBS
-                + filters(keyword, location, categoryId, employmentType, values)
+                + filters(keyword, location, categoryId, employmentType, salaryMin, salaryMax, values)
                 + " ORDER BY j.created_at DESC, j.job_id DESC LIMIT ? OFFSET ?";
         values.add(limit);
         values.add(offset);
@@ -105,10 +107,10 @@ public class JobDAO {
 
     /** Counts the open vacancies that match the same filters. */
     public int countOpen(Connection con, String keyword, String location, Integer categoryId,
-            String employmentType) throws SQLException {
+            String employmentType, Integer salaryMin, Integer salaryMax) throws SQLException {
         List<Object> values = new ArrayList<>();
         String sql = "SELECT COUNT(*)" + FROM_OPEN_JOBS
-                + filters(keyword, location, categoryId, employmentType, values);
+                + filters(keyword, location, categoryId, employmentType, salaryMin, salaryMax, values);
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             bind(ps, values);
             try (ResultSet rs = ps.executeQuery()) {
@@ -284,9 +286,16 @@ public class JobDAO {
         return values;
     }
 
-    /** Builds the extra conditions. Only placeholders go into the SQL, never user text. */
+    /**
+     * Builds the extra conditions. Only placeholders go into the SQL, never user text.
+     *
+     * The salary range (FR-11) keeps a vacancy whose own range overlaps the
+     * wanted one. A vacancy that gives only one salary figure is compared with
+     * that figure. A vacancy without any salary is left out while a salary
+     * filter is used, because nothing is known about its pay.
+     */
     private static String filters(String keyword, String location, Integer categoryId,
-            String employmentType, List<Object> values) {
+            String employmentType, Integer salaryMin, Integer salaryMax, List<Object> values) {
         StringBuilder sql = new StringBuilder();
         if (keyword != null && !keyword.isEmpty()) {
             sql.append(" AND (j.job_title LIKE ? ESCAPE '!' OR co.company_name LIKE ? ESCAPE '!')");
@@ -304,6 +313,14 @@ public class JobDAO {
         if (employmentType != null && !employmentType.isEmpty()) {
             sql.append(" AND j.employment_type = ?");
             values.add(employmentType);
+        }
+        if (salaryMin != null) {
+            sql.append(" AND COALESCE(j.salary_max, j.salary_min) >= ?");
+            values.add(salaryMin);
+        }
+        if (salaryMax != null) {
+            sql.append(" AND COALESCE(j.salary_min, j.salary_max) <= ?");
+            values.add(salaryMax);
         }
         return sql.toString();
     }

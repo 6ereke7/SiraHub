@@ -29,3 +29,6 @@ A web-based platform that connects job seekers with employers. Companies can pos
 |---|---|
 | [requirements.md](requirements.md) | What the system must do (functional requirements) and how well it must do it (non-functional requirements), plus constraints and assumptions. |
 | [dbschema.md](dbschema.md) | The database tables, their columns and relationships. |
+| [INSTALL.md](INSTALL.md) | Step-by-step installation on Windows, from zero, for local use and evaluation. |
+| [evaluation-checklist.md](evaluation-checklist.md) | A walk-through of every role, with the expected result of each step. |
+| [setup-database.md](setup-database.md) | Detailed database, configuration, email, upload folder, backup and migration notes. |

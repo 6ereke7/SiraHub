@@ -3,7 +3,7 @@
      postShort (true shortens long text and leaves the comments to the post's own page),
      postFull (true on the post's own page: every comment, plain comment anchors).
      Every button is a real form, so likes, comments and reposts also work without JavaScript;
-     posts.js sends them in the background and puts the updated post in place. --%>
+     dashboard.js sends them in the background and puts the updated post in place. --%>
 <c:set var="t" value="${p.target}"/>
 <c:set var="author" value="${t.author}"/>
 <c:set var="postQuery" value="${requestScope['jakarta.servlet.forward.query_string']}"/>
