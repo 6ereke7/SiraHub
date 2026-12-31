@@ -1,0 +1,4 @@
+<%-- Closes a page opened with settings/top.jspf. --%>
+    </div>
+</div>
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>

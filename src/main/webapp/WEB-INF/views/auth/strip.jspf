@@ -1,0 +1,9 @@
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%-- The green strip at the bottom of the login and password pages --%>
+<div class="container auth__strip">
+    <ul>
+        <li><svg class="icon" aria-hidden="true"><use href="${icons}#rocket"/></svg> <fmt:message key="login.strip.1"/></li>
+        <li><svg class="icon" aria-hidden="true"><use href="${icons}#handshake"/></svg> <fmt:message key="login.strip.2"/></li>
+        <li><svg class="icon" aria-hidden="true"><use href="${icons}#chart"/></svg> <fmt:message key="login.strip.3"/></li>
+    </ul>
+</div>

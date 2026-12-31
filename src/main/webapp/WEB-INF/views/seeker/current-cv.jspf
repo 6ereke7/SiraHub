@@ -1,0 +1,5 @@
+<%-- Says which CV the Job Seeker has now. --%>
+<p class="area__intro"><c:choose>
+    <c:when test="${empty profile.cvFile}"><fmt:message key="cv.none"/></c:when>
+    <c:otherwise><fmt:message key="cv.current"/> <a href="${ctx}/seeker/cv"><fmt:message key="cv.download"/> (${fn:toUpperCase(fn:substringAfter(profile.cvFile, '.'))})</a></c:otherwise>
+</c:choose></p>

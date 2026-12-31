@@ -1,0 +1,3 @@
+<%-- Shown only in a preview copy (site.preview=true in sirahub.properties), never in the real site:
+     its accounts, companies and applications are made-up test data in a separate test database. --%>
+<c:if test="${applicationScope.previewMode}"><p class="preview-banner" role="note" style="margin:0;padding:.45rem 1rem;background:#fff4de;color:#7a3e00;border-bottom:1px solid #f1d9a8;font-size:.86rem;font-weight:600;text-align:center;position:relative;z-index:60"><fmt:message key="preview.banner"/></p></c:if>

@@ -1,0 +1,49 @@
+<%-- One vacancy. Expects the variable "job". With JavaScript the details open in the side panel (home.js). --%>
+<fmt:formatNumber value="${job.salaryMin}" pattern="#,##0.##" var="salaryMin"/>
+<fmt:formatNumber value="${job.salaryMax}" pattern="#,##0.##" var="salaryMax"/>
+<li class="job-card" data-type="${job.employmentType}">
+    <span class="job-card__initial" aria-hidden="true"><c:out value="${job.companyInitial}"/></span>
+    <div class="job-card__name">
+        <h3><c:out value="${job.title}"/></h3>
+        <p class="job-card__company"><c:out value="${job.companyName}"/></p>
+    </div>
+    <ul class="job-card__facts">
+        <li class="job-card__type"><fmt:message key="type.${job.employmentType}"/></li>
+        <c:if test="${not empty job.location}">
+            <li><svg class="icon" aria-hidden="true"><use href="${icons}#pin"/></svg><span class="visually-hidden"><fmt:message key="job.location"/>: </span><c:out value="${job.location}"/></li>
+        </c:if>
+        <c:if test="${not empty job.salaryMin or not empty job.salaryMax}">
+            <li><svg class="icon" aria-hidden="true"><use href="${icons}#money"/></svg><span><span class="visually-hidden"><fmt:message key="job.salary"/>: </span><c:choose>
+                <c:when test="${empty job.salaryMax}"><fmt:message key="job.salary.from"><fmt:param value="${salaryMin}"/></fmt:message></c:when>
+                <c:when test="${empty job.salaryMin}"><fmt:message key="job.salary.upTo"><fmt:param value="${salaryMax}"/></fmt:message></c:when>
+                <c:when test="${salaryMin eq salaryMax}"><fmt:message key="job.salary.exact"><fmt:param value="${salaryMin}"/></fmt:message></c:when>
+                <c:otherwise><fmt:message key="job.salary.range"><fmt:param value="${salaryMin}"/><fmt:param value="${salaryMax}"/></fmt:message></c:otherwise>
+            </c:choose></span></li>
+        </c:if>
+        <li><svg class="icon" aria-hidden="true"><use href="${icons}#calendar"/></svg><span><fmt:message key="job.deadline"/> ${job.deadline.dayOfMonth} <fmt:message key="month.${job.deadline.monthValue}"/> ${job.deadline.year}</span></li>
+    </ul>
+    <details class="job-card__details">
+        <summary><fmt:message key="job.details"/><span class="visually-hidden">: <c:out value="${job.title}"/></span><svg class="icon" aria-hidden="true"><use href="${icons}#arrow"/></svg></summary>
+        <div class="job-card__text">
+            <h4><fmt:message key="job.description"/></h4>
+            <p class="pre-line"><c:out value="${job.description}"/></p>
+            <c:if test="${not empty job.responsibilities}">
+                <h4><fmt:message key="job.responsibilities"/></h4>
+                <p class="pre-line"><c:out value="${job.responsibilities}"/></p>
+            </c:if>
+            <c:if test="${not empty job.requirements}">
+                <h4><fmt:message key="job.requirements"/></h4>
+                <p class="pre-line"><c:out value="${job.requirements}"/></p>
+            </c:if>
+            <c:if test="${not empty job.categoryName}">
+                <fmt:message key="category.${job.categoryName}" var="categoryLabel"/>
+                <p><strong><fmt:message key="job.category"/></strong> <c:out value="${fn:startsWith(categoryLabel, '???') ? job.categoryName : categoryLabel}"/></p>
+            </c:if>
+            <%-- Only Job Seekers can apply (FR-14). A visitor logs in first and then comes back to this vacancy. --%>
+            <c:if test="${empty currentUser or currentUser.jobSeeker}">
+                <p><a class="btn btn--primary" href="${ctx}/seeker/apply?job=${job.jobId}"><fmt:message key="job.apply"/><span class="visually-hidden">: <c:out value="${job.title}"/></span></a></p>
+            </c:if>
+            <c:if test="${empty currentUser}"><p class="job-card__note"><fmt:message key="job.note"/> <a href="${ctx}/register?job=${job.jobId}"><fmt:message key="job.note.link"/></a> <fmt:message key="job.note.after"/></p></c:if>
+        </div>
+    </details>
+</li>

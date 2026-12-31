@@ -1,0 +1,33 @@
+<section class="band" aria-labelledby="standards-heading">
+    <div class="container">
+        <h2 id="standards-heading"><fmt:message key="standards.title"/></h2>
+        <dl class="standards">
+            <c:forEach var="n" begin="1" end="4"><div><dt><fmt:message key="standards.${n}.title"/></dt><dd><fmt:message key="standards.${n}.text"/></dd></div></c:forEach>
+        </dl>
+    </div>
+</section>
+
+<section class="band band--tight" aria-labelledby="questions-heading">
+    <div class="container questions">
+        <h2 id="questions-heading"><fmt:message key="questions.title"/></h2>
+        <div>
+            <c:forEach var="n" begin="1" end="4">
+                <details><summary><fmt:message key="questions.${n}.q"/></summary><p><fmt:message key="questions.${n}.a"/></p></details>
+            </c:forEach>
+        </div>
+    </div>
+</section>
+
+<%-- Invites visitors to register, so signed-in users do not see it. --%>
+<c:if test="${empty currentUser}">
+<section class="closing" aria-labelledby="closing-heading">
+    <div class="container">
+        <h2 id="closing-heading"><fmt:message key="closing.title"/></h2>
+        <p class="lead"><fmt:message key="closing.text"/></p>
+        <p class="actions">
+            <a class="btn btn--primary" href="${ctx}/register"><fmt:message key="closing.register"/></a>
+            <a class="btn btn--line" href="${ctx}/?q="><fmt:message key="closing.browse"/></a>
+        </p>
+    </div>
+</section>
+</c:if>

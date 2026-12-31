@@ -1,0 +1,25 @@
+<fmt:message key="search.what.hint" var="whatHint"/>
+<fmt:message key="search.where.hint" var="whereHint"/>
+<fmt:message key="search.live.loading" var="liveLoading"/>
+<fmt:message key="search.live.none" var="liveNone"/>
+<fmt:message key="search.live.all" var="liveAll"/>
+<fmt:message key="search.live.one" var="liveOne"/>
+<fmt:message key="search.live.many" var="liveMany"/>
+<%-- home.js shows matches while the visitor types, using the texts in the data attributes. --%>
+<form class="search" data-loading="${liveLoading}" data-none="${liveNone}" data-all="${liveAll}" data-one="${liveOne}" data-many="${liveMany}" action="${ctx}/" method="get" role="search">
+    <label class="search__field">
+        <c:if test="${not searching}"><svg class="search__icon" aria-hidden="true"><use href="${icons}#briefcase"/></svg></c:if>
+        <span><fmt:message key="search.what"/></span>
+        <input type="search" name="q" maxlength="100" placeholder="${whatHint}" value="<c:out value='${q}'/>">
+    </label>
+    <label class="search__field">
+        <c:if test="${not searching}"><svg class="search__icon" aria-hidden="true"><use href="${icons}#pin"/></svg></c:if>
+        <span><fmt:message key="search.where"/></span>
+        <input type="search" name="location" maxlength="100" placeholder="${whereHint}" value="<c:out value='${location}'/>">
+    </label>
+    <c:if test="${not empty selectedCategory}"><input type="hidden" name="category" value="${selectedCategory.categoryId}"></c:if>
+    <c:if test="${not empty type}"><input type="hidden" name="type" value="${type}"></c:if>
+    <c:if test="${not empty salaryFrom}"><input type="hidden" name="salaryMin" value="${salaryFrom}"></c:if>
+    <c:if test="${not empty salaryTo}"><input type="hidden" name="salaryMax" value="${salaryTo}"></c:if>
+    <button class="btn btn--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="${icons}#search"/></svg><fmt:message key="search.submit"/></button>
+</form>

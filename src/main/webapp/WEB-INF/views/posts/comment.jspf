@@ -1,0 +1,43 @@
+<%-- One comment or reply inside posts/post.jspf: set "cmt" (a PostComment). Uses t, p and postHere of post.jspf. --%>
+<c:set var="ca" value="${cmt.author}"/>
+<div class="comment__row">
+    <c:choose>
+        <c:when test="${ca.photo and ca.hasProfile}"><img class="comment__avatar" src="${ctx}/member/photo?id=${ca.userId}" alt="" width="36" height="36" loading="lazy"></c:when>
+        <c:otherwise><span class="comment__avatar comment__avatar--initial" aria-hidden="true"><c:out value="${ca.initial}"/></span></c:otherwise>
+    </c:choose>
+    <div class="comment__bubble">
+        <p class="comment__who">
+            <c:choose>
+                <c:when test="${ca.hasProfile}"><a href="${ctx}/member?id=${ca.userId}"><c:out value="${ca.fullName}"/></a></c:when>
+                <c:otherwise><strong><c:out value="${ca.fullName}"/></strong></c:otherwise>
+            </c:choose>
+            <c:if test="${ca.userId eq t.author.userId}"><span class="comment__badge"><fmt:message key="post.comment.author"/></span></c:if>
+            <span class="comment__when"><s:ago minutes="${cmt.minutesAgo}"/></span>
+        </p>
+        <p class="comment__body"><c:out value="${cmt.body}"/></p>
+    </div>
+</div>
+<div class="comment__actions">
+    <details class="comment__reply">
+        <summary><fmt:message key="post.reply"/><span class="visually-hidden">: <c:out value="${ca.fullName}"/></span></summary>
+        <form class="post__comment-form post__comment-form--reply" method="post" action="${ctx}/posts/comment" data-post-action>
+            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+            <input type="hidden" name="id" value="${t.postId}">
+            <input type="hidden" name="parent" value="${cmt.commentId}">
+            <input type="hidden" name="back" value="<c:out value='${postHere}'/>">
+            <input type="hidden" name="card" value="${p.postId}">
+            <label class="visually-hidden" for="reply-${p.postId}-${cmt.commentId}"><fmt:message key="post.reply.label"><fmt:param><c:out value="${ca.fullName}"/></fmt:param></fmt:message></label>
+            <textarea id="reply-${p.postId}-${cmt.commentId}" name="body" rows="1" maxlength="1250" required placeholder="<fmt:message key='post.reply.placeholder'/>"></textarea>
+            <button type="submit" class="btn btn--primary post__comment-send"><fmt:message key="post.reply.send"/></button>
+        </form>
+    </details>
+    <c:if test="${cmt.canDelete}">
+        <form class="comment__delete" method="post" action="${ctx}/posts/comment/delete" data-post-action data-confirm="<fmt:message key='post.comment.delete.confirm'/>">
+            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+            <input type="hidden" name="id" value="${cmt.commentId}">
+            <input type="hidden" name="back" value="<c:out value='${postHere}'/>">
+            <input type="hidden" name="card" value="${p.postId}">
+            <button type="submit"><fmt:message key="post.comment.delete"/><span class="visually-hidden">: <c:out value="${ca.fullName}"/>, <s:ago minutes="${cmt.minutesAgo}"/></span></button>
+        </form>
+    </c:if>
+</div>

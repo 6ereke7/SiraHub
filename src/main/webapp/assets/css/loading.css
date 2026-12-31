@@ -1,0 +1,183 @@
+/* Loading screen (loading.jspf). --progress goes from 0 to 1 and is set by loading.js. */
+
+.loading {
+    display: none;
+}
+
+.is-loading .loading {
+    --progress: 0;
+    --gold: #e2b65b;
+    --cream: #fbf0d9;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    overflow: hidden;
+    color: var(--cream);
+    background: #06281b;
+    /* Not quite 1: the browser then draws the page below already, and the fade starts without a hitch. */
+    opacity: 0.999;
+    will-change: opacity;
+    transition: opacity 0.65s ease, visibility 0.65s;
+}
+
+.is-loading .loading.is-leaving {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* The city, far out of focus */
+.loading__picture {
+    position: absolute;
+    inset: -4rem;
+    background-position: 50% 50%;
+    background-size: cover;
+    opacity: 0.42;
+    filter: blur(26px) saturate(0.7);
+    animation: loading-drift 7s ease-out both;
+}
+
+/* Deep green over it, with gold and cream light */
+.loading__light {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(38rem 26rem at 50% 46%, rgba(226, 182, 91, 0.32), rgba(226, 182, 91, 0)),
+        radial-gradient(60% 55% at 88% 4%, rgba(251, 240, 217, 0.2), rgba(251, 240, 217, 0)),
+        radial-gradient(55% 60% at 6% 100%, rgba(226, 182, 91, 0.16), rgba(226, 182, 91, 0)),
+        linear-gradient(160deg, rgba(10, 67, 45, 0.72), rgba(4, 28, 19, 0.9));
+}
+
+.loading__brand {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+}
+
+/* The logo goes first, so it never lies over the text of the page */
+.is-leaving .loading__brand {
+    opacity: 0;
+    transform: scale(1.06);
+}
+
+.loading__mark {
+    position: relative;
+    display: grid;
+    width: clamp(6.5rem, 22vmin, 9rem);
+    aspect-ratio: 1;
+    place-items: center;
+    animation: loading-mark 0.7s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+.loading__ring,
+.loading__glint {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke: rgba(251, 240, 217, 0.18);
+    stroke-width: 1.5;
+}
+
+.loading__progress {
+    stroke: var(--gold);
+    stroke-width: 2.5;
+    stroke-dasharray: calc(var(--progress) * 100) 200;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+}
+
+/* A short light that keeps going round, so it is clear that something happens */
+.loading__glint {
+    stroke: var(--cream);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 9 91;
+    opacity: 0.85;
+    animation: loading-turn 1.5s linear infinite;
+}
+
+.loading__case {
+    width: 42%;
+    color: var(--cream);
+}
+
+.loading__name {
+    position: relative;
+    margin: 1.5rem 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.75rem, 11vmin, 4.5rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: rgba(251, 240, 217, 0.2);
+    animation: loading-rise 0.7s 0.1s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+/* The same name again: its letters fill from left to right */
+.loading__name::after {
+    content: attr(data-name) / "";
+    position: absolute;
+    inset: 0;
+    color: var(--cream);
+    clip-path: inset(0 calc(100% - var(--progress) * 100%) 0 0);
+}
+
+.loading__tagline {
+    margin: 0.625rem 0 0;
+    font-size: clamp(0.9375rem, 2.4vmin, 1.125rem);
+    color: rgba(251, 240, 217, 0.82);
+    animation: loading-rise 0.7s 0.2s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+@keyframes loading-drift {
+    from {
+        transform: scale(1.12);
+    }
+}
+
+@keyframes loading-mark {
+    from {
+        opacity: 0;
+        transform: scale(0.82);
+    }
+}
+
+@keyframes loading-rise {
+    from {
+        opacity: 0;
+        transform: translateY(0.875rem);
+    }
+}
+
+@keyframes loading-turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Low screens, such as a phone on its side */
+@media (max-height: 400px) {
+    .loading__name {
+        margin-top: 0.75rem;
+    }
+}
+
+/* Reduced motion: the same picture, standing still. sirahub.css switches off the animations. */
+@media (prefers-reduced-motion: reduce) {
+    .loading__glint {
+        display: none;
+    }
+}
+
+/* A smaller blur is less work for a phone and looks the same on its small screen. */
+@media (max-width: 760px) {
+    .loading__picture {
+        inset: -2.5rem;
+        filter: blur(16px) saturate(0.7);
+    }
+}

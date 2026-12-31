@@ -1,0 +1,64 @@
+<%-- Opens a Settings & Privacy page (SettingsServlet): the top bar, the list of sections on the left and
+     the page heading. Set before including: settingsTitle (a text key) and settingsBack (the page the back
+     arrow opens, "" for /settings). Close the page with settings/bottom.jspf.
+     Phones show one of the two columns: /settings the list, every other page its content. --%>
+<fmt:message key="${settingsTitle}" var="pageTitle"/>
+<c:set var="pageCss" value="settings.css"/>
+<c:set var="languagePath" value="/settings${empty settingsPage ? '' : '/'.concat(settingsPage)}"/>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
+<c:set var="onIndex" value="${section eq 'index'}"/>
+<div class="set${onIndex ? ' set--index' : ''}">
+    <aside class="set__side">
+        <div class="set__me">
+            <c:choose>
+                <c:when test="${hasPhoto}"><img class="set__photo" src="${ctx}/member/photo?id=${currentUser.userId}" alt="" width="40" height="40"></c:when>
+                <c:otherwise><span class="set__photo set__photo--initial" aria-hidden="true"><c:out value="${userInitial}"/></span></c:otherwise>
+            </c:choose>
+            <c:choose>
+                <c:when test="${onIndex}"><h1 class="set__title"><fmt:message key="settings.title"/></h1></c:when>
+                <c:otherwise><p class="set__title"><fmt:message key="settings.title"/></p></c:otherwise>
+            </c:choose>
+        </div>
+        <nav aria-label="<fmt:message key='settings.title'/>">
+            <ul class="set__menu">
+                <c:set var="menuSections" value="${isMember ? 'account,security,visibility,privacy,notifications' : 'account,security,privacy'}"/>
+                <c:forEach var="menuSection" items="${menuSections}">
+                    <c:set var="menuCurrent" value="${menuSection eq section or (onIndex and menuSection eq 'account')}"/>
+                    <li><a href="${ctx}/settings/${menuSection}" <c:if test="${menuCurrent}">aria-current="${menuSection eq section ? 'page' : 'true'}"</c:if>>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <c:choose>
+                                <c:when test="${menuSection eq 'account'}"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.7-4.2 3.6-6.4 7.5-6.4s6.8 2.2 7.5 6.4"/></c:when>
+                                <c:when test="${menuSection eq 'security'}"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7M12 14.5v2.5"/></c:when>
+                                <c:when test="${menuSection eq 'visibility'}"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></c:when>
+                                <c:when test="${menuSection eq 'privacy'}"><path d="M12 3.5 4.5 6.5v5c0 4.6 3.1 8 7.5 9 4.4-1 7.5-4.4 7.5-9v-5z"/><path d="m9 12 2.2 2.2L15.5 10"/></c:when>
+                                <c:otherwise><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM9.8 20.6a2.4 2.4 0 0 0 4.4 0"/></c:otherwise>
+                            </c:choose>
+                        </svg>
+                        <span><fmt:message key="settings.${menuSection}"/></span>
+                        <svg class="set__chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg>
+                    </a></li>
+                </c:forEach>
+            </ul>
+        </nav>
+        <ul class="set__links">
+            <li><a href="${ctx}/help"><fmt:message key="settings.help"/></a></li>
+            <li><a href="${ctx}/privacy"><fmt:message key="settings.privacyPolicy"/></a></li>
+            <li><a href="${ctx}/terms"><fmt:message key="settings.terms"/></a></li>
+            <li><form method="post" action="${ctx}/logout">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                <button type="submit"><fmt:message key="${fn:length(sessionAccounts) gt 1 ? 'account.logout.all' : 'settings.signout'}"/></button>
+            </form></li>
+        </ul>
+    </aside>
+    <div class="set__main">
+        <div class="set__top">
+            <a class="set__back" href="${ctx}/settings${empty settingsBack ? '' : '/'.concat(settingsBack)}">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg>
+                <span class="visually-hidden"><fmt:message key="settings.back"/></span></a>
+            <c:choose>
+                <c:when test="${onIndex}"><h2 class="set__heading"><fmt:message key="${settingsTitle eq 'settings.title' ? 'settings.account' : settingsTitle}"/></h2></c:when>
+                <c:otherwise><h1 class="set__heading"><fmt:message key="${settingsTitle}"/></h1></c:otherwise>
+            </c:choose>
+        </div>
+        <c:if test="${param.saved eq '1'}"><div class="alert alert--success set__alert" role="status"><fmt:message key="settings.saved"/></div></c:if>
+        <c:if test="${not empty formError}"><div class="alert alert--error set__alert" role="alert"><fmt:message key="${formError}"/></div></c:if>

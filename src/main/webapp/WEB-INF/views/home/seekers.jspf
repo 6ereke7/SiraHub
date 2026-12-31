@@ -1,0 +1,25 @@
+<section class="band seekers" id="seekers" aria-labelledby="seekers-heading">
+    <div class="container">
+        <div class="seekers__top">
+            <div>
+                <p class="label"><fmt:message key="seekers.label"/></p>
+                <h2 id="seekers-heading"><fmt:message key="seekers.title"/></h2>
+                <p class="lead"><fmt:message key="seekers.intro"/></p>
+                <p class="actions">
+                    <c:if test="${empty currentUser}"><a class="btn btn--primary" href="${ctx}/register"><fmt:message key="seekers.register"/></a></c:if>
+                    <a class="btn btn--line" href="${ctx}/?type=Internship"><fmt:message key="seekers.internships"/></a>
+                </p>
+            </div>
+            <div class="photo"><img src="${ctx}/assets/img/campus.webp" alt="" width="1080" height="785" loading="lazy"></div>
+        </div>
+        <ol class="journey">
+            <c:forEach var="n" begin="1" end="4">
+                <li class="is-live">
+                    <h3><fmt:message key="seekers.${n}.title"/></h3>
+                    <p><fmt:message key="seekers.${n}.text"/></p>
+                    <span class="tag"><fmt:message key="live"/></span>
+                </li>
+            </c:forEach>
+        </ol>
+    </div>
+</section>

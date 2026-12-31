@@ -1,0 +1,54 @@
+<%-- One section of projects, certifications, languages or honors. Set before including:
+     secKind ("project", "certification", "language" or "honor") and secItems (its entries).
+     The section shows only when it has entries; the owner adds the first one from "Add section". --%>
+<c:if test="${not empty secItems}">
+    <section class="pf-card" id="${secKind}" aria-labelledby="${secKind}-heading">
+        <div class="pf-card__head">
+            <h2 id="${secKind}-heading"><fmt:message key="pf.section.${secKind}"/></h2>
+            <c:if test="${member.owner}">
+                <div class="pf-card__tools">
+                    <a class="pf-icon-btn" href="${ctx}/seeker/me/item?kind=${secKind}" title="<fmt:message key='pf.add.${secKind}'/>"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden"><fmt:message key="pf.add.${secKind}"/></span></a>
+                </div>
+            </c:if>
+        </div>
+        <ul class="pf-entries">
+            <c:forEach var="item" items="${secItems}">
+                <li class="pf-entry">
+                    <span class="pf-entry__mark pf-entry__mark--${secKind}" aria-hidden="true">
+                        <c:choose>
+                            <c:when test="${secKind eq 'project'}"><svg viewBox="0 0 24 24"><path d="M3.5 7.5h6l2 2h9v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 18.5z"/></svg></c:when>
+                            <c:when test="${secKind eq 'certification'}"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9 13.5-1.5 7 4.5-2.5 4.5 2.5-1.5-7"/></svg></c:when>
+                            <c:when test="${secKind eq 'language'}"><svg viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.6 3.4 2.8 6 6 7.5M11 6c-.8 3.6-3.3 6.4-7 8"/><path d="m12 20 4-9 4 9M13.4 17h5.2"/></svg></c:when>
+                            <c:otherwise><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg></c:otherwise>
+                        </c:choose>
+                    </span>
+                    <div class="pf-entry__body">
+                        <h3><c:choose><c:when test="${not empty item.url}"><a href="<c:out value='${item.url}'/>" rel="noopener noreferrer nofollow" target="_blank"><c:out value="${item.title}"/></a></c:when><c:otherwise><c:out value="${item.title}"/></c:otherwise></c:choose></h3>
+                        <c:choose>
+                            <c:when test="${secKind eq 'language' and not empty item.detail}"><p class="pf-muted"><fmt:message key="pf.level.${item.detail}"/></p></c:when>
+                            <c:when test="${secKind ne 'language' and not empty item.detail}"><p><c:if test="${secKind eq 'honor'}"><fmt:message key="pf.issuedBy"/> </c:if><c:out value="${item.detail}"/></p></c:when>
+                        </c:choose>
+                        <c:if test="${not empty item.startDate}">
+                            <p class="pf-muted">
+                                <c:choose>
+                                    <c:when test="${secKind eq 'certification'}"><fmt:message key="pf.issued"/> <fmt:message key="month.${item.startDate.monthValue}"/> ${item.startDate.year}<c:if test="${not empty item.endDate}"> · <fmt:message key="pf.expires"/> <fmt:message key="month.${item.endDate.monthValue}"/> ${item.endDate.year}</c:if></c:when>
+                                    <c:when test="${secKind eq 'honor'}"><fmt:message key="month.${item.startDate.monthValue}"/> ${item.startDate.year}</c:when>
+                                    <c:otherwise><fmt:message key="month.${item.startDate.monthValue}"/> ${item.startDate.year} – <c:choose><c:when test="${empty item.endDate}"><fmt:message key="member.present"/></c:when><c:otherwise><fmt:message key="month.${item.endDate.monthValue}"/> ${item.endDate.year}</c:otherwise></c:choose></c:otherwise>
+                                </c:choose>
+                            </p>
+                        </c:if>
+                        <c:if test="${secKind eq 'certification' and not empty item.url}"><p><a class="pf-link" href="<c:out value='${item.url}'/>" rel="noopener noreferrer nofollow" target="_blank"><fmt:message key="pf.credential"/></a></p></c:if>
+                        <c:if test="${not empty item.description}"><p class="pf-text"><c:out value="${item.description}"/></p></c:if>
+                    </div>
+                    <c:if test="${member.owner}">
+                        <c:set var="editHref" value="/seeker/me/item?id=${item.itemId}"/>
+                        <c:set var="deleteAction" value="/seeker/me/item/delete"/>
+                        <c:set var="entryId" value="${item.itemId}"/>
+                        <c:set var="entryName" value="${item.title}"/>
+                        <%@ include file="/WEB-INF/views/member/entry-actions.jspf" %>
+                    </c:if>
+                </li>
+            </c:forEach>
+        </ul>
+    </section>
+</c:if>

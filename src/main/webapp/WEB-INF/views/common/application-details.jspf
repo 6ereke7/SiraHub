@@ -1,0 +1,13 @@
+<%-- What was sent with "application". For its Job Seeker and the Employer. Expects "cvPath", the address of the CV for this reader. --%>
+    <section class="area__panel" aria-labelledby="sent-heading">
+        <h2 id="sent-heading"><fmt:message key="application.title"/></h2>
+        <dl class="facts">
+            <div><dt><fmt:message key="application.sent"/></dt><dd>${application.appliedOn.dayOfMonth} <fmt:message key="month.${application.appliedOn.monthValue}"/> ${application.appliedOn.year}</dd></div>
+            <c:if test="${application.status ne 'SUBMITTED'}">
+                <div><dt><fmt:message key="application.changed"/></dt><dd>${application.updatedOn.dayOfMonth} <fmt:message key="month.${application.updatedOn.monthValue}"/> ${application.updatedOn.year}</dd></div>
+            </c:if>
+            <div><dt><fmt:message key="cv.title"/></dt><dd><a href="${ctx}${cvPath}?id=${application.applicationId}"><fmt:message key="cv.download"/> (${fn:toUpperCase(fn:substringAfter(application.cvFile, '.'))})</a></dd></div>
+        </dl>
+        <h3><fmt:message key="apply.letter"/></h3>
+        <p class="area__text"><c:out value="${application.coverLetter}"/></p>
+    </section>

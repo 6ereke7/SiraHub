@@ -1,0 +1,186 @@
+<%-- One update, article or repost: set "p" (a Post) before including. Optional: postBack ("dashboard"),
+     groupManager (true on a group page for its owner and admins: they may remove any post of the group),
+     postShort (true shortens long text and leaves the comments to the post's own page),
+     postFull (true on the post's own page: every comment, plain comment anchors).
+     Every button is a real form, so likes, comments and reposts also work without JavaScript;
+     dashboard.js sends them in the background and puts the updated post in place. --%>
+<c:set var="t" value="${p.target}"/>
+<c:set var="author" value="${t.author}"/>
+<c:set var="postQuery" value="${requestScope['jakarta.servlet.forward.query_string']}"/>
+<c:set var="postHere" value="${not empty postReturn ? postReturn : requestScope['jakarta.servlet.forward.servlet_path'].concat(empty postQuery ? '' : '?'.concat(postQuery))}"/>
+<c:set var="commentPrefix" value="${postFull ? 'comment-' : 'comment-'.concat(p.postId).concat('-')}"/>
+<article class="post${postShort ? ' post--short' : ''}${p.repost ? ' post--repost' : ''}" id="post-${p.postId}" aria-labelledby="post-${p.postId}-who" data-post="${p.postId}"<c:if test="${p.repost}"> data-repost-of="${t.postId}"<c:if test="${p.mine}"> data-mine-repost</c:if></c:if>>
+    <c:if test="${p.repost}">
+        <%-- Who reposted it, above the original (as on Instagram): their photo and name lead to their profile. --%>
+        <c:set var="reposter" value="${p.author}"/>
+        <p class="post__reposted">
+            <svg class="post__reposted-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3.5 20.5 7 17 10.5M3.5 11V9.5A2.5 2.5 0 0 1 6 7h14.5M7 20.5 3.5 17 7 13.5M20.5 13v1.5A2.5 2.5 0 0 1 18 17H3.5"/></svg>
+            <c:choose>
+                <c:when test="${reposter.photo}"><img class="post__reposter" src="${ctx}/member/photo?id=${reposter.userId}" alt="" width="24" height="24" loading="lazy"></c:when>
+                <c:otherwise><span class="post__reposter post__reposter--initial" aria-hidden="true"><c:out value="${reposter.initial}"/></span></c:otherwise>
+            </c:choose>
+            <span>
+            <c:choose>
+                <c:when test="${p.mine}"><fmt:message key="post.reposted.you"/></c:when>
+                <c:when test="${reposter.hasProfile}"><fmt:message key="post.reposted.by"><fmt:param><a href="${ctx}/member?id=${reposter.userId}"><c:out value="${reposter.fullName}"/></a></fmt:param></fmt:message></c:when>
+                <c:otherwise><fmt:message key="post.reposted.by"><fmt:param><strong><c:out value="${reposter.fullName}"/></strong></fmt:param></fmt:message></c:otherwise>
+            </c:choose>
+            &middot; <s:ago minutes="${p.minutesAgo}"/></span>
+        </p>
+    </c:if>
+    <div class="post__head">
+        <c:set var="authorPicture"><c:choose>
+            <c:when test="${author.photo}"><img class="post__avatar" src="${ctx}/member/photo?id=${author.userId}" alt="" width="48" height="48" loading="lazy"></c:when>
+            <c:otherwise><span class="post__avatar post__avatar--initial" aria-hidden="true"><c:out value="${author.initial}"/></span></c:otherwise>
+        </c:choose></c:set>
+        <c:choose>
+            <%-- The photo leads to the profile too; the name is the link for screen readers. --%>
+            <c:when test="${author.hasProfile}"><a class="post__avatar-link" href="${ctx}/member?id=${author.userId}" tabindex="-1" aria-hidden="true">${authorPicture}</a></c:when>
+            <c:otherwise>${authorPicture}</c:otherwise>
+        </c:choose>
+        <div class="post__who">
+            <div class="post__name-row">
+            <h3 id="post-${p.postId}-who"><c:choose>
+                <c:when test="${author.hasProfile}"><a href="${ctx}/member?id=${author.userId}"><c:out value="${author.fullName}"/></a></c:when>
+                <c:otherwise><c:out value="${author.fullName}"/></c:otherwise>
+            </c:choose></h3>
+            <%-- Follow (see their posts) is not Connect: offered for members the reader is not connected with. --%>
+            <c:if test="${not t.mine and author.followKnown and author.stateName ne 'CONNECTED' and author.canFollow}">
+                <form class="post__follow" method="post" action="${ctx}/network/${author.followed ? 'unfollow' : 'follow'}" data-follow
+                      data-on="<fmt:message key='follow.following'/>" data-off="<fmt:message key='follow.follow'/>"
+                      data-said-on="<fmt:message key='follow.done'><fmt:param><c:out value='${author.fullName}'/></fmt:param></fmt:message>"
+                      data-said-off="<fmt:message key='follow.undone'><fmt:param><c:out value='${author.fullName}'/></fmt:param></fmt:message>">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                    <input type="hidden" name="id" value="${author.userId}">
+                    <input type="hidden" name="back" value="<c:out value='${postHere}'/>">
+                    <button type="submit" class="follow-chip${author.followed ? ' is-on' : ''}" aria-pressed="${author.followed}" data-follow-id="${author.userId}">
+                        <span class="follow-chip__plus" aria-hidden="true">+</span><span class="follow-chip__label"><fmt:message key="${author.followed ? 'follow.following' : 'follow.follow'}"/></span><span class="visually-hidden">: <c:out value="${author.fullName}"/></span>
+                    </button>
+                </form>
+            </c:if>
+            </div>
+            <p><c:choose>
+                <c:when test="${not empty author.headline}"><c:out value="${author.headline}"/></c:when>
+                <c:when test="${not empty author.companyName}"><fmt:message key="dash.role.${author.roleName}"/>, <c:out value="${author.companyName}"/></c:when>
+                <c:otherwise><fmt:message key="dash.role.${author.roleName}"/></c:otherwise>
+            </c:choose> &middot; <a class="post__when" href="${ctx}/posts/view?id=${t.postId}"><s:ago minutes="${t.minutesAgo}"/></a></p>
+        </div>
+        <c:if test="${p.mine or (t.inGroup and groupManager)}">
+            <form class="post__delete" method="post" action="${ctx}${t.inGroup ? '/groups/post/delete' : '/posts/delete'}"<c:if test="${t.inGroup}"> data-post-action data-toast="<fmt:message key='groups.notice.post-deleted'/>"</c:if> data-confirm="<fmt:message key='${p.repost ? "post.repost.undo.confirm" : "post.delete.confirm"}'/>">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                <c:choose>
+                    <c:when test="${t.inGroup}"><input type="hidden" name="id" value="${t.groupId}"><input type="hidden" name="post" value="${p.postId}"></c:when>
+                    <c:otherwise><input type="hidden" name="id" value="${p.postId}"></c:otherwise>
+                </c:choose>
+                <c:if test="${not empty postBack}"><input type="hidden" name="back" value="<c:out value='${postBack}'/>"></c:if>
+                <button type="submit"><fmt:message key="${p.repost ? 'post.repost.undo' : 'post.delete'}"/><span class="visually-hidden">: <fmt:message key="post.kind.${p.kind}"/>, <s:ago minutes="${p.minutesAgo}"/></span></button>
+            </form>
+        </c:if>
+    </div>
+    <c:if test="${t.article}"><p class="post__kind"><fmt:message key="post.kind.Article"/></p><h4 class="post__title"><c:out value="${t.title}"/></h4></c:if>
+    <c:if test="${not empty t.body}"><p class="post__body"><c:out value="${t.body}"/></p></c:if>
+    <c:if test="${postShort and (t.article or fn:length(t.body) gt 280)}"><a class="post__more" href="${ctx}/posts/view?id=${t.postId}"><fmt:message key="post.more"/><span class="visually-hidden">: <c:out value="${author.fullName}"/></span></a></c:if>
+    <c:choose>
+        <c:when test="${t.photo}"><img class="post__media" src="${ctx}/posts/media?id=${t.postId}" alt="<fmt:message key='post.photo.alt'><fmt:param><c:out value='${author.fullName}'/></fmt:param></fmt:message>" loading="lazy"></c:when>
+        <c:when test="${t.video}"><video class="post__media" src="${ctx}/posts/media?id=${t.postId}" controls preload="metadata" aria-label="<fmt:message key='post.video.alt'><fmt:param><c:out value='${author.fullName}'/></fmt:param></fmt:message>"></video></c:when>
+    </c:choose>
+
+    <c:if test="${t.likes gt 0 or t.comments gt 0 or t.reposts gt 0}">
+        <p class="post__stats">
+            <c:if test="${t.likes gt 0}"><span class="post__stat post__stat--likes"><span class="post__like-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 10.5v9h-3v-9zM9.5 19.5h7.3a2 2 0 0 0 2-1.6l1.1-5.6a2 2 0 0 0-2-2.3h-4.4l.7-3.4a1.7 1.7 0 0 0-3.1-1.2L9.5 10.5z"/></svg></span><fmt:message key="post.count.likes"><fmt:param value="${t.likes}"/></fmt:message></span></c:if>
+            <span class="post__stat-end">
+                <c:if test="${t.comments gt 0}"><a class="post__stat" href="${ctx}/posts/view?id=${t.postId}#comments"><fmt:message key="post.count.comments"><fmt:param value="${t.comments}"/></fmt:message></a></c:if>
+                <c:if test="${t.reposts gt 0}"><span class="post__stat"><fmt:message key="post.count.reposts"><fmt:param value="${t.reposts}"/></fmt:message></span></c:if>
+            </span>
+        </p>
+    </c:if>
+
+    <div class="post__bar">
+        <form method="post" action="${ctx}/posts/like" data-post-action>
+            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+            <input type="hidden" name="id" value="${t.postId}">
+            <input type="hidden" name="on" value="${t.liked ? 0 : 1}">
+            <input type="hidden" name="back" value="<c:out value='${postHere}'/>">
+            <input type="hidden" name="card" value="${p.postId}">
+            <button type="submit" class="post__act${t.liked ? ' is-on' : ''}" aria-pressed="${t.liked}">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.5 10.5v9h-3v-9zM9.5 19.5h7.3a2 2 0 0 0 2-1.6l1.1-5.6a2 2 0 0 0-2-2.3h-4.4l.7-3.4a1.7 1.7 0 0 0-3.1-1.2L9.5 10.5z"/></svg>
+                <span><fmt:message key="post.like"/></span><span class="visually-hidden">: <c:out value="${author.fullName}"/></span>
+            </button>
+        </form>
+        <a class="post__act" href="${postShort ? ctx.concat('/posts/view?id=').concat(t.postId).concat('#comment-box-').concat(t.postId) : '#'.concat('comment-box-').concat(p.postId)}" data-comment-open="comment-box-${p.postId}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5h-1.5z"/></svg>
+            <span><fmt:message key="post.comment"/></span><span class="visually-hidden">: <c:out value="${author.fullName}"/></span>
+        </a>
+        <%-- Every post can be reposted once, the member's own too; the same button takes the repost back.
+             Posts of a group stay in the group. --%>
+        <c:if test="${not t.inGroup}">
+        <form method="post" action="${ctx}/posts/repost" data-post-action data-repost
+              data-toast="<fmt:message key='${t.reposted ? "post.repost.removed" : "post.repost.done"}'/>">
+            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+            <input type="hidden" name="id" value="${t.postId}">
+            <input type="hidden" name="on" value="${t.reposted ? 0 : 1}">
+            <input type="hidden" name="back" value="<c:out value='${postHere}'/>">
+            <input type="hidden" name="card" value="${p.postId}">
+            <button type="submit" class="post__act${t.reposted ? ' is-on' : ''}" aria-pressed="${t.reposted}">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3.5 20.5 7 17 10.5M3.5 11V9.5A2.5 2.5 0 0 1 6 7h14.5M7 20.5 3.5 17 7 13.5M20.5 13v1.5A2.5 2.5 0 0 1 18 17H3.5"/></svg>
+                <span><fmt:message key="${t.reposted ? 'post.reposted' : 'post.repost'}"/></span><span class="visually-hidden">: <c:out value="${author.fullName}"/></span>
+            </button>
+        </form>
+        </c:if>
+        <details class="post__share">
+            <summary class="post__act">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13.5 5.5 20 11.5l-6.5 6v-3.6c-4.3 0-7.3 1.3-9.5 4.6.6-4.8 3.2-8.6 9.5-9.4z"/></svg>
+                <span><fmt:message key="post.share"/></span><span class="visually-hidden">: <c:out value="${author.fullName}"/></span>
+            </summary>
+            <div class="post__share-box">
+                <button type="button" data-copy-link="${ctx}/posts/view?id=${t.postId}" data-done="<fmt:message key='post.share.copied'/>" hidden><fmt:message key="post.share.copy"/></button>
+                <c:if test="${not t.inGroup}"><a href="${ctx}/messages?share=${t.postId}"><fmt:message key="post.share.message"/></a></c:if>
+                <a href="${ctx}/posts/view?id=${t.postId}"><fmt:message key="post.share.open"/></a>
+            </div>
+        </details>
+    </div>
+
+    <c:if test="${not postShort}">
+        <%-- Not a landmark: a feed has many of these. --%>
+        <div class="post__comments" <c:if test="${postFull}">id="comments"</c:if>>
+            <c:if test="${not empty t.commentList}">
+                <ul class="post__comment-list">
+                    <c:forEach var="cm" items="${t.commentList}">
+                        <li class="comment" id="${commentPrefix}${cm.commentId}">
+                            <c:set var="cmt" value="${cm}"/>
+                            <%@ include file="/WEB-INF/views/posts/comment.jspf" %>
+                            <c:if test="${not empty cm.replies}">
+                                <ul class="post__replies">
+                                    <c:forEach var="rp" items="${cm.replies}">
+                                        <li class="comment comment--reply" id="${commentPrefix}${rp.commentId}">
+                                            <c:set var="cmt" value="${rp}"/>
+                                            <%@ include file="/WEB-INF/views/posts/comment.jspf" %>
+                                        </li>
+                                    </c:forEach>
+                                </ul>
+                            </c:if>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:if>
+            <c:if test="${t.comments gt t.commentsShown}">
+                <a class="post__all-comments" href="${ctx}/posts/view?id=${t.postId}#comments"><fmt:message key="post.comments.all"><fmt:param value="${t.comments}"/></fmt:message></a>
+            </c:if>
+            <form class="post__comment-form" method="post" action="${ctx}/posts/comment" data-post-action>
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                <input type="hidden" name="id" value="${t.postId}">
+                <input type="hidden" name="back" value="<c:out value='${postHere}'/>">
+                <input type="hidden" name="card" value="${p.postId}">
+                <span class="post__comment-me" aria-hidden="true">
+                    <c:choose>
+                        <c:when test="${hasPhoto}"><img src="${ctx}/member/photo?id=${currentUser.userId}" alt="" width="36" height="36"></c:when>
+                        <c:otherwise><span><c:out value="${userInitial}"/></span></c:otherwise>
+                    </c:choose>
+                </span>
+                <label class="visually-hidden" for="comment-box-${p.postId}"><fmt:message key="post.comment.label"><fmt:param><c:out value="${author.fullName}"/></fmt:param></fmt:message></label>
+                <textarea id="comment-box-${p.postId}" name="body" rows="1" maxlength="1250" required placeholder="<fmt:message key='post.comment.placeholder'/>"></textarea>
+                <button type="submit" class="btn btn--primary post__comment-send"><fmt:message key="post.comment.send"/></button>
+            </form>
+        </div>
+    </c:if>
+</article>

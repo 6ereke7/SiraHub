@@ -1,0 +1,14 @@
+<%-- The applications in "items", for HR Managers, or for Employers when appBase is "/employer/application". --%>
+<c:set var="appBase" value="${empty appBase ? '/hr/application' : appBase}"/>
+<ul class="vacancies">
+    <c:forEach var="item" items="${items}">
+        <li>
+            <h3><a href="${ctx}${appBase}?id=${item.applicationId}"><c:out value="${item.seekerName}"/></a></h3>
+            <p class="state state--${item.status}"><fmt:message key="application.status.${item.status}"/></p>
+            <p class="vacancies__dates">
+                <span><c:out value="${item.jobTitle}"/></span>
+                <span><fmt:message key="application.sent"/> ${item.appliedOn.dayOfMonth} <fmt:message key="month.${item.appliedOn.monthValue}"/> ${item.appliedOn.year}</span>
+            </p>
+        </li>
+    </c:forEach>
+</ul>

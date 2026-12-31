@@ -1,0 +1,99 @@
+/* Admin tools pages (accounts, companies, approved vacancies, approval history, activity log, categories).
+   They use the Employer area design unchanged and add only what these pages need. */
+@import url("employer.css");
+
+.state--CLOSED,
+.state--EXPIRED {
+    color: var(--color-ink);
+    background: #edf0ee;
+}
+
+.state--DELETED {
+    color: #5b4b4b;
+    background: #f1e7e6;
+}
+
+.state--APPROVED {
+    color: var(--color-green-dark);
+    background: var(--color-sage);
+}
+
+/* Rows with more than a title and a state: every line takes the full width. */
+.admin-log li > :not(h3):not(.state) {
+    grid-column: 1 / -1;
+}
+
+.admin-log__what,
+.admin-log__detail {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-log__detail {
+    white-space: pre-line;
+}
+
+.admin-filter__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.admin-move {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.admin-move .form__field {
+    margin: 0;
+}
+
+.admin-tools-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1rem 0 0;
+}
+
+.admin-table {
+    overflow-x: auto;
+}
+
+/* Rows link to a detail page, but buttons in them stay clickable above the whole-row link. */
+.vacancies .area__actions {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+}
+
+/* The Admin's report table (FR-48): scrolls sideways on small screens instead of the page. */
+.report-table {
+    margin-top: 1rem;
+    overflow-x: auto;
+}
+
+.report-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.report-table th,
+.report-table td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid #e3e6ea;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.report-table th:first-child,
+.report-table td:nth-child(2) {
+    text-align: left;
+}
+
+.report-table tbody th {
+    font-weight: 600;
+    white-space: normal;
+}

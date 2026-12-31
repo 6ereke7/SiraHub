@@ -1,0 +1,2 @@
+<%-- Shown on every Employer page while the Admin has suspended the company (FR-41). --%>
+<c:if test="${company.suspended}"><div class="alert alert--error" role="status"><fmt:message key="company.suspended"/></div></c:if>

@@ -1,0 +1,68 @@
+<%-- The form to share an update or an article (PostServlet). Include after common/app-header.jspf.
+     Optional: composerBack ("dashboard" returns there), form (kind, title, body), errors, postNotice.
+     Photo and Video are labels of real file fields, and Article opens the article form,
+     so all of them also work without JavaScript. --%>
+<c:set var="writingArticle" value="${form.kind eq 'article'}"/>
+<section class="dash__card post-box" id="compose" aria-labelledby="compose-heading">
+    <h2 id="compose-heading" class="visually-hidden"><fmt:message key="${writingArticle ? 'post.article.heading' : 'post.heading'}"/></h2>
+    <c:if test="${not empty postNotice}">
+        <p class="post-box__notice" role="status"><svg class="icon" aria-hidden="true"><use href="${icons}#check"/></svg><fmt:message key="post.notice.${postNotice}"/></p>
+    </c:if>
+    <c:if test="${not empty errors}">
+        <p class="alert alert--error post-box__error" role="alert"><fmt:message key="post.fix"/></p>
+    </c:if>
+    <form class="post-box__form" method="post" action="${ctx}/posts/create" enctype="multipart/form-data" data-post-form
+          data-photo-size="<fmt:message key='error.post.photo.size'/>" data-video-size="<fmt:message key='error.post.video.size'/>"
+          data-photo-type="<fmt:message key='error.post.photo.type'/>" data-video-type="<fmt:message key='error.post.video.type'/>"
+          data-photo-label="<fmt:message key='post.photo'/>" data-video-label="<fmt:message key='post.video'/>">
+        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+        <input type="hidden" name="kind" value="${writingArticle ? 'article' : 'update'}">
+        <c:if test="${not empty composerBack}"><input type="hidden" name="back" value="<c:out value='${composerBack}'/>"></c:if>
+        <div class="post-box__row">
+            <span class="post-box__me" aria-hidden="true">
+                <c:choose>
+                    <c:when test="${hasPhoto}"><img src="${ctx}/member/photo?id=${currentUser.userId}" alt="" width="64" height="64"></c:when>
+                    <c:otherwise><span><c:out value="${userInitial}"/></span></c:otherwise>
+                </c:choose>
+                <span class="dash__online"></span>
+            </span>
+            <div class="post-box__fields">
+                <c:if test="${writingArticle}">
+                    <label class="post-box__label" for="post-title"><fmt:message key="post.title"/></label>
+                    <input class="post-box__title" type="text" id="post-title" name="title" maxlength="150" required
+                           value="<c:out value='${form.title}'/>" <c:if test="${not empty errors.title}">aria-invalid="true" aria-describedby="post-title-error"</c:if>>
+                    <c:if test="${not empty errors.title}"><p class="form__error" id="post-title-error"><fmt:message key="${errors.title}"/></p></c:if>
+                    <label class="post-box__label" for="post-body"><fmt:message key="post.article.body"/></label>
+                </c:if>
+                <c:if test="${not writingArticle}"><label class="visually-hidden" for="post-body"><fmt:message key="post.placeholder"/></label></c:if>
+                <fmt:message key="${writingArticle ? 'post.article.placeholder' : 'post.placeholder'}" var="bodyHint"/>
+                <textarea class="post-box__text${writingArticle ? ' post-box__text--article' : ''}" id="post-body" name="body"
+                          rows="${writingArticle ? 8 : 1}" maxlength="${writingArticle ? 10000 : 3000}" placeholder="${bodyHint}"
+                          <c:if test="${not empty errors.body}">aria-invalid="true" aria-describedby="post-body-error"</c:if>><c:out value="${form.body}"/></textarea>
+                <c:if test="${not empty errors.body}"><p class="form__error" id="post-body-error"><fmt:message key="${errors.body}"/></p></c:if>
+            </div>
+        </div>
+        <p class="post-box__chosen" data-chosen hidden>
+            <img class="post-box__thumb" data-chosen-thumb alt="" width="72" height="72" hidden>
+            <span data-chosen-name></span>
+            <button type="button" class="post-box__unchoose" data-unchoose><fmt:message key="post.media.remove"/></button>
+        </p>
+        <c:if test="${not empty errors.media}"><p class="form__error" id="post-media-error" role="alert"><fmt:message key="${errors.media}"/></p></c:if>
+        <p class="post-box__error-js form__error" data-media-error role="alert" hidden></p>
+        <div class="post-box__actions">
+            <input class="post-box__input" type="file" id="post-photo" name="photo" accept="image/jpeg,image/png"
+                   data-limit="5242880" data-photo-edit="free" aria-describedby="post-media-rules">
+            <label class="post-box__tool" for="post-photo"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m4 17.5 5-5 3.5 3.5 2.5-2.5 5 4.5"/></svg><fmt:message key="post.photo"/></label>
+            <input class="post-box__input" type="file" id="post-video" name="video" accept="video/mp4,video/webm"
+                   data-limit="20971520" aria-describedby="post-media-rules">
+            <label class="post-box__tool" for="post-video"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.8" y="6" width="13" height="12" rx="2"/><path d="m15.8 10.2 5.4-3.2v10l-5.4-3.2z"/></svg><fmt:message key="post.video"/></label>
+            <c:choose>
+                <c:when test="${writingArticle}"><a class="post-box__tool" href="${ctx}/posts#compose"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><fmt:message key="post.update"/></a></c:when>
+                <c:otherwise><a class="post-box__tool" href="${ctx}/posts?kind=article#compose"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M8.5 12.5h7M8.5 16h7"/></svg><fmt:message key="post.article"/></a></c:otherwise>
+            </c:choose>
+            <button class="btn btn--primary post-box__send" type="submit"><fmt:message key="post.send"/></button>
+        </div>
+        <p class="post-box__rules visually-hidden" id="post-media-rules"><fmt:message key="post.media.rules"/></p>
+    </form>
+</section>
+<%@ include file="/WEB-INF/views/common/photo-editor.jspf" %>

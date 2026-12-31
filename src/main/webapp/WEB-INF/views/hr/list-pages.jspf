@@ -1,0 +1,11 @@
+<%-- Previous and next pages of a list. Set before including: page, pageCount ((total + pageSize - 1) / pageSize; its whole part is the number of pages)
+     and languagePath (the list's address without page). "q" is kept. --%>
+<fmt:formatNumber var="lastPage" value="${pageCount - (pageCount % 1)}" maxFractionDigits="0" groupingUsed="false"/>
+<c:if test="${lastPage gt 1}">
+    <fmt:message key="jobs.pages" var="pagesLabel"/>
+    <nav class="pages" aria-label="${pagesLabel}">
+        <c:if test="${page gt 1}"><c:url var="prevUrl" value="${languagePath}"><c:param name="q" value="${query}"/><c:param name="page" value="${page - 1}"/></c:url><a class="btn btn--line" href="${prevUrl}" rel="prev"><fmt:message key="jobs.previous"/></a></c:if>
+        <span><fmt:message key="jobs.page"><fmt:param value="${page}"/><fmt:param value="${lastPage}"/></fmt:message></span>
+        <c:if test="${page lt lastPage}"><c:url var="nextUrl" value="${languagePath}"><c:param name="q" value="${query}"/><c:param name="page" value="${page + 1}"/></c:url><a class="btn btn--line" href="${nextUrl}" rel="next"><fmt:message key="jobs.next"/></a></c:if>
+    </nav>
+</c:if>

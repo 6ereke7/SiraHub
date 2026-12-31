@@ -1,0 +1,623 @@
+/* Settings & Privacy, after the mobile reference: a list of sections with icons, small grey links under
+   a line, and pages of rows with a chevron, grouped under small headings.
+   Wide screens (760px and up): the list on the left and the open page on the right.
+   Phones: /settings shows the list; every other page its content with a back arrow.
+   The top bar and colours come from dashboard.css. */
+
+@import url("dashboard.css");
+
+.set {
+    --set-line: #e3e9e5;
+    --set-soft: #5b6b63;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 1.5rem clamp(0.75rem, 3vw, 1.5rem) 2.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+}
+
+.set__side,
+.set__main {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid var(--set-line);
+    border-radius: 12px;
+    box-shadow: var(--app-shadow);
+}
+
+.set__side {
+    padding: 1rem 0 0.75rem;
+}
+
+.set__main {
+    padding: 0.25rem 0 1rem;
+}
+
+/* The list of sections */
+
+.set__me {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 1rem 0.75rem;
+}
+
+.set__photo {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.set__photo--initial {
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--app-green);
+    background: #d7ebdf;
+}
+
+.set__title {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--app-text);
+}
+
+.set__menu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.set__menu a {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 48px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--app-text);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+}
+
+.set__menu a > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.set__menu a:hover {
+    background: var(--app-mint);
+}
+
+.set__menu a[aria-current] {
+    color: var(--app-green);
+    background: #f1f8f3;
+    border-left-color: var(--app-green);
+}
+
+.set__menu svg,
+.set__back svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.set__chevron,
+.set__arrow {
+    flex: none;
+    width: 18px !important;
+    height: 18px !important;
+    fill: none;
+    stroke: #7c8b83;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.set__links {
+    margin: 0.5rem 1rem 0;
+    padding: 0.75rem 0 0;
+    list-style: none;
+    border-top: 1px solid var(--set-line);
+}
+
+.set__links li {
+    margin: 0;
+}
+
+.set__links a,
+.set__links button {
+    display: inline-block;
+    padding: 0.3125rem 0;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--set-soft);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.set__links a:hover,
+.set__links button:hover {
+    color: var(--app-green);
+    text-decoration: underline;
+}
+
+.set__links form {
+    margin: 0;
+}
+
+/* The open page */
+
+.set__top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem 0.25rem;
+}
+
+.set__back {
+    display: none;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin-left: -0.625rem;
+    color: var(--app-text);
+    border-radius: 50%;
+}
+
+.set__back:hover {
+    background: var(--app-mint);
+}
+
+.set__heading {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--app-text);
+}
+
+.set__alert {
+    margin: 0.5rem 1.25rem 0.25rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+}
+
+.set__group {
+    margin: 0;
+    padding: 0.5rem 1.25rem 0.25rem;
+}
+
+.set__group + .set__group {
+    margin-top: 0.25rem;
+    border-top: 8px solid #f3f6f4;
+}
+
+.set__group :is(h2, h3) {
+    margin: 0.5rem 0 0.125rem;
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--app-text);
+}
+
+.set__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.set__rows > li + li {
+    border-top: 1px solid var(--set-line);
+}
+
+.set__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0.625rem 0;
+    color: var(--app-text);
+    text-decoration: none;
+}
+
+a.set__row:hover .set__row-text > span:first-child {
+    color: var(--app-green);
+    text-decoration: underline;
+}
+
+.set__row-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 0.0625rem;
+}
+
+.set__row-text > span:first-child {
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.set__value,
+.set__note {
+    font-size: 0.8125rem;
+    color: var(--set-soft);
+    overflow-wrap: anywhere;
+}
+
+.set__note {
+    margin: 0.5rem 0;
+}
+
+.set__badge {
+    flex: none;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #8a4b0f;
+    background: #fdf0e1;
+    border-radius: 999px;
+}
+
+.set__badge.is-ok {
+    color: var(--app-green);
+    background: var(--app-mint);
+}
+
+.set__intro {
+    margin: 0.5rem 0 0.75rem;
+    color: var(--app-text);
+}
+
+.set__list {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+    color: var(--app-text);
+}
+
+.set__list li + li {
+    margin-top: 0.25rem;
+}
+
+/* Options: radio buttons and check boxes in rows */
+
+.set__choices {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.set__choices legend {
+    padding: 0;
+    margin: 0.5rem 0 0.5rem;
+    color: var(--app-text);
+}
+
+.set__choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.5rem 0;
+    cursor: pointer;
+}
+
+.set__choice + .set__choice {
+    border-top: 1px solid var(--set-line);
+}
+
+.set__choice > span {
+    display: grid;
+    flex: 1;
+    gap: 0.0625rem;
+}
+
+.set__choice input {
+    flex: none;
+    order: 2;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--app-green);
+    cursor: pointer;
+}
+
+.set__save,
+.set__danger {
+    min-height: 40px;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.9375rem;
+    border-radius: 999px;
+}
+
+.set__danger,
+.set__danger:hover {
+    color: #ffffff;
+    background: #b42318;
+}
+
+.set__danger::before {
+    background: #8f1c13;
+}
+
+.set__form .form__field {
+    max-width: 28rem;
+    margin-bottom: 0.875rem;
+}
+
+.set__form .form__field label {
+    font-size: 0.875rem;
+}
+
+.set__form .form__field input {
+    min-height: 42px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9375rem;
+    border-radius: 8px;
+}
+
+.set__confirm {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    max-width: 34rem;
+    margin: 0.25rem 0 0;
+    cursor: pointer;
+}
+
+.set__confirm input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0.125rem 0 0;
+    accent-color: #b42318;
+}
+
+.set .form__error {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+}
+
+@media (min-width: 760px) {
+    .set {
+        grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .set__side {
+        position: sticky;
+        top: calc(var(--app-bar) + 1rem);
+    }
+
+    .set__heading {
+        font-size: 1.25rem;
+    }
+}
+
+/* Phones: one column at a time, edge to edge like the reference. */
+@media (max-width: 759px) {
+    .set {
+        gap: 0;
+        padding: 0 0 1.5rem;
+    }
+
+    .set__side,
+    .set__main {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .set--index .set__main,
+    .set:not(.set--index) .set__side {
+        display: none;
+    }
+
+    .set__back {
+        display: grid;
+    }
+
+    .set__top {
+        padding: 0.5rem 1rem 0.25rem;
+        border-bottom: 1px solid var(--set-line);
+    }
+
+    .set__heading {
+        font-size: 1.125rem;
+    }
+
+    .set__group {
+        padding: 0.5rem 1rem 0.25rem;
+    }
+
+    .set__alert {
+        margin: 0.75rem 1rem 0.25rem;
+    }
+
+    .set__me {
+        padding: 0.25rem 1rem 0.75rem;
+    }
+
+    .set__title {
+        font-size: 1.375rem;
+    }
+
+    .set__save,
+    .set__danger {
+        width: 100%;
+    }
+}
+
+/* One notification category (settings/notify.jsp): each kind of notification with its switches,
+   "In SiraHub" and, when SiraHub can send mail, "By email". */
+
+.set-notify__type {
+    margin: 0;
+    padding: 0.75rem 0;
+    border: 0;
+    border-top: 1px solid var(--set-line);
+}
+
+.set-notify__type legend {
+    display: grid;
+    gap: 0.0625rem;
+    float: left;
+    width: 100%;
+    margin-bottom: 0.375rem;
+    padding: 0;
+}
+
+.set-notify__type legend + * {
+    clear: both;
+}
+
+.set-notify__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--app-text);
+}
+
+.set-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 40px;
+    font-size: 0.875rem;
+    color: var(--app-text);
+    cursor: pointer;
+}
+
+.set-switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.set-switch__track {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 22px;
+    background: #b8c4be;
+    border-radius: 11px;
+    transition: background 0.15s ease;
+}
+
+.set-switch__track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease;
+}
+
+.set-switch input:checked + .set-switch__track {
+    background: var(--app-green);
+}
+
+.set-switch input:checked + .set-switch__track::after {
+    transform: translateX(18px);
+}
+
+.set-switch input:focus-visible + .set-switch__track {
+    outline: 2px solid var(--app-green);
+    outline-offset: 2px;
+}
+
+.set-switch input:disabled + .set-switch__track {
+    opacity: 0.55;
+}
+
+.set-switch:has(input:disabled) {
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .set-switch__track,
+    .set-switch__track::after {
+        transition: none;
+    }
+}
+
+/* The arrow at the end of each notification category row, as in the reference. */
+.set__arrow {
+    width: 20px !important;
+    height: 20px !important;
+    stroke: var(--app-text);
+}
+
+a.set__row:hover .set__arrow {
+    stroke: var(--app-green);
+}
+
+/* Settings > Security: the key for an authenticator app, recovery codes and signed-in devices. */
+.set__secret code,
+.set__codes code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    color: var(--app-text);
+    background: var(--app-mint);
+    border: 1px solid var(--app-mint-line);
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.set__secret {
+    margin: 0.5rem 0;
+}
+
+.set__codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.set__group h2 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 1rem;
+}
+
+.set__device {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.set__device-out {
+    flex: none;
+    min-height: 2.75rem;
+}

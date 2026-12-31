@@ -1,0 +1,61 @@
+<%-- Results of the search box in the top bar of the Employer and HR Manager pages: the company's vacancies
+     whose title contains the text, and applications whose applicant or vacancy contains it.
+     Set before including: jobLink (the page of one vacancy) and appLink (the page of one application). --%>
+<fmt:message key="work.search.title" var="pageTitle"/>
+<c:set var="pageCss" value="employer.css"/>
+<c:set var="workQuery" value="${query}"/>
+<c:set var="languagePath" value="${searchPath}"/>
+<%@ include file="/WEB-INF/views/common/app-header.jspf" %>
+
+<div class="container area">
+    <h1><fmt:message key="work.search.title"/></h1>
+    <form class="area__panel area__form" method="get" action="${ctx}${searchPath}" role="search">
+        <div class="form__field">
+            <label for="search-q"><fmt:message key="work.search.label.${currentUser.employer ? 'employer' : 'hr'}"/></label>
+            <input id="search-q" type="search" name="q" maxlength="100" value="<c:out value='${query}'/>">
+        </div>
+        <div class="area__actions"><button type="submit" class="btn btn--primary"><fmt:message key="work.search.go"/></button></div>
+    </form>
+    <c:choose>
+        <c:when test="${empty query}"><p class="area__intro"><fmt:message key="work.search.empty"/></p></c:when>
+        <c:otherwise>
+            <section class="area__panel" aria-labelledby="found-jobs">
+                <h2 id="found-jobs"><fmt:message key="work.search.jobs"/> (${fn:length(found.jobs)})</h2>
+                <c:choose>
+                    <c:when test="${empty found.jobs}"><p class="area__intro"><fmt:message key="work.search.none"/></p></c:when>
+                    <c:otherwise>
+                        <ul class="vacancies">
+                            <c:forEach var="job" items="${found.jobs}">
+                                <li>
+                                    <h3><a href="${ctx}${jobLink}?id=${job.jobId()}"><c:out value="${job.title()}"/></a></h3>
+                                    <p class="state state--${job.state()}"><fmt:message key="state.${job.state()}"/></p>
+                                    <p class="vacancies__dates"><span><fmt:message key="job.deadline"/> ${job.deadline().dayOfMonth} <fmt:message key="month.${job.deadline().monthValue}"/> ${job.deadline().year}</span>
+                                        <span>${job.applications()} <fmt:message key="${job.applications() eq 1 ? 'applications.count.one' : 'applications.count.many'}"/></span></p>
+                                </li>
+                            </c:forEach>
+                        </ul>
+                    </c:otherwise>
+                </c:choose>
+            </section>
+            <section class="area__panel" aria-labelledby="found-apps">
+                <h2 id="found-apps"><fmt:message key="work.search.applications"/> (${fn:length(found.applications)})</h2>
+                <c:choose>
+                    <c:when test="${empty found.applications}"><p class="area__intro"><fmt:message key="work.search.none"/></p></c:when>
+                    <c:otherwise>
+                        <ul class="vacancies">
+                            <c:forEach var="r" items="${found.applications}">
+                                <li>
+                                    <h3><a href="${ctx}${appLink}?id=${r.applicationId()}"><c:out value="${r.name()}"/></a></h3>
+                                    <p class="state state--${r.status()}"><fmt:message key="application.status.${r.status()}"/></p>
+                                    <p class="vacancies__dates"><span><c:out value="${r.jobTitle()}"/></span></p>
+                                </li>
+                            </c:forEach>
+                        </ul>
+                    </c:otherwise>
+                </c:choose>
+            </section>
+        </c:otherwise>
+    </c:choose>
+</div>
+
+<%@ include file="/WEB-INF/views/common/footer.jspf" %>

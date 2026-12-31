@@ -1,0 +1,6 @@
+<%-- Why and when the Admin rejected the vacancy. --%>
+<section class="area__panel" aria-labelledby="rejection-heading">
+    <h2 id="rejection-heading"><fmt:message key="${vacancy.state eq 'REJECTED' ? 'rejection.title' : 'rejection.earlier'}"/></h2>
+    <p class="area__text"><c:out value="${rejection.reason}"/></p>
+    <p class="area__intro">${rejection.date.dayOfMonth} <fmt:message key="month.${rejection.date.monthValue}"/> ${rejection.date.year}</p>
+</section>

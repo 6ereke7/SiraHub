@@ -1,0 +1,12 @@
+<%-- The change of the last 7 days and the small chart of a summary card. Set "stat" (WorkDashboard.Stat) before including. --%>
+<c:set var="statIndex" value="${empty statIndex ? 1 : statIndex + 1}"/>
+<p class="wd-stat__week${stat.week() gt 0 ? '' : ' wd-stat__week--none'}">
+    <c:if test="${stat.week() gt 0}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></c:if>
+    <span aria-hidden="true">+${stat.week()}</span>
+    <span class="visually-hidden"><fmt:message key="work.stat.week"><fmt:param value="${stat.week()}"/></fmt:message></span>
+</p>
+<svg class="wd-stat__spark" viewBox="0 0 160 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="spark-${statIndex}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <path d="${stat.area()}" fill="url(#spark-${statIndex})"/>
+    <path d="${stat.line()}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+</svg>

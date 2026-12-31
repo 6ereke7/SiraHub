@@ -1,0 +1,10 @@
+<%-- Chooses a CV file. Expects "cvLabel", a text key. upload.js checks the type and size before sending, and CvStorage always checks them. --%>
+<div class="form__field">
+    <label for="cv"><fmt:message key="${cvLabel}"/><c:if test="${empty profile.cvFile}"> <span class="required" aria-hidden="true">*</span></c:if></label>
+    <fmt:message key="error.cv.type" var="typeError"/>
+    <fmt:message key="error.cv.size" var="sizeError"/>
+    <input type="file" id="cv" name="cv" accept=".pdf,.doc,.docx" data-type-error="${typeError}" data-size-error="${sizeError}"
+           aria-describedby="cv-hint cv-error" <c:if test="${not empty errors.cv}">aria-invalid="true"</c:if>>
+    <p class="form__hint" id="cv-hint"><fmt:message key="cv.hint"/></p>
+    <p class="form__error" id="cv-error" <c:if test="${empty errors.cv}">hidden</c:if>><c:if test="${not empty errors.cv}"><fmt:message key="${errors.cv}"/></c:if></p>
+</div>

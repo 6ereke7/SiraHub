@@ -1,0 +1,22 @@
+# Optional private settings. Copy this file to sirahub.properties, which is not in Git, and fill it in.
+# Never commit sirahub.properties: it contains a password and a secret. See DOC/setup-database.md, step 5.
+
+# "Remember me": any random text of at least 32 characters. Without it, users must log in again after Tomcat restarts.
+remember.secret=
+
+# Folder for uploaded CVs, outside the project and Tomcat's webapps. Write / in the path, not a backslash, for example
+# C:/Users/your-name/sirahub-uploads. Empty: the folder sirahub-uploads in the home folder of the user who runs Tomcat.
+# Back it up together with the database: see DOC/setup-database.md, step 6.
+upload.dir=
+
+# Password reset emails. Without mail.password and site.url, the page says that password reset is not available.
+mail.host=smtp.gmail.com
+mail.port=587
+mail.user=sirahub2025@gmail.com
+# For Gmail: an app password of this account, not its normal password.
+mail.password=
+mail.from=sirahub2025@gmail.com
+
+# The address people open SiraHub with. The link in the email starts with it.
+# For example http://localhost:8081/SiraHub-1.0-SNAPSHOT
+site.url=

@@ -1,0 +1,11 @@
+/* Profile photo page. It uses the Employer form styles unchanged and adds one rule of its own. */
+
+@import url("employer.css");
+
+/* "Remove the photo": the same red text as other two-step removals, with a touch area of at least 44px. */
+.member-remove > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 0;
+}

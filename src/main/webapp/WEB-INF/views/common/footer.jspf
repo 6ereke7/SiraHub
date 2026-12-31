@@ -1,7 +1,58 @@
 </main>
-<footer class="site-footer">
-    <div class="container">
-        <p>SiraHub &middot; Online Job Recruitment and Employment Management System</p>
+<footer class="site-footer" id="contact">
+    <div class="container site-footer__columns">
+        <div class="site-footer__about">
+            <a class="brand" href="${ctx}/">
+                <svg class="brand__mark" aria-hidden="true"><use href="${icons}#logo"/></svg>
+                <span>SiraHub</span>
+            </a>
+            <p><fmt:message key="footer.tagline"/></p>
+            <p><fmt:message key="footer.email"/> <a href="mailto:sirahub2025@gmail.com">sirahub2025@gmail.com</a></p>
+        </div>
+        <nav aria-labelledby="footer-explore">
+            <h2 id="footer-explore"><fmt:message key="footer.explore"/></h2>
+            <ul>
+                <li><a href="${ctx}/?q="><fmt:message key="footer.jobs"/></a></li>
+                <li><a href="${ctx}/#fields"><fmt:message key="footer.categories"/></a></li>
+                <li><a href="${ctx}/#seekers"><fmt:message key="footer.seekers"/></a></li>
+                <li><a href="${ctx}/#employers"><fmt:message key="footer.employers"/></a></li>
+                <li><a href="${ctx}/#hr"><fmt:message key="footer.hr"/></a></li>
+            </ul>
+        </nav>
+        <nav aria-labelledby="footer-platform">
+            <h2 id="footer-platform"><fmt:message key="footer.platform"/></h2>
+            <ul>
+                <li><a href="${ctx}/"><fmt:message key="nav.home"/></a></li>
+                <c:if test="${empty currentUser}">
+                    <li><a href="${ctx}/login"><fmt:message key="nav.login"/></a></li>
+                    <li><a href="${ctx}/register"><fmt:message key="nav.register"/></a></li>
+                </c:if>
+            </ul>
+        </nav>
+        <%-- Add a phone number and place once the team confirms them. --%>
+        <nav aria-labelledby="footer-project">
+            <h2 id="footer-project"><fmt:message key="footer.project"/></h2>
+            <ul>
+                <li><a href="${ctx}/#statement-heading"><fmt:message key="footer.about"/></a></li>
+                <li><a href="${ctx}/#process"><fmt:message key="footer.process"/></a></li>
+                <li><a href="https://github.com/6ereke7/SiraHub" rel="noopener"><fmt:message key="footer.github"/></a></li>
+            </ul>
+        </nav>
+    </div>
+    <jsp:useBean id="today" class="java.util.Date"/>
+    <fmt:formatDate value="${today}" pattern="yyyy" var="year"/>
+    <div class="container site-footer__bottom">
+        <p><fmt:message key="footer.academic"/> &middot; ${year}</p>
+        <p>&copy; ${year} SiraHub. <fmt:message key="footer.rights"/></p>
+        <%-- The photo licences require this credit on the page that shows the photos. --%>
+        <c:if test="${pageCss eq 'home.css' and not searching}">
+            <p><fmt:message key="footer.photos"/>
+                <a href="https://commons.wikimedia.org/wiki/File:AddisView.jpg" rel="noopener">DaneyWiki</a>,
+                <a href="https://commons.wikimedia.org/wiki/File:Mechanic_at_metal_workshop.jpg" rel="noopener">Natnael Tadele</a>
+                (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC&nbsp;BY&#8209;SA&nbsp;4.0</a>),
+                <a href="https://commons.wikimedia.org/wiki/File:University_Campus_in_Addis_Ababa.jpg" rel="noopener">Ninaras</a>
+                (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC&nbsp;BY&nbsp;4.0</a>)</p>
+        </c:if>
     </div>
 </footer>
 </body>

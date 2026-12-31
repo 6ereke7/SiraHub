@@ -1,0 +1,64 @@
+<%-- One member in a My Network list, with the buttons that fit how the reader and this member are connected.
+     Set before including: person (NetworkMember). Optional: since ('sent' or 'connected') to show how long ago. --%>
+<li class="net__person">
+    <c:choose>
+        <c:when test="${person.photo and person.hasProfile}"><img class="net__avatar" src="${ctx}/member/photo?id=${person.userId}" alt="" width="56" height="56" loading="lazy"></c:when>
+        <c:otherwise><span class="net__avatar net__avatar--initials" aria-hidden="true"><c:out value="${person.initial}"/></span></c:otherwise>
+    </c:choose>
+    <div class="net__who">
+        <h3>
+            <c:choose>
+                <c:when test="${person.hasProfile}"><a href="${ctx}/member?id=${person.userId}"><c:out value="${person.fullName}"/></a></c:when>
+                <c:otherwise><c:out value="${person.fullName}"/></c:otherwise>
+            </c:choose>
+        </h3>
+        <p>
+            <c:choose>
+                <c:when test="${not empty person.headline}"><c:out value="${person.headline}"/></c:when>
+                <c:otherwise><fmt:message key="dash.role.${person.roleName}"/></c:otherwise>
+            </c:choose>
+            <c:if test="${not empty person.companyName}"><span class="net__company"> · <c:out value="${person.companyName}"/></span></c:if>
+        </p>
+        <c:if test="${not empty since}"><p class="net__when"><fmt:message key="net.since.${since}"/> <s:ago minutes="${person.minutesAgo}"/></p></c:if>
+    </div>
+    <div class="net__actions">
+        <c:choose>
+            <c:when test="${person.stateName eq 'CONNECTED'}">
+                <a class="btn btn--primary" href="${ctx}/messages/with?id=${person.userId}"><fmt:message key="net.message"/><span class="visually-hidden">: <c:out value="${person.fullName}"/></span></a>
+                <details class="net__remove">
+                    <summary class="btn btn--line"><fmt:message key="net.remove"/><span class="visually-hidden">: <c:out value="${person.fullName}"/></span></summary>
+                    <div class="net__remove-box">
+                        <p><fmt:message key="net.remove.confirm"><fmt:param><c:out value="${person.fullName}"/></fmt:param></fmt:message></p>
+                        <form method="post" action="${ctx}/network/remove">
+                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="id" value="${person.userId}"><input type="hidden" name="q" value="<c:out value='${query}'/>">
+                            <button type="submit" class="btn btn--line net__danger"><fmt:message key="net.remove.yes"/></button>
+                        </form>
+                    </div>
+                </details>
+            </c:when>
+            <c:when test="${person.stateName eq 'SENT'}">
+                <c:if test="${empty since}"><span class="net__state"><fmt:message key="net.pending"/></span></c:if>
+                <form method="post" action="${ctx}/network/withdraw">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="id" value="${person.userId}"><input type="hidden" name="q" value="<c:out value='${query}'/>">
+                    <button type="submit" class="btn btn--line"><fmt:message key="net.withdraw"/><span class="visually-hidden">: <c:out value="${person.fullName}"/></span></button>
+                </form>
+            </c:when>
+            <c:when test="${person.stateName eq 'RECEIVED'}">
+                <form method="post" action="${ctx}/network/accept">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="id" value="${person.userId}"><input type="hidden" name="q" value="<c:out value='${query}'/>">
+                    <button type="submit" class="btn btn--primary"><fmt:message key="net.accept"/><span class="visually-hidden">: <c:out value="${person.fullName}"/></span></button>
+                </form>
+                <form method="post" action="${ctx}/network/decline">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="id" value="${person.userId}"><input type="hidden" name="q" value="<c:out value='${query}'/>">
+                    <button type="submit" class="btn btn--line"><fmt:message key="net.decline"/><span class="visually-hidden">: <c:out value="${person.fullName}"/></span></button>
+                </form>
+            </c:when>
+            <c:otherwise>
+                <form method="post" action="${ctx}/network/connect">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="id" value="${person.userId}"><input type="hidden" name="q" value="<c:out value='${query}'/>">
+                    <button type="submit" class="btn btn--primary"><fmt:message key="net.connect"/><span class="visually-hidden">: <c:out value="${person.fullName}"/></span></button>
+                </form>
+            </c:otherwise>
+        </c:choose>
+    </div>
+</li>

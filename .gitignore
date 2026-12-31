@@ -16,3 +16,7 @@ Thumbs.db
 .env
 .env.*
 src/main/resources/db.properties
+src/main/resources/sirahub.properties
+
+# Database backups contain member data: never commit them
+db/backup/backups/
